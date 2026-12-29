@@ -3310,26 +3310,33 @@
 
   <script>
     (() => {
-      const T = {"ios": ["點瀏覽器的「分享」按鈕（方框加往上的箭頭）", "往下滑，點「加入主畫面」", "點右上角「加入」"], "iosn": "從桌面打開後，要重新填一次資料。", "android": ["點瀏覽器右上角的「⋮」", "點「安裝應用程式」或「加到主畫面」", "再點一次「安裝」"], "desk": ["用 Chrome 或 Edge 打開這個網站", "點網址列右邊的安裝圖示", "點「安裝」"], "inapp": "你現在是在聊天或社群 App 裡面看，要先換到瀏覽器才能裝。", "open": "用瀏覽器打開", "copy": "複製網址，貼到 Chrome 或 Safari", "copied": "網址複製好了", "nocopy": "請長按網址複製", "done": "已經裝好了，去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。"}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+      const T = {"ios": ["點瀏覽器的「分享」按鈕（方框加往上的箭頭）", "往下滑，點「加入主畫面」", "點右上角「加入」"], "iosn": "從桌面打開後，要重新填一次資料。", "android": ["點瀏覽器右上角的「⋮」", "點「安裝應用程式」或「加到主畫面」", "再點一次「安裝」"], "desk": ["用 Chrome 或 Edge 打開這個網站", "點網址列右邊的安裝圖示", "點「安裝」"], "inapp": "你現在是在聊天或社群 App 裡面看，要先換到瀏覽器才能裝。", "open": "用瀏覽器打開", "copy": "複製網址，貼到 Chrome 或 Safari", "copied": "網址複製好了", "nocopy": "請長按網址複製", "done": "已經裝好了，去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。", "chrome": "用 Chrome 打開來裝", "nojump": "按了沒反應的話，在 Chrome 照這樣做：", "had": "桌面已經有圖示的話，就是裝好了。", "ready": "現在可以裝了，按上面的「加到桌面」。", "sam": ["點瀏覽器右下角的「≡」", "點「新增頁面至」或「新增至」", "選「主螢幕」，再點「新增」"]}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
       if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
       const card = $("appCard"), btn = $("appBtn"), how = $("appHow");
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
       const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
       if (alone) { card.hidden = true; return; }
+      const samsung = /SamsungBrowser/.test(ua), url = location.origin + location.pathname, back = location.search.includes("app=1");
+      const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
       let ask = null;
-      const say = (t) => { how.hidden = false; how.innerHTML = ""; const p = document.createElement("p"); p.textContent = t; how.append(p); };
+      const line1 = (t) => { const p = document.createElement("p"); p.textContent = t; how.append(p); };
+      const say = (t) => { how.hidden = false; how.innerHTML = ""; line1(t); };
+      const list = (a) => { const o = document.createElement("ol"); a.forEach((x) => { const l = document.createElement("li"); l.textContent = x; o.append(l); }); how.append(o); };
       const steps = () => {
-        const list = ios ? T.ios : android ? T.android : T.desk;
-        how.innerHTML = "<ol>" + list.map((x) => "<li>" + x + "</li>").join("") + "</ol>" + (ios ? "<p>" + T.iosn + "</p>" : "");
-        how.hidden = false;
+        how.hidden = false; how.innerHTML = "";
+        // No install prompt on Android usually means a link opened inside another app: offer real Chrome first.
+        if (android && !back) { const a = document.createElement("a"); a.className = "btn-primary"; a.id = "appJump"; a.href = jump; a.textContent = T.chrome; how.append(a); line1(T.nojump); }
+        list(ios ? T.ios : android ? (samsung && back ? T.sam : T.android) : T.desk);
+        if (ios) line1(T.iosn); if (android) line1(T.had);
       };
-      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; if (!inapp && !how.hidden) say(T.ready); });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
-      if (inapp) { say(T.inapp); btn.textContent = line ? T.open : T.copy; }
+      if (inapp) { say(T.inapp); btn.textContent = line ? T.open : android ? T.chrome : T.copy; }
+      if (back) setTimeout(() => card.scrollIntoView({ block: "center" }), 300);
       btn.addEventListener("click", async () => {
-        const url = location.origin + location.pathname;
-        if (line) { location.href = url + "?openExternalBrowser=1"; return; }
+        if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
+        if (inapp && android) { location.href = jump; return; }
         if (inapp) { try { await navigator.clipboard.writeText(url); say(T.copied); } catch { say(T.nocopy + " " + url); } return; }
         if (!ask) return steps();
         const e = ask; ask = null; e.prompt();
