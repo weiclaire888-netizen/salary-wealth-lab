@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>翻倍實驗室 Wealth Lab — 薪水分配 × 複利實戰</title>
-  <meta name="claude:search" content="繁體中文的薪水分配與定期定額複利試算網頁。輸入月收入，用 50/30/20、631、333 或自訂比例分配，模擬月底剩餘金額，並用圖表看逐年複利成長。另有存錢目標、緊急預備金、存錢打卡、還債試算等工具。黑底螢光綠風格，適合理財新手練習預算與存錢。" />
+  <meta name="claude:search" content="繁體中文的收支健檢與薪水分配網站。勾選每月收入和支出，看現在的花費比例，對照 6/3/1 建議，並可試算複利、存錢目標、緊急預備金、還債和存錢打卡。黑底螢光綠風格，適合理財新手。" />
   <meta name="description" content="互動式薪水分配練習與定期定額複利模擬網站，練習 50/30/20、631、333 與自訂比例配置，讓月底不再歸零。" />
   <style>
     :root {
@@ -40,18 +40,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle film grain */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 999;
-      opacity: 0.035;
-      background-image: radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px);
-      background-size: 3px 3px;
-    }
-
     a { color: inherit; text-decoration: none; }
     button, input { font-family: inherit; }
 
@@ -65,8 +53,6 @@
       left: 0;
       right: 0;
       z-index: 100;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       background: rgba(5, 6, 5, 0.68);
       border-bottom: 1px solid var(--line);
     }
@@ -207,7 +193,6 @@
       padding: 1.15rem 1.4rem;
       border-left: 3px solid var(--gold);
       background: rgba(8, 10, 8, 0.62);
-      backdrop-filter: blur(8px);
       text-align: left;
       animation: fadeUp 0.85s 0.18s ease both;
     }
@@ -914,7 +899,7 @@
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     .skip { position: fixed; left: 1rem; top: -80px; z-index: 300; background: var(--lime); color: #050605; padding: 0.75rem 1rem; font-weight: 800; }
     .skip:focus { top: 10px; }
-    section[id] { scroll-margin-top: 64px; }
+    .tool { scroll-margin-top: 76px; }
     .grid-2 > *, .practice-grid > * { min-width: 0; }
     .grid-compound { grid-template-columns: 0.78fr 1.22fr; }
     button, a, input, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -997,7 +982,7 @@
       th, td { padding: 0.6rem 0.55rem; }
     }
     /* ===== Money tools ===== */
-    .tool-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+    .tool-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
     .tool-tabs b { font-family: inherit; }
     .tool { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem; }
     .tool.show { display: grid; }
@@ -1024,9 +1009,105 @@
     .real-line { border-left: 0; background: var(--gold-dim); padding: 0.8rem 1rem; margin-bottom: 1.2rem; }
     .real-line b { color: var(--gold); font-family: var(--font-mono); white-space: nowrap; }
     @media (max-width: 960px) {
-      .tool-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .tool-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tool { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
       .bottom-nav { grid-template-columns: repeat(5, 1fr) !important; }
+    }
+    /* ===== Pages, home, check ===== */
+    main > section { border-bottom: 0; }
+    main > section:not(.on) { display: none !important; }
+    h2 { text-wrap: balance; }
+    .hero-title .accent span { display: inline-block; }
+    main > section.on { display: block; }
+    main > section.hero.on { display: flex; min-height: min(620px, 78svh); padding: 104px 0 48px; border-bottom: 1px solid var(--line); }
+    main > section.block { padding: 104px 0 72px; }
+    main > #home-more, main > #ritual { padding-top: 56px; }
+    main h2:focus { outline: none; }
+    .hero-title { font-size: clamp(1.75rem, 5.2vw, 4rem); line-height: 1.25; }
+    .hero-title .accent { white-space: normal; }
+    .hero .ctrl-chip { margin-top: 1.25rem; }
+    .topbar { background: #080a08; }
+    .nav-links a[aria-current] { color: var(--lime); font-weight: 800; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--lime); margin-bottom: 0.75rem; }
+
+    .ba { display: grid; grid-template-columns: 1fr 1.15fr; margin: 1.5rem 0; }
+    .ba-col { padding: 1.4rem; background: var(--bg-panel); color: var(--muted); }
+    .ba-col.after { background: var(--lime); color: #050605; }
+    .ba-col h3 { font-size: 1.15rem; margin-bottom: 0.7rem; }
+    .ba-col ul { list-style: none; }
+    .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
+    .ba-col.after li { font-weight: 700; }
+    .ba-calc { background: var(--bg-panel); padding: 1.4rem; display: grid; gap: 0.8rem; }
+    .ba-calc .text-input { max-width: 260px; }
+    .ba-calc p b { color: var(--lime); font-family: var(--font-mono); font-size: 1.25rem; white-space: nowrap; }
+    .cat-title { margin-top: 3.5rem; }
+    .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+    .cats a { border: 1px solid var(--line-strong); background: var(--bg-panel); padding: 1.3rem 1.1rem; min-height: 120px; }
+    .cats a:hover { border-color: var(--lime); }
+    .cats b { display: block; font-size: 1.15rem; margin-bottom: 0.35rem; }
+    .cats span { color: var(--muted); font-size: 0.9375rem; }
+
+    .ck-steps { display: none; }
+    .ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .ck h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; margin-bottom: 0.75rem; }
+    .ck h3 b { font-family: var(--font-mono); color: var(--lime); white-space: nowrap; }
+    .ck-next { display: none; }
+    .ck-item { border-bottom: 1px solid var(--line); padding: 0.35rem 0; }
+    .ck-item:last-child { border-bottom: 0; }
+    .ck-pick { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; cursor: pointer; }
+    .ck-pick input { width: 24px; height: 24px; flex: none; accent-color: var(--lime); }
+    .ck-pick small { color: var(--muted); font-size: 0.8125rem; display: block; }
+    .ck-item .text-input { width: 100%; margin-bottom: 0.4rem; }
+    .ck-item .over { color: var(--gold); font-size: 0.875rem; padding-bottom: 0.4rem; }
+    .ck-item .over:empty { display: none; }
+    .ck .ck-verdict { display: block; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.35; color: var(--lime); }
+    .ck-verdict.warn { color: var(--gold); } .ck-verdict.bad { color: var(--coral); }
+    .ck-bars { margin: 1.4rem 0 0.5rem; }
+    .ck-bars p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; }
+    .ck-bars p span { color: #c4c9bf; font-size: 0.9375rem; }
+    .ck-bars .stacked-bar { height: 26px; margin: 0.4rem 0 1.1rem; }
+    .ck-bars i { display: block; height: 100%; }
+    .ck-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+    .ck-row b { font-size: 1rem; } .ck-row span { color: #c4c9bf; font-family: var(--font-mono); font-size: 0.9375rem; }
+    .ck-row em { font-style: normal; font-weight: 800; text-align: right; } .ck-row em.warn { color: var(--gold); } .ck-row em.ok { color: var(--teal); }
+    .ck-advice { background: var(--bg); padding: 1.2rem; margin: 0.8rem 0 1.2rem; }
+    .ck-advice h4 { font-size: 1.05rem; margin-bottom: 0.4rem; } .ck-advice ul { padding-left: 1.2rem; } .ck-advice li { padding: 0.25rem 0; }
+    .ck-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
+    .ck-privacy { margin-top: 1rem; }
+    .link-btn { background: none; border: 0; color: var(--lime); text-decoration: underline; font-size: 1rem; min-height: 44px; cursor: pointer; }
+    .habit-note { background: var(--gold-dim); padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+
+    a.rule-btn { display: block; line-height: normal; }
+    .ck-row span { grid-column: 1 / -1; }
+    .ck-pick small { padding-bottom: 0.3rem; }
+    details.fold { margin-top: 1rem; }
+    details.fold > summary, details.engine-card > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; }
+    details > summary::-webkit-details-marker { display: none; }
+    details.fold > summary::after, details.engine-card > summary::after { content: "+"; color: var(--lime); font: 700 1.6rem/1 var(--font-mono); }
+    details[open] > summary::after { content: "–" !important; }
+    details.fold > summary { border: 1px solid var(--line-strong); padding: 0.6rem 1.1rem; font-weight: 700; }
+    .engine-grid { align-items: start; }
+    details.engine-card { display: block; padding: 1rem 1.25rem; }
+    details.engine-card:hover { transform: none; }
+    .engine-card summary h3 { margin: 0.35rem 0 0; }
+    .engine-card[open] summary { margin-bottom: 0.75rem; }
+
+    @media (max-width: 960px) {
+      .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ck-grid { display: block; margin: 0; }
+      .ck { display: none; } .ck.on { display: block; }
+      .ck-next { display: flex; width: 100%; margin-top: 1rem; }
+      .ck-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.8rem; }
+      .ck-steps button { min-height: 48px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 1rem; }
+      .ck-steps button[aria-pressed="true"] { background: var(--lime); color: #050605; font-weight: 800; border-color: var(--lime); }
+      .ck-actions > * { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      main > section.hero.on { min-height: 0; padding: 104px 0 40px; }
+      main > section.block { padding: 88px 0 48px; }
+      main > #home-more, main > #ritual { padding-top: 40px; }
+      .ba-col { padding: 1rem 0.9rem; }
+      .section-head { gap: 0.6rem; margin-bottom: 1.4rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1036,95 +1117,122 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#allocator">跳到薪水分配</a>
+  <a class="skip" href="#check">跳到收支健檢</a>
 
   <!-- Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#top" class="brand">
+      <a href="#home" class="brand">
         <span class="brand-mark">$</span>
         <span>翻倍實驗室 <small>WEALTH LAB</small></span>
       </a>
       <nav class="nav-links" aria-label="主選單">
+        <a href="#home">首頁</a>
+        <a href="#check">收支健檢</a>
         <a href="#allocator">薪水分配</a>
-        <a href="#compound">定期定額試算</a>
         <a href="#tools">存錢工具</a>
-        <a href="#engines">複利方法</a>
-        <a href="#ritual">發薪日流程</a>
+        <a href="#learn">學理財</a>
       </nav>
       <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
     </div>
   </header>
 
   <main>
-  <!-- Hero with Rising Money Stream Canvas -->
-  <section class="hero" id="top">
+  <!-- Home -->
+  <section class="hero" id="top" data-view="home">
     <canvas id="moneyCanvas" aria-hidden="true"></canvas>
     <div class="hero-vignette"></div>
-
     <div class="hero-content">
-      <div class="hero-tag">
-        <span class="pulse-dot"></span>
-        <span>MONEY LAB // 薪資配置 × 複利實戰</span>
-      </div>
-
-      <h1 class="hero-title">
-        欸，你想要<span class="accent">賺更多錢</span>嗎？
-      </h1>
-
-      <blockquote class="hero-quote">
-        多數人不是賺得不夠多，而是錢還沒開始替你工作，就在月底先蒸發了。<br />
-        真正的差距，從來不是哪天突然暴富——而是<strong>你今天發薪水、留住第一筆本金的那一秒。</strong>
-      </blockquote>
-
-      <p class="hero-sub">
-        滑下來直接練習：輸入你的月薪，分配比例、模擬月底剩多少錢，再親眼看看定期定額能把同一份薪水滾多大。
-      </p>
-
+      <h1 class="hero-title">以前，月底看餘額。<br /><span class="accent"><span>現在，發薪日就</span><span>知道能存多少。</span></span></h1>
+      <p class="hero-sub">勾一勾收入和支出，馬上看懂錢花到哪裡、下個月怎麼調。</p>
       <div class="hero-actions">
-        <a href="#allocator" class="btn-primary">開始分配我的薪水 ↓</a>
-        <a href="#engines" class="btn-ghost">探索 5 種複利方法 ↗</a>
+        <a href="#check" class="btn-primary">開始收支健檢</a>
+        <a href="#allocator" class="btn-ghost">我只想分配薪水</a>
       </div>
-    </div>
-
-    <div class="hero-stats">
-      <div><b>50 / 30 / 20</b>經典三分法</div>
-      <div><b>6 / 3 / 1</b>台灣小資配置</div>
-      <div><b>5 種引擎</b>附 Google 深入學習</div>
-    </div>
-
-    <div class="hero-controls">
-      <button class="ctrl-chip" id="boostMoneyBtn">現金加速噴發</button>
       <button class="ctrl-chip" id="toggleAnimBtn">暫停背景動畫</button>
     </div>
   </section>
 
-  <!-- Kinetic Marquee -->
-  <div class="marquee-wrap" aria-hidden="true">
-    <div class="marquee-track">
-      <span>★ 先付錢給未來的自己</span>
-      <span>★ 讓錢幫你加班</span>
-      <span>★ 50 / 30 / 20 法則</span>
-      <span>★ 6 / 3 / 1 配置法</span>
-      <span>★ 3 / 3 / 3 平衡術</span>
-      <span>★ 時間是複利最強的槓桿</span>
-      <span>★ 月底不歸零，本金才滾得動</span>
-      <span>★ 先付錢給未來的自己</span>
-      <span>★ 讓錢幫你加班</span>
-      <span>★ 50 / 30 / 20 法則</span>
-      <span>★ 6 / 3 / 1 配置法</span>
-      <span>★ 3 / 3 / 3 平衡術</span>
-      <span>★ 時間是複利最強的槓桿</span>
-      <span>★ 月底不歸零，本金才滾得動</span>
+  <section class="block" data-view="home" id="home-more">
+    <div class="container">
+      <h2>同一份薪水，換一種過法</h2>
+      <div class="ba">
+        <div class="ba-col">
+          <h3>用之前</h3>
+          <ul><li>月底才發現錢沒了</li><li>想存錢，不知道該存多少</li><li>花錢時總有點心虛</li><li>目標一直是「以後再說」</li></ul>
+        </div>
+        <div class="ba-col after">
+          <h3>用之後</h3>
+          <ul><li>發薪日就先分好</li><li>知道每個月存多少</li><li>知道哪些錢可以安心花</li><li>算得出哪個月存到</li></ul>
+        </div>
+      </div>
+      <div class="ba-calc">
+        <div class="field"><label for="homeSalary">換成你的薪水看看：每月實領 (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="homeSalary" min="0" /></div>
+        <p>先分再花，每月先留 <b id="homeSave"></b>，一年就有 <b id="homeYear"></b></p>
+        <p class="hint" id="homeNote"></p>
+      </div>
+
+      <h2 class="cat-title">你想先做什麼？</h2>
+      <div class="cats">
+        <a href="#check"><b>收支健檢</b><span>勾選收入和支出，看你現在的比例</span></a>
+        <a href="#allocator"><b>薪水分配</b><span>選一個比例，馬上算出每筆錢放哪</span></a>
+        <a href="#tools"><b>存錢工具</b><span>複利試算、存錢目標、打卡、還債</span></a>
+        <a href="#learn"><b>學理財</b><span>五種讓錢長大的方法，和發薪日流程</span></a>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- Income and spending check -->
+  <section class="block" data-view="check" id="check-view">
+    <div class="container">
+      <div class="section-head">
+        <h2>收支健檢</h2>
+        <p class="section-desc">有的才勾，填每個月大概的金額就好。</p>
+      </div>
+      <div id="habitNote" class="habit-note" hidden></div>
+      <div class="ck-steps" id="ckSteps" role="group" aria-label="健檢步驟">
+        <button data-step="1">1 收入</button><button data-step="2">2 支出</button><button data-step="3">3 結果</button>
+      </div>
+      <div class="ck-grid">
+        <div class="panel ck" data-ck="1">
+          <h3>全部收入 <b id="incTotal"></b></h3>
+          <div class="ck-list" id="incList"></div>
+          <button class="btn-primary ck-next" data-step="2">下一步：勾支出</button>
+        </div>
+        <div class="panel ck" data-ck="2">
+          <h3>全部支出 <b id="expTotal"></b></h3>
+          <div class="ck-list" id="expList"></div>
+          <button class="btn-primary ck-next" data-step="3">看我的結果</button>
+        </div>
+      </div>
+      <div class="panel ck" data-ck="3" id="ckResult">
+        <p id="ckEmpty">先勾選收入並填上金額，這裡就會出現你的比例。</p>
+        <div id="ckBody" hidden>
+          <h3 class="ck-verdict" id="ckVerdict"></h3>
+          <p id="ckWhy"></p>
+          <div class="ck-bars">
+            <p><b>現在的你</b><span id="nowPct"></span></p><div class="stacked-bar" id="nowBar"></div>
+            <p><b>建議比例</b><span>生活 60%、儲蓄投資 30%、保障 10%</span></p>
+            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          </div>
+          <div id="ckRows"></div>
+          <div class="ck-advice"><h4>下個月先這樣做</h4><ul id="ckAdvice"></ul></div>
+          <div class="ck-actions">
+            <button class="btn-primary" id="ckSave"></button>
+            <button class="btn-ghost" id="ckApply">用 6 / 3 / 1 分配我的收入</button>
+          </div>
+          <p class="hint">存下來之後，下次打開會把常用的項目排前面，也會用這次的預算提醒你有沒有超支。6 / 3 / 1 是常見的起點，不是每個人都剛好適合。保障 10% 包含醫療和意外的預留金，不代表一定要多買保險。</p>
+        </div>
+      </div>
+      <p class="hint ck-privacy">你填的內容會記在這個瀏覽器，不會上傳。用共用電腦或手機時，用完請清除。 <button class="link-btn" id="habitClear">清除我的紀錄</button></p>
+    </div>
+  </section>
 
   <!-- Section 1: Interactive Salary Allocator -->
-  <section class="block" id="allocator">
+  <section class="block" id="alloc-view" data-view="allocator">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">01 / SALARY ALLOCATION LAB</span>
           <h2>薪水一入帳，先把錢放對位置</h2>
         </div>
         <p class="section-desc">
@@ -1202,6 +1310,7 @@
             </div>
             <input type="range" id="pctInvest" aria-label="儲蓄投資比例" min="0" max="100" value="20" />
 
+            <p class="hint">三項加起來不是 100% 也沒關係，會自動照比例換算。例如 60 / 30 / 30（共 120%），會當成 50 / 25 / 25 來算。</p>
             <div class="sum-warning" id="sumCheck">總和：100% ✓ 比例剛好</div>
           </div>
         </div>
@@ -1270,6 +1379,8 @@
       </div>
 
       <!-- Month-End Leftover Practice Simulator -->
+      <details class="fold">
+      <summary>月底會剩多少？點日常花費試試看</summary>
       <div class="practice-box">
         <div class="panel-title">
           <span>月底剩錢實戰練習 — 點選日常花費，測試月底還會剩多少</span>
@@ -1321,15 +1432,16 @@
           </div>
         </div>
       </div>
+      </details>
     </div>
   </section>
 
   <!-- Section 2: Compound Interest & DCA Simulator -->
-  <section class="block" id="compound">
+  <section class="block" id="compound-view" data-view="compound">
     <div class="container">
+      <a class="back" href="#tools">← 回存錢工具</a>
       <div class="section-head">
         <div>
-          <span class="eyebrow">02 / COMPOUND SIMULATOR</span>
           <h2>定期定額放進去，看複利怎麼滾</h2>
         </div>
         <p class="section-desc">
@@ -1340,7 +1452,7 @@
       <div class="grid-2 grid-compound">
         <div class="panel">
           <label class="sync-row">
-            <span>自動同步上方「儲蓄投資」金額</span>
+            <span>自動帶入薪水分配的「儲蓄投資」</span>
             <input type="checkbox" id="syncToggle" checked style="width:24px; height:24px; flex:none; accent-color:var(--lime); cursor:pointer;" />
           </label>
 
@@ -1440,17 +1552,17 @@
   </section>
 
   <!-- Section 3: Money tools -->
-  <section class="block" id="tools">
+  <section class="block" id="tools-view" data-view="tools">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">03 / MONEY TOOLS</span>
-          <h2>設個目標，再一個月一個月存到</h2>
+          <h2>存錢工具</h2>
         </div>
-        <p class="section-desc">選一個工具開始。月存金額會自動帶入你上面的薪水分配，也可以自己改；一開始的數字只是範例。</p>
+        <p class="section-desc">點一個打開，再點一次收起來。月存金額會自動帶入你的薪水分配。</p>
       </div>
 
       <div class="tool-tabs" id="toolTabs" role="group" aria-label="選擇工具">
+        <a class="rule-btn" data-tool="compound" href="#compound"><b>複利試算</b><span>定期定額會變多少</span></a>
         <button class="rule-btn" data-tool="goal"><b>存錢目標</b><span>每月要存多少</span></button>
         <button class="rule-btn" data-tool="fund"><b>緊急預備金</b><span>還差多少</span></button>
         <button class="rule-btn" data-tool="track"><b>存錢打卡</b><span>12 個月紀錄</span></button>
@@ -1536,11 +1648,10 @@
   </section>
 
   <!-- Section 4: Multiple Methods of Compounding with Google Search Links -->
-  <section class="block" id="engines">
+  <section class="block" id="learn-view" data-view="learn">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">04 / ENGINES OF COMPOUNDING</span>
           <h2>複利不只一種玩法，挑對引擎再上路</h2>
         </div>
         <p class="section-desc">
@@ -1549,110 +1660,80 @@
       </div>
 
       <div class="engine-grid">
-        <article class="engine-card">
-          <div>
-            <div class="engine-top">
-              <span class="engine-num">01</span>
-              <span class="risk-badge">波動中高・長期核心</span>
-            </div>
-            <h3>ETF 定期定額（指數型投資）</h3>
-            <p>
+        <details class="engine-card" data-kind="etf">
+          <summary><span><span class="risk-badge">波動中高・長期核心</span><h3>ETF 定期定額（指數型投資）</h3></span></summary>
+          <p>
               不用猜明天哪支股票會漲，每月固定日期投入一筆錢買進「一籃子企業」。長期跟著整體市場成長，把獲利繼續留在市場裡滾動。
             </p>
-            <div class="engine-meta">
+          <div class="engine-meta">
               <strong>關鍵重點：</strong>高點買到的股數少、低點買到的股數多，拉長時間平均成本，同時留意內扣管理費與手續費。
             </div>
-          </div>
           <a class="google-link" target="_blank" rel="noopener noreferrer"
              href="https://www.google.com/search?q=ETF+%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A1%8D+%E8%A4%87%E5%88%A9+%E6%96%B0%E6%89%8B%E6%95%99%E5%AD%B8">
             <span>去 Google 查 ETF 定期定額</span>
             <span>↗</span>
           </a>
-        </article>
+        </details>
 
-        <article class="engine-card">
-          <div>
-            <div class="engine-top">
-              <span class="engine-num">02</span>
-              <span class="risk-badge">現金流型・紀律滾存</span>
-            </div>
-            <h3>股息再投資計畫（DRIP）</h3>
-            <p>
+        <details class="engine-card" data-kind="dividend">
+          <summary><span><span class="risk-badge">現金流型・紀律滾存</span><h3>股息再投資計畫（DRIP）</h3></span></summary>
+          <p>
               領到配息時先忍住不花掉，設定自動把股利再買回同一檔標的。下一季配息就會以「更多股數」計算，就像雪球越滾越大。
             </p>
-            <div class="engine-meta">
+          <div class="engine-meta">
               <strong>關鍵重點：</strong>配息不是憑空多出來的錢（會影響股價除息），重點是看「含息總報酬」是否持續向上。
             </div>
-          </div>
           <a class="google-link" target="_blank" rel="noopener noreferrer"
              href="https://www.google.com/search?q=%E8%82%A1%E6%81%AF%E5%86%8D%E6%8A%95%E8%B3%87+DRIP+%E8%A4%87%E5%88%A9">
             <span>去 Google 查股息再投資 DRIP</span>
             <span>↗</span>
           </a>
-        </article>
+        </details>
 
-        <article class="engine-card">
-          <div>
-            <div class="engine-top">
-              <span class="engine-num">03</span>
-              <span class="risk-badge">低波動・新手基石</span>
-            </div>
-            <h3>高利數位活存 / 定存滾息</h3>
-            <p>
+        <details class="engine-card" data-kind="deposit">
+          <summary><span><span class="risk-badge">低波動・新手基石</span><h3>高利數位活存 / 定存滾息</h3></span></summary>
+          <p>
               最適合放「緊急預備金」和短期內會用到的錢。把每個月入帳的利息留在帳戶裡不提領，讓下個月以更高餘額繼續計息。
             </p>
-            <div class="engine-meta">
+          <div class="engine-meta">
               <strong>關鍵重點：</strong>留意利率適用額度上限與達成任務條件，雖然勝在穩定安全，但報酬通常較難大幅跑贏長期通膨。
             </div>
-          </div>
           <a class="google-link" target="_blank" rel="noopener noreferrer"
              href="https://www.google.com/search?q=%E9%AB%98%E5%88%A9%E6%B4%BB%E5%AD%98+%E5%AE%9A%E5%AD%98+%E8%A4%87%E5%88%A9%E8%A8%88%E6%81%AF">
             <span>去 Google 查高利活存複利</span>
             <span>↗</span>
           </a>
-        </article>
+        </details>
 
-        <article class="engine-card">
-          <div>
-            <div class="engine-top">
-              <span class="engine-num">04</span>
-              <span class="risk-badge">中低波動・分散配置</span>
-            </div>
-            <h3>債券票息再投入 / 貨幣市場工具</h3>
-            <p>
+        <details class="engine-card" data-kind="bond">
+          <summary><span><span class="risk-badge">中低波動・分散配置</span><h3>債券票息再投入 / 貨幣市場工具</h3></span></summary>
+          <p>
               當股市大起大落時，投資級債券或短天期公債能扮演穩定器。將領到的固定票息持續再投入，可讓資產曲線更平穩地複利向上。
             </p>
-            <div class="engine-meta">
+          <div class="engine-meta">
               <strong>關鍵重點：</strong>債券價格與利率變動有關，存續期間越長對利率越敏感，配置前要先了解利率風險與匯率風險。
             </div>
-          </div>
           <a class="google-link" target="_blank" rel="noopener noreferrer"
              href="https://www.google.com/search?q=%E5%82%B5%E5%88%B8+%E7%A5%A8%E6%81%AF%E5%86%8D%E6%8A%95%E5%85%A5+%E8%A4%87%E5%88%A9">
             <span>去 Google 查債券票息複利</span>
             <span>↗</span>
           </a>
-        </article>
+        </details>
 
-        <article class="engine-card">
-          <div>
-            <div class="engine-top">
-              <span class="engine-num">05</span>
-              <span class="risk-badge">高槓桿・放大本金</span>
-            </div>
-            <h3>職涯與技能複利（提升主動收入）</h3>
-            <p>
+        <details class="engine-card" data-kind="skill">
+          <summary><span><span class="risk-badge">投資自己・提升收入</span><h3>職涯與技能複利（提升主動收入）</h3></span></summary>
+          <p>
               如果本金只有 1 萬元，就算報酬率再高一年也只有幾百塊。把一部分薪水拿去學能帶來更高產值的技能，是前期最強的複利加速器。
             </p>
-            <div class="engine-meta">
+          <div class="engine-meta">
               <strong>關鍵重點：</strong>複利公式是「本金 × 報酬率 × 時間」。先放大每月能投入的本金，後面所有投資都會事半功倍。
             </div>
-          </div>
           <a class="google-link" target="_blank" rel="noopener noreferrer"
              href="https://www.google.com/search?q=%E6%8A%80%E8%83%BD%E8%A4%87%E5%88%A9+%E6%8F%90%E5%8D%87%E6%9C%AC%E9%87%91+%E7%90%86%E8%B2%A1">
             <span>去 Google 查本金放大策略</span>
             <span>↗</span>
           </a>
-        </article>
+        </details>
       </div>
 
       <!-- Direct Google Keyword Explorer -->
@@ -1670,11 +1751,10 @@
   </section>
 
   <!-- Section 4: Payday Action Blueprint & Share -->
-  <section class="block" id="ritual" style="border-bottom:0;">
+  <section class="block" id="ritual" data-view="learn">
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">05 / PAYDAY PROTOCOL</span>
           <h2>把這套流程設成自動，月底自然有剩錢</h2>
         </div>
         <p class="section-desc">靠意志力省錢通常撐不過三週。真正有效的方法，是讓帳戶分工、把「存錢」放到發薪當天的第一順位。</p>
@@ -1698,21 +1778,23 @@
         </div>
       </div>
 
-      <footer>
-        <div>翻倍實驗室 Wealth Lab — 通用理財教育與互動試算工具（純前端單檔版本，所有數據僅留在你的瀏覽器中，不上傳任何資料）</div>
-        <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      </footer>
     </div>
   </section>
 
   </main>
+  <div class="container">
+      <footer>
+        <div>翻倍實驗室 Wealth Lab — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
+        <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
+      </footer>
+  </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
+    <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>首頁</a>
+    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>健檢</a>
     <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>分配</a>
-    <a href="#compound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-9"/></svg>試算</a>
     <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>工具</a>
-    <a href="#engines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>方法</a>
-    <a href="#ritual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>流程</a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>學習</a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1801,7 +1883,7 @@
       let bills = [], coins = [], tags = [];
 
       function resizeMoney() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         mW = moneyCanvas.clientWidth;
         mH = moneyCanvas.clientHeight;
         moneyCanvas.width = mW * dpr;
@@ -1809,9 +1891,9 @@
         mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const countScale = Math.max(0.65, Math.min(1.3, mW / 1100));
-        bills = Array.from({ length: Math.round(34 * countScale) }, () => createBill(true));
-        coins = Array.from({ length: Math.round(52 * countScale) }, () => createCoin(true));
-        tags = Array.from({ length: Math.round(14 * countScale) }, () => createTag(true));
+        bills = Array.from({ length: Math.round(16 * countScale) }, () => createBill(true));
+        coins = Array.from({ length: Math.round(18 * countScale) }, () => createCoin(true));
+        tags = Array.from({ length: Math.round(6 * countScale) }, () => createTag(true));
       }
 
       function drawBill(b) {
@@ -1825,12 +1907,6 @@
         const primary = b.isGold ? `rgba(245, 200, 76, ${alpha})` : `rgba(200, 255, 62, ${alpha})`;
         const fillBg = b.isGold ? `rgba(48, 38, 12, ${alpha * 0.85})` : `rgba(19, 34, 14, ${alpha * 0.88})`;
 
-        // Glow for foreground bills
-        if (b.layer > 0.65) {
-          mCtx.shadowColor = b.isGold ? "rgba(245,200,76,0.4)" : "rgba(200,255,62,0.38)";
-          mCtx.shadowBlur = 14;
-        }
-
         // Outer bill body
         mCtx.fillStyle = fillBg;
         mCtx.strokeStyle = primary;
@@ -1839,7 +1915,6 @@
         mCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
 
         // Inner security frame
-        mCtx.shadowBlur = 0;
         mCtx.strokeStyle = b.isGold ? `rgba(245,200,76,${alpha * 0.42})` : `rgba(200,255,62,${alpha * 0.36})`;
         mCtx.lineWidth = 0.8;
         mCtx.strokeRect(-b.w / 2 + 5, -b.h / 2 + 4, b.w - 10, b.h - 8);
@@ -1864,7 +1939,11 @@
         mCtx.restore();
       }
 
-      function renderMoneyFrame() {
+      let lastFrame = 0;
+      function renderMoneyFrame(t = 0) {
+        // 30 frames a second is enough for a background
+        if (t && t - lastFrame < 30) { rafId = 0; return startLoop(); }
+        lastFrame = t;
         mCtx.clearRect(0, 0, mW, mH);
 
         // Faint perspective grid rising vibe
@@ -1915,11 +1994,8 @@
           }
           mCtx.save();
           // Vertical trail
-          const trailGrad = mCtx.createLinearGradient(c.x, c.y, c.x, c.y + c.r * 5.5 * Math.min(boostFactor, 2.6));
           const rgb = c.isLime ? "200, 255, 62" : "245, 200, 76";
-          trailGrad.addColorStop(0, `rgba(${rgb}, ${c.alpha * 0.5})`);
-          trailGrad.addColorStop(1, `rgba(${rgb}, 0)`);
-          mCtx.strokeStyle = trailGrad;
+          mCtx.strokeStyle = `rgba(${rgb}, ${c.alpha * 0.25})`;
           mCtx.lineWidth = Math.max(1.2, c.r * 0.35);
           mCtx.beginPath();
           mCtx.moveTo(c.x, c.y);
@@ -1959,23 +2035,16 @@
       }
 
       // Phones fire resize when the address bar collapses: only react to a real size change
-      window.addEventListener("resize", () => {
+      function fitMoney() {
+        if (!moneyCanvas.clientWidth) return;
         if (moneyCanvas.clientWidth === mW && moneyCanvas.clientHeight === mH) return;
         resizeMoney();
         if (!rafId) renderMoneyFrame();
-      });
+      }
+      window.addEventListener("resize", fitMoney);
       new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; startLoop(); }).observe(moneyCanvas);
       document.addEventListener("mousemove", (e) => {
         pointerX = e.clientX / window.innerWidth;
-      });
-      document.getElementById("boostMoneyBtn").addEventListener("click", () => {
-        targetBoost = 4.6;
-        if (!animRunning) {
-          animRunning = true;
-          document.getElementById("toggleAnimBtn").textContent = "暫停背景動畫";
-        }
-        startLoop();
-        showToast("現金流加速往上衝！");
       });
       document.getElementById("toggleAnimBtn").addEventListener("click", (e) => {
         animRunning = !animRunning;
@@ -2032,7 +2101,7 @@
         dcaRate: 6,
         sync: true,
         inflation: 2,
-        tool: "goal",
+        tool: "",
         tools: {}
       };
 
@@ -2317,6 +2386,7 @@
       let chartGeom = { padL: 62, padR: 20, padT: 22, padB: 32, w: 0, h: 0, maxY: 1 };
 
       function drawGrowthChart(hoverIdx = null) {
+        if (!gCanvas.offsetParent) return;
         const rect = gCanvas.getBoundingClientRect();
         const cdpr = Math.min(window.devicePixelRatio || 1, 2);
         const W = Math.max(260, rect.width);
@@ -2445,7 +2515,8 @@
         const real = last.total / Math.pow(1 + state.inflation / 100, state.dcaYears);
         document.getElementById("inflationLbl").textContent = `${state.inflation.toFixed(1)}%`;
         document.getElementById("realValue").textContent = fmt(real);
-        renderTool();
+        if ($("tools-view").classList.contains("on")) renderTool();
+        renderHome();
         hideYear();
         gCanvas.setAttribute("aria-valuemax", state.dcaYears);
         gCanvas.setAttribute("aria-valuenow", state.dcaYears);
@@ -2764,31 +2835,239 @@
       const RENDER = { goal: renderGoal, fund: renderFund, track: renderTrack, late: renderLate, debt: renderDebt, card: renderCard };
       function renderTool() {
         document.querySelectorAll("#toolTabs button").forEach((b) => {
+          if (!$("tool-" + b.dataset.tool)) return;
           const on = b.dataset.tool === state.tool;
           b.classList.toggle("active", on);
           b.setAttribute("aria-pressed", on);
           $("tool-" + b.dataset.tool).classList.toggle("show", on);
         });
-        RENDER[state.tool]();
+        RENDER[state.tool]?.();
       }
       $("toolTabs").addEventListener("click", (e) => {
         const b = e.target.closest("button");
-        if (b) { state.tool = b.dataset.tool; renderTool(); }
+        if (!b) return;
+        state.tool = state.tool === b.dataset.tool ? "" : b.dataset.tool;
+        if (state.tool) bump("tool-" + state.tool);
+        renderTool();
+        if (state.tool && innerWidth <= 960) $("tool-" + state.tool).scrollIntoView({ block: "start" });
       });
       TOOL_FIELDS.forEach((id) => $(id).addEventListener("input", () => {
         state.tools[id] = $(id).value;
-        RENDER[state.tool]();
+        RENDER[state.tool]?.();
       }));
       $("inflation").addEventListener("input", (e) => { state.inflation = Number(e.target.value); updateCompound(); });
 
-      // Highlight the section being read in the phone nav
-      const navLinks = [...document.querySelectorAll(".bottom-nav a")];
-      const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
-        const link = navLinks.find((l) => l.hash === "#" + en.target.id);
-        if (en.isIntersecting) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }), { rootMargin: "-45% 0px -55% 0px" });
-      navLinks.forEach((l) => spy.observe(document.querySelector(l.hash)));
+      /* ==========================================================
+         7. INCOME / SPENDING CHECK, HABITS
+         ========================================================== */
+      const INC = [["salary", "薪水收入"], ["stock", "股票投資收入"], ["fund", "基金投資收入"], ["side", "外快"], ["rent", "房租收入"], ["other", "其他收入"]];
+      // id, label, hint, group, flexible
+      const EXP = [
+        ["home", "房租、房貸", "", "life"], ["food", "三餐", "", "life"], ["move", "交通", "油錢、車票、停車", "life"],
+        ["bill", "水電、電信", "", "life"], ["family", "孝親費、家用", "", "life"], ["kid", "小孩教育", "", "life"],
+        ["loan", "還貸款、卡費", "", "life"], ["eat", "聚餐、飲料", "", "life", 1], ["fun", "娛樂、旅遊", "", "life", 1],
+        ["shop", "購物", "衣服、網購", "life", 1], ["misc", "其他支出", "", "life", 1],
+        ["ins", "保險、醫療預留", "", "safe"], ["save", "儲蓄", "存進戶頭的錢", "grow"], ["invest", "投資", "股票、ETF、基金", "grow"]
+      ];
+      const NAME = Object.fromEntries([...INC, ...EXP]);
+      const HABIT_KEY = "wealth-lab-habit";
+      const blank = () => ({ inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      let habit = blank();
+      try {
+        const h = JSON.parse(localStorage.getItem(HABIT_KEY));
+        if (h && typeof h === "object") for (const k in habit) if (h[k] && typeof h[k] === "object") habit[k] = h[k];
+      } catch {}
+      const keep = () => { try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
+      const used = (key) => Number(habit.n[key]) || 0;
+      const bump = (key) => { habit.n[key] = used(key) + 1; keep(); };
+      const amt = (o, id) => Math.max(0, Number(o?.[id]) || 0);
+      const total = (o, ids) => ids.reduce((s, id) => s + amt(o, id), 0);
+      const ids = (group) => EXP.filter((e) => !group || e[3] === group).map((e) => e[0]);
+      const now = new Date(), THIS_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const past = () => Object.keys(habit.months).filter((m) => m < THIS_MONTH).sort();
+      const budgetNow = () => { const p = past(); return p.length ? habit.months[p[p.length - 1]].budget || {} : {}; };
+
+      // Categories over the previous month's budget in at least two recorded months
+      function oftenOver() {
+        const keys = Object.keys(habit.months).sort(), count = {};
+        keys.forEach((m, i) => {
+          if (!i) return;
+          const plan = habit.months[keys[i - 1]].budget || {};
+          ids("life").forEach((id) => { if (plan[id] && amt(habit.months[m].exp, id) > plan[id]) count[id] = (count[id] || 0) + 1; });
+        });
+        return Object.keys(count).filter((id) => count[id] >= 2);
+      }
+
+      function drawList(kind) {
+        const box = $(kind + "List"), plan = kind === "exp" ? budgetNow() : {};
+        const list = (kind === "inc" ? INC : EXP).slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
+        box.innerHTML = list.map(([id, label, hint]) => {
+          const on = id in habit[kind], tip = amt(plan, id) ? `這個月預算 ${fmt(amt(plan, id))}` : hint || "";
+          return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}><span>${label}<small>${tip}</small></span></label>
+            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label}金額" placeholder="每月金額 (NT$)" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}><p class="over" role="status"></p></div>`;
+        }).join("");
+      }
+      ["inc", "exp"].forEach((kind) => {
+        $(kind + "List").addEventListener("change", (e) => {
+          if (e.target.type !== "checkbox") return;
+          const id = e.target.closest(".ck-item").dataset.id, field = $(`${kind}Amt-${id}`);
+          if (e.target.checked) {
+            habit[kind][id] = amt(habit.last, kind + id);
+            field.value = habit[kind][id] || "";
+            field.hidden = false;
+            bump(kind + id);
+            field.focus();
+          } else { delete habit[kind][id]; field.hidden = true; }
+          keep(); renderCheck();
+        });
+        $(kind + "List").addEventListener("input", (e) => {
+          if (e.target.type === "checkbox") return;
+          const id = e.target.closest(".ck-item").dataset.id;
+          habit[kind][id] = habit.last[kind + id] = Math.max(0, Number(e.target.value) || 0);
+          keep(); renderCheck();
+        });
+      });
+
+      function analyse() {
+        const inc = total(habit.inc, INC.map((x) => x[0]));
+        const life = total(habit.exp, ids("life")), grow = total(habit.exp, ids("grow")), safe = total(habit.exp, ids("safe"));
+        // Suggested trims: flexible items first, never more than 30% of each
+        let excess = Math.max(0, life - inc * 0.6);
+        const cuts = EXP.filter((e) => e[4] && amt(habit.exp, e[0])).map((e) => [e[0], amt(habit.exp, e[0])]).sort((a, b) => b[1] - a[1])
+          .map(([id, a]) => { const c = Math.min(excess, Math.round((a * 0.3) / 100) * 100); excess -= c; return [id, Math.round(c)]; }).filter((c) => c[1] > 0);
+        const budget = {};
+        ids("life").forEach((id) => { if (amt(habit.exp, id)) budget[id] = amt(habit.exp, id); });
+        cuts.forEach(([id, c]) => { budget[id] -= c; });
+        return { inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
+      }
+
+      function renderCheck() {
+        const a = analyse(), out = a.life + a.grow + a.safe, plan = budgetNow();
+        $("incTotal").textContent = fmt(a.inc);
+        $("expTotal").textContent = fmt(out);
+        ids("life").forEach((id) => {
+          const over = amt(habit.exp, id) - amt(plan, id);
+          $(`expAmt-${id}`).parentElement.querySelector(".over").textContent = amt(plan, id) && over > 0 ? `比這個月預算多 ${fmt(over)}` : "";
+        });
+        $("ckEmpty").hidden = a.inc > 0;
+        $("ckBody").hidden = !(a.inc > 0);
+        if (!(a.inc > 0)) return;
+        const pc = (v) => Math.round((v / a.inc) * 100), P = { life: pc(a.life), grow: pc(a.grow), safe: pc(a.safe) };
+        const v = $("ckVerdict"), why = $("ckWhy");
+        const set = (tone, t, w) => { v.className = "ck-verdict " + tone; v.textContent = t; why.textContent = w; };
+        if (out === 0) set("warn", "還沒有填支出", "回到「支出」勾選並填上金額，才看得出錢花到哪裡。");
+        else if (a.life + a.safe > a.inc) set("bad", `每賺 100 元，就花掉 ${pc(a.life + a.safe)} 元`, `花的比賺的多 ${fmt(a.life + a.safe - a.inc)}，難怪存不到錢。`);
+        else if (a.left < 0) set("bad", "分出去的錢比收入多", `支出加上儲蓄投資，比收入多 ${fmt(-a.left)}。檢查金額，或先少存一點。`);
+        else if (a.life > a.inc * 0.6) set("warn", `每賺 100 元，生活花掉 ${P.life} 元`, "生活開銷偏高，能留下來的就少了。");
+        else if (a.grow < a.inc * 0.3) set("warn", `每賺 100 元，只存了 ${P.grow} 元`, a.left > 0 ? `還有 ${fmt(a.left)} 沒有安排，先分好，才不會不知不覺花掉。` : "生活開銷控制得不錯，可以再多留一點給自己。");
+        else set("", "分得很好，照這樣繼續！", `每賺 100 元，你留下了 ${P.grow} 元。`);
+        $("nowPct").textContent = `生活 ${P.life}%、儲蓄投資 ${P.grow}%、保障 ${P.safe}%` + (a.left > 0 ? `、沒安排 ${Math.max(0, 100 - P.life - P.grow - P.safe)}%` : a.left < 0 ? `，超出 ${pc(-a.left)}%` : "");
+        const base = Math.max(a.inc, out);
+        $("nowBar").innerHTML = [[a.life, "teal"], [a.grow, "lime"], [a.safe, "gold"]].map(([x, c]) => `<i style="width:${(x / base) * 100}%;background:var(--${c})"></i>`).join("");
+        const row = (name, cur, goal, upIsGood) => {
+          const d = Math.round(goal - cur), ok = upIsGood ? d <= 0 : d >= 0;
+          return `<div class="ck-row"><b>${name}</b><em class="${ok ? "ok" : "warn"}">${ok ? "OK" : upIsGood ? "再多 " + fmt(d) : "少花 " + fmt(-d)}</em><span>現在 ${fmt(cur)} → 建議${upIsGood ? " " : "最多 "}${fmt(goal)}</span></div>`;
+        };
+        $("ckRows").innerHTML = row("生活", a.life, a.inc * 0.6) + row("儲蓄投資", a.grow, a.inc * 0.3, true) + row("保障", a.safe, a.inc * 0.1, true);
+
+        const tips = a.cuts.slice(0, 3).map(([id, c]) => `「${NAME[id]}」少花 ${fmt(c)}，預算抓 ${fmt(a.budget[id])}。`);
+        const freed = a.cuts.reduce((s, c) => s + c[1], 0);
+        if (a.life > a.inc * 0.75 && out) {
+          const l = Math.max(60, Math.round((Math.min(100, P.life) + 60) / 10) * 5), g = Math.round(((100 - l) * 0.75) / 5) * 5;
+          tips.push(`離 6 / 3 / 1 還有一段距離，先試 ${l} / ${g} / ${100 - l - g} 就好，之後再慢慢調。`);
+        }
+        const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
+        if (a.grow < a.inc * 0.3 && room > 0) tips.push(`發薪日先轉 ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} 到另一個帳戶，再開始花。`);
+        if (amt(habit.exp, "loan")) tips.push("有循環利息或高利率的債，通常先還清，再增加投資。");
+        if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "可以少花的項目不多，先看看房租、貸款這類固定支出能不能調整，或增加收入。" : "維持現在的分法，每個月回來看一次就好。");
+        if (!out) tips.push("先填支出，才能給你建議。");
+        $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        $("ckSave").textContent = habit.months[THIS_MONTH] ? `更新 ${now.getMonth() + 1} 月的紀錄` : `存成 ${now.getMonth() + 1} 月的紀錄`;
+      }
+
+      function renderHabitNote() {
+        const often = oftenOver(), p = past(), el = $("habitNote");
+        const parts = [];
+        if (often.length) parts.push(`你常在「${often.map((id) => NAME[id]).join("」「")}」超支，這個月先看一下預算。`);
+        if (p.length) parts.push("已帶入你上次填的項目，金額有變再改就好。");
+        el.hidden = !parts.length;
+        el.textContent = parts.join(" ");
+      }
+      function setStep(s) {
+        document.querySelectorAll(".ck").forEach((c) => c.classList.toggle("on", c.dataset.ck === String(s)));
+        document.querySelectorAll("#ckSteps button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.step === String(s)));
+      }
+      $("check-view").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-step]");
+        if (b) { setStep(b.dataset.step); scrollTo(0, 0); }
+      });
+      $("ckSave").addEventListener("click", () => {
+        habit.months[THIS_MONTH] = { inc: { ...habit.inc }, exp: { ...habit.exp }, budget: analyse().budget };
+        keep(); renderCheck();
+        showToast("存好了！下個月會用這次的預算提醒你");
+      });
+      $("ckApply").addEventListener("click", () => {
+        salaryInput.value = Math.round(analyse().inc);
+        salarySlider.value = salaryInput.value;
+        document.querySelector('[data-rule="631"]').click();
+        location.hash = "allocator";
+      });
+      $("habitClear").addEventListener("click", (e) => {
+        if (e.target.dataset.sure) {
+          habit = blank(); log = {};
+          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
+          delete e.target.dataset.sure;
+          e.target.textContent = "清除我的紀錄";
+          drawCheck(); setStep(1);
+          return showToast("健檢、習慣和打卡紀錄都清除了");
+        }
+        e.target.dataset.sure = 1;
+        e.target.textContent = "確定清除？健檢和打卡紀錄都會刪掉，再按一次";
+      });
+      function drawCheck() { drawList("inc"); drawList("exp"); renderHabitNote(); renderCheck(); }
+
+      // Often-used tools and topics move to the front on the next visit
+      function sortByUse(box, prefix, key) {
+        [...box.children].map((el, i) => [el, i]).sort((a, b) => used(prefix + b[0].dataset[key]) - used(prefix + a[0].dataset[key]) || a[1] - b[1]).forEach(([el]) => box.append(el));
+      }
+      const engines = document.querySelector(".engine-grid");
+      sortByUse($("toolTabs"), "tool-", "tool");
+      sortByUse(engines, "learn-", "kind");
+      engines.querySelectorAll("details").forEach((d) => d.querySelector("summary").addEventListener("click", () => { if (!d.open) bump("learn-" + d.dataset.kind); }));
+
+      function renderHome() {
+        const s = state.salary, y = share(2), sum = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        if (document.activeElement !== $("homeSalary")) $("homeSalary").value = s;
+        $("homeSave").textContent = fmt(y);
+        $("homeYear").textContent = fmt(y * 12);
+        $("homeNote").textContent = `用「${RULES[state.rule].label}」分配、留下 ${Math.round((state.pct[2] / sum) * 100)}% 來算，不含利息。實際能存多少，看你有沒有照著做。`;
+      }
+      $("homeSalary").addEventListener("input", () => { salaryInput.value = $("homeSalary").value; salarySlider.value = salaryInput.value; updateAllocation(); });
+
+      /* ==========================================================
+         8. PAGES
+         ========================================================== */
+      const ALIAS = { "": "home", top: "home", engines: "learn", ritual: "learn" };
+      function openPage(first) {
+        let name = location.hash.slice(1);
+        name = ALIAS[name] || name;
+        if (!document.querySelector(`main > [data-view="${name}"]`)) name = "home";
+        document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.dataset.view === name));
+        const tab = name === "compound" ? "tools" : name;
+        document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
+          if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
+        });
+        if (name === "home") { fitMoney(); renderHome(); }
+        if (name === "check") drawCheck();
+        if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
+        if (name === "tools") renderTool();
+        if (first) return;
+        scrollTo({ top: 0, behavior: "instant" });
+        const h = document.querySelector("main > .on h2, main > .on h1");
+        h.tabIndex = -1;
+        h.focus({ preventScroll: true });
+      }
+      addEventListener("hashchange", () => openPage(false));
 
       // Keep this visit's entries through a page reload (this tab only)
       const KEY = "wealth-lab-v1";
@@ -2809,6 +3088,8 @@
 
       // Init
       updateAllocation();
+      setStep(1);
+      openPage(true);
     })();
   </script>
 </body>
