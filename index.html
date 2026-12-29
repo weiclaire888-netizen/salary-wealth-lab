@@ -1047,6 +1047,15 @@
     .cats b { display: block; font-size: 1.15rem; margin-bottom: 0.35rem; }
     .cats span { color: var(--muted); font-size: 0.9375rem; }
 
+    details.grp { border-bottom: 1px solid var(--line); }
+    details.grp:last-child { border-bottom: 0; }
+    details.grp > summary { list-style: none; cursor: pointer; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    details.grp > summary::after { content: "+"; color: var(--lime); font: 700 1.5rem/1 var(--font-mono); }
+    details.grp > summary b { display: block; font-size: 1rem; } details.grp > summary small { color: var(--muted); font-size: 0.875rem; }
+    details.grp .ck-item { padding-left: 0.9rem; }
+    .per { display: flex; gap: 0.4rem; margin-bottom: 0.4rem; } .per[hidden] { display: none; }
+    .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
+    .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
     .ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
     .ck h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; margin-bottom: 0.75rem; }
@@ -1187,7 +1196,7 @@
     <div class="container">
       <div class="section-head">
         <h2>收支健檢</h2>
-        <p class="section-desc">有的才勾，填每個月大概的金額就好。</p>
+        <p class="section-desc">有的才勾，填大概的金額就好。借來的錢不算收入。</p>
       </div>
       <div id="habitNote" class="habit-note" hidden></div>
       <div class="ck-steps" id="ckSteps" role="group" aria-label="健檢步驟">
@@ -2860,7 +2869,19 @@
       /* ==========================================================
          7. INCOME / SPENDING CHECK, HABITS
          ========================================================== */
-      const INC = [["salary", "薪水收入"], ["stock", "股票投資收入"], ["fund", "基金投資收入"], ["side", "外快"], ["rent", "房租收入"], ["other", "其他收入"]];
+      // id, label, hint, group, "y" when it usually comes once a year
+      const INC = [
+        ["salary", "薪水", "扣掉勞健保後，實際入帳的錢", "work"], ["overtime", "加班費、津貼", "夜班、交通、伙食津貼", "work"],
+        ["perf", "業績獎金、抽成", "每月不同就抓平均", "work"], ["bonus", "年終、三節獎金", "整年加起來", "work", "y"], ["parttime", "兼職、打工", "", "work"],
+        ["side", "接案、外快", "家教、設計、代購", "own"], ["shop", "做生意、網拍", "扣掉成本後賺的", "own"], ["media", "自媒體、分潤", "廣告、團購、聯盟行銷", "own"],
+        ["stock", "股票股利", "整年領到的現金股利", "invest", "y"], ["trade", "股票買賣獲利", "不一定每年都有，抓保守一點", "invest", "y"],
+        ["fund", "基金、ETF 配息", "", "invest"], ["interest", "存款、債券利息", "", "invest", "y"], ["insback", "保險還本、年金險", "", "invest", "y"],
+        ["rent", "房租收入", "扣掉管理費、修繕", "house"], ["parking", "車位、店面出租", "", "house"],
+        ["aid", "政府補助、津貼", "育兒、租屋、失業給付", "aid"], ["pension", "退休金、勞保年金", "", "aid"], ["school", "獎學金、助學金", "", "aid", "y"],
+        ["family", "家人給的錢", "零用錢、孝親費、贍養費", "aid"],
+        ["refund", "退稅、中獎", "偶爾才有，不要當成固定收入", "else", "y"], ["other", "其他收入", "", "else"]
+      ];
+      const INC_GROUPS = [["work", "工作收入", "薪水、獎金、兼職"], ["own", "自己賺的", "接案、做生意、自媒體"], ["invest", "投資收入", "股利、配息、利息"], ["house", "出租收入", "房子、車位、店面"], ["aid", "補助和家人", "津貼、退休金、獎學金"], ["else", "其他", "退稅、中獎"]];
       // id, label, hint, group, flexible
       const EXP = [
         ["home", "房租、房貸", "", "life"], ["food", "三餐", "", "life"], ["move", "交通", "油錢、車票、停車", "life"],
@@ -2871,7 +2892,7 @@
       ];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
-      const blank = () => ({ inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      const blank = () => ({ per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
       let habit = blank();
       try {
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
@@ -2882,6 +2903,8 @@
       const bump = (key) => { habit.n[key] = used(key) + 1; keep(); };
       const amt = (o, id) => Math.max(0, Number(o?.[id]) || 0);
       const total = (o, ids) => ids.reduce((s, id) => s + amt(o, id), 0);
+      // Yearly income counts as one twelfth per month
+      const monthly = (id) => amt(habit.inc, id) / (habit.per[id] === "y" ? 12 : 1);
       const ids = (group) => EXP.filter((e) => !group || e[3] === group).map((e) => e[0]);
       const now = new Date(), THIS_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       const past = () => Object.keys(habit.months).filter((m) => m < THIS_MONTH).sort();
@@ -2901,11 +2924,16 @@
       function drawList(kind) {
         const box = $(kind + "List"), plan = kind === "exp" ? budgetNow() : {};
         const list = (kind === "inc" ? INC : EXP).slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
-        box.innerHTML = list.map(([id, label, hint]) => {
+        const item = ([id, label, hint]) => {
           const on = id in habit[kind], tip = amt(plan, id) ? `這個月預算 ${fmt(amt(plan, id))}` : hint || "";
           return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}><span>${label}<small>${tip}</small></span></label>
-            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label}金額" placeholder="每月金額 (NT$)" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}><p class="over" role="status"></p></div>`;
-        }).join("");
+            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label}金額" placeholder="${kind === "inc" ? "金額" : "每月金額"} (NT$)" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}>${kind === "inc" ? `<div class="per" ${on ? "" : "hidden"}><button data-per="m" aria-pressed="${habit.per[id] !== "y"}">每月</button><button data-per="y" aria-pressed="${habit.per[id] === "y"}">一整年</button></div>` : ""}<p class="over" role="status"></p></div>`;
+        };
+        if (kind === "exp") { box.innerHTML = list.map(item).join(""); return; }
+        // Income: what this person uses comes first, the rest stays folded by group
+        const mine = list.filter((x) => used("inc" + x[0]) || x[0] in habit.inc);
+        const fold = (name, eg, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary><span><b>${name}</b><small>${eg}</small></span></summary>${items.map(item).join("")}</details>` : "";
+        box.innerHTML = fold("你常用的", "", mine, true) + INC_GROUPS.map(([g, name, eg]) => fold(name, eg, list.filter((x) => x[3] === g && !mine.includes(x)), g === "work" && !mine.length)).join("");
       }
       ["inc", "exp"].forEach((kind) => {
         $(kind + "List").addEventListener("change", (e) => {
@@ -2915,9 +2943,13 @@
             habit[kind][id] = amt(habit.last, kind + id);
             field.value = habit[kind][id] || "";
             field.hidden = false;
+            if (kind === "inc") {
+              habit.per[id] ||= INC.find((x) => x[0] === id)[4] || "m";
+              paintPer(id);
+            }
             bump(kind + id);
             field.focus();
-          } else { delete habit[kind][id]; field.hidden = true; }
+          } else { delete habit[kind][id]; field.hidden = true; if (kind === "inc") paintPer(id); }
           keep(); renderCheck();
         });
         $(kind + "List").addEventListener("input", (e) => {
@@ -2928,8 +2960,21 @@
         });
       });
 
+      function paintPer(id) {
+        const box = $(`incAmt-${id}`).parentElement.querySelector(".per");
+        box.hidden = !(id in habit.inc);
+        box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.per === (habit.per[id] || "m")));
+      }
+      $("incList").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-per]");
+        if (!b) return;
+        const id = b.closest(".ck-item").dataset.id;
+        habit.per[id] = b.dataset.per;
+        paintPer(id); keep(); renderCheck();
+      });
+
       function analyse() {
-        const inc = total(habit.inc, INC.map((x) => x[0]));
+        const inc = INC.reduce((s, x) => s + monthly(x[0]), 0);
         const life = total(habit.exp, ids("life")), grow = total(habit.exp, ids("grow")), safe = total(habit.exp, ids("safe"));
         // Suggested trims: flexible items first, never more than 30% of each
         let excess = Math.max(0, life - inc * 0.6);
@@ -2943,7 +2988,11 @@
 
       function renderCheck() {
         const a = analyse(), out = a.life + a.grow + a.safe, plan = budgetNow();
-        $("incTotal").textContent = fmt(a.inc);
+        $("incTotal").textContent = `每月 ${fmt(a.inc)}`;
+        INC.forEach(([id]) => {
+          $(`incAmt-${id}`).parentElement.querySelector(".over").textContent = habit.per[id] === "y" && amt(habit.inc, id) ? `平均每個月 ${fmt(monthly(id))}` : "";
+        });
+        const uneven = INC.filter((x) => ["bonus", "trade", "refund", "stock", "interest", "insback", "school"].includes(x[0])).reduce((s, x) => s + monthly(x[0]), 0);
         $("expTotal").textContent = fmt(out);
         ids("life").forEach((id) => {
           const over = amt(habit.exp, id) - amt(plan, id);
@@ -2979,6 +3028,7 @@
         const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
         if (a.grow < a.inc * 0.3 && room > 0) tips.push(`發薪日先轉 ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} 到另一個帳戶，再開始花。`);
         if (amt(habit.exp, "loan")) tips.push("有循環利息或高利率的債，通常先還清，再增加投資。");
+        if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`收入裡約 ${Math.round((uneven / a.inc) * 100)}% 不是每個月都會進來（獎金、股利這類）。固定開銷盡量只用每月固定收入來付，這些錢入帳時再存起來。`);
         if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "可以少花的項目不多，先看看房租、貸款這類固定支出能不能調整，或增加收入。" : "維持現在的分法，每個月回來看一次就好。");
         if (!out) tips.push("先填支出，才能給你建議。");
         $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
