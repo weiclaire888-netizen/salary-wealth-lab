@@ -1242,6 +1242,8 @@
     .fam-row button { background: none; border: 0; font-size: 1.5rem; color: var(--muted, #5a6a64); cursor: pointer; } #famAdd { width: 100%; margin-top: 0.8rem; }
     .fam-note { margin: 1rem 0 0; }
     @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
+    .app-top-btn { background: #1f5a4b; color: #fff; border-color: #1f5a4b; white-space: nowrap; margin-left: auto; } .app-top-btn[hidden] { display: none !important; }
+    .ver { margin: 0.8rem 0 0; font-size: 0.8rem; opacity: 0.75; }
     .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid var(--line, #cdd5ca); border-radius: 18px; }
     .app-card[hidden], .app-card [hidden] { display: none !important; }
     .app-top { display: flex; align-items: center; gap: 1rem; }
@@ -1274,6 +1276,7 @@
         <a href="#tools">3 Saving tools</a>
         <a href="#learn">4 Learn</a>
       </nav>
+      <button class="nav-cta app-top-btn" id="appTop">Get app</button>
       <a class="nav-cta lang" id="langLink" href="index.html" hreflang="zh-Hant" lang="zh-Hant" title="切換成中文">中文</a>
       <button class="nav-cta" id="quickShareTop">Copy summary</button>
     </div>
@@ -1977,7 +1980,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      </footer>
+      <p class="ver">Version 2026.12.29.2051</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3353,7 +3356,11 @@
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
       const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (alone) { card.hidden = true; return; }
+      const top = $("appTop");
+      if (alone) { card.hidden = top.hidden = true; return; }
+      const fit = () => setTimeout(() => { top.style.display = innerWidth < 480 && $("quickShareTop").offsetParent ? "none" : ""; }, 30);
+      fit(); addEventListener("hashchange", fit); addEventListener("resize", fit);
+      top.addEventListener("click", () => { location.hash = "home"; setTimeout(() => { btn.click(); card.scrollIntoView({ block: "center" }); }, 150); });
       const samsung = /SamsungBrowser/.test(ua), url = location.origin + location.pathname, back = location.search.includes("app=1");
       const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
       let ask = null;
@@ -3404,6 +3411,21 @@
         if (location.hash === "#learn") once("plan", "plan");
       }, 50);
       ["click", "change"].forEach((n) => document.addEventListener(n, look)); addEventListener("hashchange", look);
+    })();
+  </script>
+
+  <script>
+    // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
+    (() => {
+      const V = "2026.12.29.2051";
+      const check = async () => {
+        try {
+          const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
+          if (!/^[\d.]+$/.test(v) || v === V || sessionStorage.getItem("paycalm-re") === v) return;
+          sessionStorage.setItem("paycalm-re", v); location.reload();
+        } catch {}
+      };
+      check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     })();
   </script>
 </body>

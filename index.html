@@ -1239,6 +1239,8 @@
     .fam-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 0.5rem; margin-top: 0.6rem; } .fam-row select { min-width: 0; width: 100%; min-height: 48px; font-size: 1rem; padding-left: 0.8rem; padding-right: 0.3rem; }
     .fam-row button { background: none; border: 0; font-size: 1.5rem; color: var(--muted, #5a6a64); cursor: pointer; } #famAdd { width: 100%; margin-top: 0.8rem; }
     .fam-note { margin: 1rem 0 0; }
+    .app-top-btn { background: #1f5a4b; color: #fff; border-color: #1f5a4b; white-space: nowrap; margin-left: auto; } .app-top-btn[hidden] { display: none !important; }
+    .ver { margin: 0.8rem 0 0; font-size: 0.8rem; opacity: 0.75; }
     .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid var(--line, #cdd5ca); border-radius: 18px; }
     .app-card[hidden], .app-card [hidden] { display: none !important; }
     .app-top { display: flex; align-items: center; gap: 1rem; }
@@ -1271,6 +1273,7 @@
         <a href="#tools">3 存錢工具</a>
         <a href="#learn">4 學理財</a>
       </nav>
+      <button class="nav-cta app-top-btn" id="appTop">裝 App</button>
       <a class="nav-cta lang" id="langLink" href="en.html" hreflang="en" lang="en" title="Switch to English">EN</a>
       <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
     </div>
@@ -1974,7 +1977,7 @@
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      </footer>
+      <p class="ver">版本 2026.12.29.2051</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3349,7 +3352,11 @@
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
       const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (alone) { card.hidden = true; return; }
+      const top = $("appTop");
+      if (alone) { card.hidden = top.hidden = true; return; }
+      const fit = () => setTimeout(() => { top.style.display = innerWidth < 480 && $("quickShareTop").offsetParent ? "none" : ""; }, 30);
+      fit(); addEventListener("hashchange", fit); addEventListener("resize", fit);
+      top.addEventListener("click", () => { location.hash = "home"; setTimeout(() => { btn.click(); card.scrollIntoView({ block: "center" }); }, 150); });
       const samsung = /SamsungBrowser/.test(ua), url = location.origin + location.pathname, back = location.search.includes("app=1");
       const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
       let ask = null;
@@ -3400,6 +3407,21 @@
         if (location.hash === "#learn") once("plan", "plan");
       }, 50);
       ["click", "change"].forEach((n) => document.addEventListener(n, look)); addEventListener("hashchange", look);
+    })();
+  </script>
+
+  <script>
+    // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
+    (() => {
+      const V = "2026.12.29.2051";
+      const check = async () => {
+        try {
+          const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
+          if (!/^[\d.]+$/.test(v) || v === V || sessionStorage.getItem("paycalm-re") === v) return;
+          sessionStorage.setItem("paycalm-re", v); location.reload();
+        } catch {}
+      };
+      check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
     })();
   </script>
 </body>
