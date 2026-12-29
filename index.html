@@ -1325,6 +1325,7 @@
       <div class="faq">
         <details class="fold"><summary>要註冊嗎？</summary><p>不用，打開就能用。</p></details>
         <details class="fold"><summary>我填的薪水會被別人看到嗎？</summary><p>不會上傳，只記在你這個瀏覽器裡。用別人的手機或共用電腦時，用完按「清除我的紀錄」就好。</p></details>
+        <details class="fold"><summary>網站會記錄我來過嗎？</summary><p>只算來了多少人、走到第幾步，用的是外部計數服務 Abacus。你填的金額和家人資料不會送出去。</p></details>
         <details class="fold"><summary>不記得花多少，可以用嗎？</summary><p>可以。先填大概的數字，之後想到再改。也可以打開銀行或信用卡 App，看上個月的紀錄。</p></details>
         <details class="fold"><summary>一定要照 6 / 3 / 1 分嗎？</summary><p>不用。它是常見的起點，不是標準答案。差比較遠的話，網站會先給你比較容易做到的比例。</p></details>
         <details class="fold"><summary>這是投資建議嗎？</summary><p>不是。試算結果只供學習參考，投資有賺有賠，重要的決定請先問過專業人員。</p></details>
@@ -3374,6 +3375,31 @@
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
       });
+    })();
+  </script>
+
+  <script>
+    // Visitor count only: how many people came and which step they reached. Never sends what anyone typed.
+    (() => {
+      const BASE = "https://abacus.jasoncameron.dev/hit/paycalm-tw-8f3k/", $ = (id) => document.getElementById(id);
+      let store; try { store = localStorage; store.getItem("x"); } catch { return; }
+      if (location.hostname !== "weiclaire888-netizen.github.io" || navigator.webdriver || store.getItem("paycalm-me")) return;
+      const hit = (key) => fetch(BASE + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true });
+      const once = (flag, key, val = "1") => {
+        if (store.getItem("paycalm-c-" + flag) === val) return;
+        try { store.setItem("paycalm-c-" + flag, val); } catch { return; }
+        hit(key).catch(() => {});
+      };
+      const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+      once("people", "people"); once("day", "day-" + day, day);
+      try { if (!sessionStorage.getItem("paycalm-c")) { sessionStorage.setItem("paycalm-c", "1"); hit("visits").catch(() => {}); } } catch {}
+      if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) once("app", "app");
+      const look = () => setTimeout(() => {
+        if ($("ckBody").hidden || !$("advRows").children.length || !$("demoBar").hidden) return;
+        once("check", "check");
+        if (location.hash === "#learn") once("plan", "plan");
+      }, 50);
+      ["click", "change"].forEach((n) => document.addEventListener(n, look)); addEventListener("hashchange", look);
     })();
   </script>
 </body>

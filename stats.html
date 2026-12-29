@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+<title>薪安點閱統計</title><link rel="icon" href="img/plant.webp" type="image/webp" />
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#17332d;font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem}h1{font-size:1.6rem;margin:0}h2{font-size:1.15rem;margin:2rem 0 .6rem}
+.big{background:#1f5a4b;color:#fff;border-radius:18px;padding:1.2rem 1.3rem;margin-top:1rem}.big b{display:block;font-size:3rem;line-height:1.15}
+dl{margin:0;background:#fff;border:1px solid #cdd5ca;border-radius:16px;padding:.3rem 1.1rem}dl div{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0}dl div+div{border-top:1px solid #dfe4dc}dt,dd{margin:0}dd{font-weight:700;white-space:nowrap}
+.d{display:grid;grid-template-columns:3.4rem 1fr 2.4rem;gap:.6rem;align-items:center;padding:.25rem 0}.d i{height:14px;background:#1f5a4b;border-radius:7px}.d b{text-align:right}
+p{color:#40524c;margin:.4rem 0}button{width:100%;min-height:50px;margin-top:1.2rem;border:1px solid #1f5a4b;background:#fff;color:#1f5a4b;border-radius:14px;font:700 1rem inherit;font-size:1rem}
+</style></head><body><main>
+<h1>薪安點閱統計</h1><p id="when">讀取中</p>
+<div class="big">來過的人<b id="people">–</b><span id="today"></span></div>
+<h2>他們做到哪裡</h2>
+<dl><div><dt>打開網站的總次數</dt><dd id="visits">–</dd></div><div><dt>填完收支、看到建議</dt><dd id="check">–</dd></div><div><dt>走到第 4 步</dt><dd id="plan">–</dd></div><div><dt>裝到桌面並打開過</dt><dd id="app">–</dd></div></dl>
+<h2>最近 7 天，每天來的人</h2><div id="days"></div>
+<h2>怎麼看</h2>
+<p>同一個人換手機或換瀏覽器，會多算一個人。數字是大概值，拿來看有沒有變多就好。</p><p id="me"></p>
+<button id="meBtn"></button><button id="again">重新整理</button>
+</main><script>
+const B="https://abacus.jasoncameron.dev/get/paycalm-tw-8f3k/",$=(i)=>document.getElementById(i);
+const get=async(k)=>{const r=await fetch(B+k,{cache:"no-store",credentials:"omit"});if(r.status===404)return 0;if(!r.ok)throw r.status;return (await r.json()).value};
+const day=(n)=>new Date(Date.now()-n*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});
+async function load(){
+  $("when").textContent="讀取中";
+  try{
+    const keys=["people","visits","check","plan","app"],ds=[0,1,2,3,4,5,6].map(day),v=await Promise.all([...keys,...ds.map((d)=>"day-"+d)].map(get));
+    keys.forEach((k,i)=>{$(k).textContent=v[i].toLocaleString("en-US")});
+    const n=v.slice(5),top=Math.max(1,...n);$("today").textContent="今天 "+n[0]+" 人";
+    $("days").innerHTML=ds.map((d,i)=>`<div class="d"><span>${+d.slice(5,7)}/${+d.slice(8)}</span><i style="width:${n[i]/top*100}%"></i><b>${n[i]}</b></div>`).join("");
+    $("when").textContent="更新時間 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){$("when").textContent="現在讀不到數字，等一下再按「重新整理」。"}
+}
+function me(){let on=false;try{on=!!localStorage.getItem("paycalm-me")}catch{}$("me").textContent=on?"你這支手機不會算進去。":"你這支手機現在會算進去。";$("meBtn").textContent=on?"把我也算進去":"不要算我這支手機";$("meBtn").onclick=()=>{try{on?localStorage.removeItem("paycalm-me"):localStorage.setItem("paycalm-me","1")}catch{}me()}}
+$("again").onclick=load;me();load();
+</script></body></html>

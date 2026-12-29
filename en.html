@@ -1328,6 +1328,7 @@
       <div class="faq">
         <details class="fold"><summary>Do I need to sign up?</summary><p>No. Just open it and start.</p></details>
         <details class="fold"><summary>Can other people see my salary?</summary><p>Nothing is uploaded. It's kept only in this browser. On a borrowed or shared device, tap “Clear my records” when you finish.</p></details>
+        <details class="fold"><summary>Does this site record my visit?</summary><p>It only counts how many people came and which step they reached, using an outside counter called Abacus. The amounts and family details you enter are not sent.</p></details>
         <details class="fold"><summary>What if I don't remember what I spent?</summary><p>That's fine. Start with rough numbers and change them later, or look at last month in your bank or card app.</p></details>
         <details class="fold"><summary>Do I have to follow 6 / 3 / 1?</summary><p>No. It's a common starting point, not a rule. If you're far from it, the site gives you an easier split to try first.</p></details>
         <details class="fold"><summary>Is this investment advice?</summary><p>No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions.</p></details>
@@ -3378,6 +3379,31 @@
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
       });
+    })();
+  </script>
+
+  <script>
+    // Visitor count only: how many people came and which step they reached. Never sends what anyone typed.
+    (() => {
+      const BASE = "https://abacus.jasoncameron.dev/hit/paycalm-tw-8f3k/", $ = (id) => document.getElementById(id);
+      let store; try { store = localStorage; store.getItem("x"); } catch { return; }
+      if (location.hostname !== "weiclaire888-netizen.github.io" || navigator.webdriver || store.getItem("paycalm-me")) return;
+      const hit = (key) => fetch(BASE + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true });
+      const once = (flag, key, val = "1") => {
+        if (store.getItem("paycalm-c-" + flag) === val) return;
+        try { store.setItem("paycalm-c-" + flag, val); } catch { return; }
+        hit(key).catch(() => {});
+      };
+      const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+      once("people", "people"); once("day", "day-" + day, day);
+      try { if (!sessionStorage.getItem("paycalm-c")) { sessionStorage.setItem("paycalm-c", "1"); hit("visits").catch(() => {}); } } catch {}
+      if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) once("app", "app");
+      const look = () => setTimeout(() => {
+        if ($("ckBody").hidden || !$("advRows").children.length || !$("demoBar").hidden) return;
+        once("check", "check");
+        if (location.hash === "#learn") once("plan", "plan");
+      }, 50);
+      ["click", "change"].forEach((n) => document.addEventListener(n, look)); addEventListener("hashchange", look);
     })();
   </script>
 </body>
