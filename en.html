@@ -1061,6 +1061,24 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    #trail { padding: 84px 0 0; } #trail[hidden] { display: none; }
+    #trail p { color: #c4c9bf; } #trail b { color: var(--lime); }
+    .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #2b332a; } .trail-bar i.did { background: var(--lime); }
+    main > section.block.step-page { padding-top: 28px; }
+    .next { background: var(--lime); color: #050605; margin-top: 2rem; padding: 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+    .next p { font-size: 1.125rem; font-weight: 700; flex: 1 1 260px; } .next .btn-primary { background: #050605; color: var(--lime); border-color: #050605; }
+    .carry { background: var(--lime-dim); padding: 0.75rem 1rem; margin-bottom: 1rem; } .carry[hidden] { display: none; }
+    .path-lead { color: #c4c9bf; max-width: 42rem; margin-top: 0.6rem; }
+    .path { list-style: none; counter-reset: p; margin-top: 1.8rem; }
+    .path li { counter-increment: p; position: relative; padding: 0 0 2.4rem 4.2rem; }
+    .path li::before { content: counter(p); position: absolute; left: 0; top: -0.2rem; width: 46px; height: 46px; background: var(--lime); color: #050605; display: grid; place-items: center; font: 900 1.4rem/1 var(--font-mono); }
+    .path li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 46px; bottom: 0; width: 4px; background: var(--lime); }
+    .path h3 { font-size: 1.35rem; margin-bottom: 0.35rem; } .path p { max-width: 40rem; color: #d8dbd2; } .path b { color: var(--lime); }
+    .path .stacked-bar { height: 20px; max-width: 40rem; margin: 0.8rem 0 0.2rem; } .path .stacked-bar i { display: block; height: 100%; }
+    .plan { list-style: none; background: var(--bg-panel); padding: 0.4rem 1.4rem; margin-bottom: 1rem; }
+    .plan li { display: flex; justify-content: space-between; gap: 0.2rem 1.5rem; flex-wrap: wrap; padding: 0.9rem 0; border-bottom: 1px solid var(--line); } .plan li:last-child { border: 0; }
+    .plan b { font-family: var(--font-mono); font-size: 1.2rem; color: var(--lime); }
+    #planCopy { margin-bottom: 2rem; }
     .how { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.4rem; }
     .how li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.9rem; }
     .how li::before { content: counter(n); grid-row: span 2; font: 900 2.6rem/1 var(--font-mono); color: var(--lime); }
@@ -1153,6 +1171,7 @@
     @media (min-width: 961px) { .lang { margin-left: 0; } }
     .nav-cta, .brand { white-space: nowrap; }
     @media (max-width: 560px) { .topbar-inner { gap: 0.5rem; } .nav-cta { padding: 0.42rem 0.65rem; } }
+    @media (max-width: 560px) { #trail { padding-top: 76px; } .next .btn-primary { width: 100%; } .path li { padding-left: 3.6rem; } }
     @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1173,10 +1192,10 @@
       </a>
       <nav class="nav-links" aria-label="Main menu">
         <a href="#home">Home</a>
-        <a href="#check">Money check</a>
-        <a href="#allocator">Split my pay</a>
-        <a href="#tools">Saving tools</a>
-        <a href="#learn">Learn</a>
+        <a href="#check">1 Money check</a>
+        <a href="#allocator">2 Split my pay</a>
+        <a href="#tools">3 Saving tools</a>
+        <a href="#learn">4 Learn</a>
       </nav>
       <a class="nav-cta lang" id="langLink" href="index.html" hreflang="zh-Hant" lang="zh-Hant" title="切換成中文">中文</a>
       <button class="nav-cta" id="quickShareTop">Copy summary</button>
@@ -1184,6 +1203,8 @@
   </header>
 
   <main>
+  <div id="trail" hidden><div class="container"><p><b id="trailNo"></b> <span id="trailName"></span></p><div class="trail-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
+
   <!-- Home -->
   <section class="hero" id="top" data-view="home">
     <canvas id="moneyCanvas" aria-hidden="true"></canvas>
@@ -1192,7 +1213,7 @@
       <h1 class="hero-title">Before: checking what's left.<br /><span class="accent"><span>Now: knowing</span> <span>what you can save.</span></span></h1>
       <p class="hero-sub">Tick your income and spending. See where the money goes and what to change next month.<br />No sign-up. Rough numbers are fine.</p>
       <div class="hero-actions">
-        <a href="#check" class="btn-primary">Start my money check</a>
+        <a href="#check" class="btn-primary" id="heroGo">Start with step 1</a>
         <a href="#allocator" class="btn-ghost">Just split my pay</a>
       </div>
       <button class="ctrl-chip" id="toggleAnimBtn">Pause background</button>
@@ -1218,51 +1239,29 @@
         <p class="hint" id="homeNote"></p>
       </div>
 
-      <h2 class="cat-title">Done in three steps</h2>
-      <ol class="how">
-        <li><b>Tick your income</b><span>Salary, bonuses, side jobs. Tick what applies and type the amount.</span></li>
-        <li><b>Tick your spending</b><span>Rent, meals, shopping. If you can't remember, a rough number works.</span></li>
-        <li><b>Get advice</b><span>See where the money goes and what to change first next month.</span></li>
+      <h2 class="cat-title">From seeing it to saving it, one step at a time</h2>
+      <p class="path-lead">Follow an example person who earns NT$ 36,000 a month plus a NT$ 48,000 yearly bonus. Your own numbers carry forward the same way, so you never type them twice.</p>
+      <ol class="path">
+        <li>
+          <h3>See where the money goes</h3>
+          <p>They tick income and spending, and find that NT$73 of every NT$100 goes on living. Only NT$8 is saved.</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
+          <button class="link-btn" id="homeDemo">See the full example</button>
+        </li>
+        <li>
+          <h3>Split the money</h3>
+          <p>That's NT$ 40,000 a month on average. Split 6 / 3 / 1, it's 24,000 for living, 12,000 to save and 4,000 for protection. On payday, every part has a place.</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+        </li>
+        <li>
+          <h3>Set a goal and reach it</h3>
+          <p>They want NT$ 60,000 for a trip. At 12,000 a month, it takes <b>5 months</b>. Each time they save, they log it and see progress.</p>
+        </li>
+        <li>
+          <h3>Let the money slowly grow</h3>
+          <p>Learn 5 places to put money and their risks, then leave with <b>your own payday plan</b>. Follow it next month, then come back and update.</p>
+        </li>
       </ol>
-
-      <h2 class="cat-title">What will you see?</h2>
-      <div class="peek">
-        <div>
-          <p class="peek-who">Example: NT$ 36,000 a month plus a NT$ 48,000 yearly bonus</p>
-          <p class="peek-big">Of every NT$100 earned, NT$73 goes on living</p>
-          <div class="ck-bars">
-            <p><b>Now</b><span>Living 73%, saving and investing 8%, protection 4%, no plan 15%</span></p>
-            <div class="stacked-bar"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
-            <p><b>Suggested</b><span>Living 60%, saving and investing 30%, protection 10%</span></p>
-            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
-          </div>
-        </div>
-        <div class="peek-do">
-          <h3>The site suggests</h3>
-          <ul><li>NT$ 1,100 less on eating out and drinks</li><li>NT$ 900 less on shopping</li><li>NT$ 500 less on fun</li><li>Save the money that has no plan yet</li></ul>
-          <p>Following this, monthly savings could go from <b>3,000</b> to <b>11,800</b> NT dollars.</p>
-          <button class="btn-ghost" id="homeDemo">See the full example</button>
-        </div>
-      </div>
-
-      <h2 class="cat-title">What would you like to do first?</h2>
-      <div class="cats">
-        <a href="#check"><b>Money check</b><span>Tick income and spending, see your split today</span></a>
-        <a href="#allocator"><b>Split my pay</b><span>Pick a split and see where each part goes</span></a>
-        <a href="#tools"><b>Saving tools</b><span>Compounding, goals, savings log, debt</span></a>
-        <a href="#learn"><b>Learn</b><span>Five ways to grow money, and a payday routine</span></a>
-      </div>
-
-      <h2 class="cat-title">More tools you can use</h2>
-      <dl class="can">
-        <div><dt>Want to buy something? How much a month?</dt><dd>Enter the goal and the deadline to get the answer.</dd></div>
-        <div><dt>If your income stopped, how long could you last?</dt><dd>See how big your emergency fund should be and how far you are.</dd></div>
-        <div><dt>When will the card or loan be paid off?</dt><dd>See how much interest an extra NT$ 1,000 a month saves.</dd></div>
-        <div><dt>Save a little each month. What does it become?</dt><dd>See 10 or 20 years ahead on a chart.</dd></div>
-        <div><dt>Hard to keep saving?</dt><dd>Log each month you save and watch the year fill up.</dd></div>
-        <div><dt>Does starting a few years later matter?</dt><dd>Compare starting now with starting later.</dd></div>
-      </dl>
-      <a class="btn-ghost" href="#tools">Open the saving tools</a>
 
       <h2 class="cat-title">Common questions</h2>
       <div class="faq">
@@ -1275,13 +1274,13 @@
 
       <div class="last">
         <h2>Before your next payday, understand this month</h2>
-        <a href="#check" class="btn-primary">Start my money check</a>
+        <a href="#check" class="btn-primary">Start with step 1</a>
       </div>
     </div>
   </section>
 
   <!-- Income and spending check -->
-  <section class="block" data-view="check" id="check-view">
+  <section class="block step-page" data-view="check" id="check-view">
     <div class="container">
       <div class="section-head">
         <h2>Money check</h2>
@@ -1323,10 +1322,10 @@
           <div id="ckRows"></div>
           <div class="ck-advice"><h4>Try this next month</h4><ul id="ckAdvice"></ul></div>
           <div class="ck-actions">
-            <button class="btn-primary" id="ckSave"></button>
-            <button class="btn-ghost" id="ckApply">Split my income 6 / 3 / 1</button>
+            <button class="btn-primary" id="ckApply">Next: split this income</button>
+            <button class="btn-ghost" id="ckSave"></button>
           </div>
-          <p class="hint"><b>Save record:</b> next month, this budget is used to tell you if you overspend.<br /><b>Split 6 / 3 / 1:</b> takes your income to “Split my pay” to show how much goes where.</p>
+          <p class="hint"><b>Save record:</b> next month, this budget is used to tell you if you overspend.</p>
           <p class="hint">6 / 3 / 1 is a common starting point and won't suit everyone. The 10% for protection includes money kept for medical bills and accidents. It doesn't mean you must buy more insurance.</p>
         </div>
       </div>
@@ -1336,7 +1335,7 @@
   </section>
 
   <!-- Section 1: Interactive Salary Allocator -->
-  <section class="block" id="alloc-view" data-view="allocator">
+  <section class="block step-page" id="alloc-view" data-view="allocator">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1344,6 +1343,8 @@
         </div>
         <p class="section-desc">Type your monthly pay, then pick a split to see how much goes where. Not sure which? Start with 50 / 30 / 20.</p>
       </div>
+
+      <p class="carry" id="carry" hidden><span id="carryText"></span> <button class="link-btn" id="carryBack">Use that income again</button></p>
 
       <div class="grid-2">
         <!-- Input panel -->
@@ -1538,11 +1539,12 @@
         </div>
       </div>
       </details>
+      <div class="next"><p id="nextSplit"></p><button class="btn-primary" data-next="allocator>tools">Next: set a goal</button></div>
     </div>
   </section>
 
   <!-- Section 2: Compound Interest & DCA Simulator -->
-  <section class="block" id="compound-view" data-view="compound">
+  <section class="block step-page" id="compound-view" data-view="compound">
     <div class="container">
       <a class="back" href="#tools">← Back to saving tools</a>
       <div class="section-head">
@@ -1657,7 +1659,7 @@
   </section>
 
   <!-- Section 3: Money tools -->
-  <section class="block" id="tools-view" data-view="tools">
+  <section class="block step-page" id="tools-view" data-view="tools">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1749,11 +1751,12 @@
         </div>
         <div class="tool-out"><img id="cardImg" alt="My pay split card" width="1080" height="1350" /></div>
       </div>
+      <div class="next"><p id="nextGoal"></p><button class="btn-primary" data-next="tools>learn">Next: where to put the money</button></div>
     </div>
   </section>
 
   <!-- Section 4: Multiple Methods of Compounding with Google Search Links -->
-  <section class="block" id="learn-view" data-view="learn">
+  <section class="block step-page" id="learn-view" data-view="learn">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1858,11 +1861,15 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Do these three things on payday</h2>
+          <h2>Your payday plan</h2>
         </div>
         
       </div>
 
+      <p class="hint" id="planFrom"></p>
+      <ul class="plan" id="planList"></ul>
+      <button class="btn-ghost" id="planCopy">Copy my plan</button>
+      <h3 style="margin-bottom:1rem">Do these three things</h3>
       <div class="steps-grid" style="margin-bottom:2.2rem;">
         <div class="step-card">
           <span class="tag">First · on payday</span>
@@ -1881,6 +1888,7 @@
         </div>
       </div>
 
+      <div class="next"><p>This month's plan is done! Before next payday, come back, update your numbers and see your progress.</p><button class="btn-primary" data-next="learn>check">Back to step 1 to update</button></div>
     </div>
   </section>
 
@@ -1894,10 +1902,10 @@
 
   <nav class="bottom-nav" aria-label="Page sections">
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Home</a>
-    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>Check</a>
-    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>Split</a>
-    <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Tools</a>
-    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>Learn</a>
+    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>1 Check</a>
+    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>2 Split</a>
+    <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>3 Save</a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>4 Learn</a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2805,7 +2813,7 @@
       }
 
       function renderFund() {
-        follow("fundNeed", share(0));
+        follow("fundNeed", analyse().life || share(0));
         follow("fundPay", share(2));
         const months = num("fundMonths", 3, 6), goal = num("fundNeed") * months, saved = num("fundSaved"), pay = num("fundPay");
         const pct = goal > 0 ? Math.min(1, saved / goal) : 0, gap = Math.max(0, goal - saved);
@@ -2872,6 +2880,8 @@
         return bal > 0.005 ? null : { m, interest };
       }
       function renderDebt() {
+        const paying = Number(expM().loan) || 0;
+        if (paying) follow("debtPay", paying);
         const bal = num("debtAmt"), rate = num("debtRate", 0, 100), pay = num("debtPay");
         const now = pay > 0 || bal === 0 ? payoff(bal, rate, pay) : null;
         if (!now) {
@@ -2958,6 +2968,7 @@
       TOOL_FIELDS.forEach((id) => $(id).addEventListener("input", () => {
         state.tools[id] = $(id).value;
         RENDER[state.tool]?.();
+        renderNext();
       }));
       $("inflation").addEventListener("input", (e) => { state.inflation = Number(e.target.value); updateCompound(); });
 
@@ -2991,7 +3002,7 @@
       const EXP_GROUPS = [["live", "Home", "Rent, utilities, phone and internet"], ["eat", "Food and household", "Meals, eating out, groceries"], ["go", "Transport", "Tickets, fuel, parking"], ["home", "Family and pets", "Parents, children, pets"], ["fun", "Fun and shopping", "Shopping, travel, subscriptions"], ["debt", "Repayments, taxes, other", "Loans, instalments, income tax"], ["safe", "Insurance and medical", "Premiums, doctor visits"], ["save", "Saving and investing", "What you already put aside"]];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
-      const blank = () => ({ per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
       let habit = blank();
       try {
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
@@ -3133,6 +3144,7 @@
         if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "There isn't much flexible spending to cut. See if fixed costs like rent or loans can change, or look at earning more." : "Keep your current split and check back once a month.");
         if (!out) tips.push("Fill in your spending to get advice.");
         $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        linkIncome();
         $("ckSave").textContent = habit.months[THIS_MONTH] ? `Update this month's record` : `Save this month's record`;
       }
 
@@ -3206,12 +3218,13 @@
       $("ckApply").addEventListener("click", () => {
         salaryInput.value = Math.round(analyse().inc);
         salarySlider.value = salaryInput.value;
+        state.linked = true;
         document.querySelector('[data-rule="631"]').click();
         location.hash = "allocator";
       });
       $("habitClear").addEventListener("click", (e) => {
         if (e.target.dataset.sure) {
-          habit = blank(); log = {};
+          habit = blank(); log = {}; state.tools = {};
           try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
           delete e.target.dataset.sure;
           e.target.textContent = "Clear my records";
@@ -3245,24 +3258,102 @@
          8. PAGES
          ========================================================== */
       const ALIAS = { "": "home", top: "home", engines: "learn", ritual: "learn" };
+      // One path through the site; each step carries its numbers to the next
+      const STEPS = [["check", "See where the money goes"], ["allocator", "Split the money"], ["tools", "Set a goal and reach it"], ["learn", "Let the money slowly grow"]];
+      const finish = (step) => { habit.n["done-" + step] = 1; keep(); };
+      const stepDone = (step) => (step === "check" ? analyse().inc > 0 && Object.keys(habit.exp).length > 0 : used("done-" + step) > 0);
+      function renderTrail(tab) {
+        const at = STEPS.findIndex((s) => s[0] === tab);
+        $("trail").hidden = at < 0;
+        if (at >= 0) {
+          $("trailNo").textContent = `Step ${at + 1} of 4`;
+          $("trailName").textContent = STEPS[at][1];
+          document.querySelectorAll(".trail-bar i").forEach((el, i) => el.classList.toggle("did", i <= at));
+        }
+        // Coming back: the main button continues where the person stopped
+        const next = STEPS.findIndex((s) => !stepDone(s[0])), go = $("heroGo");
+        if (next < 1) { go.href = "#check"; go.textContent = next < 0 ? "Update this month's check" : "Start with step 1"; }
+        else { go.href = "#" + STEPS[next][0]; go.textContent = `Continue step ${next + 1}: ${STEPS[next][1]}`; }
+      }
+
+      // The income found in step 1 becomes the pay used everywhere else
+      function linkIncome() {
+        if (demo || state.linked === false) return;
+        const inc = Math.round(analyse().inc);
+        if (inc > 0 && inc !== state.salary) { salaryInput.value = inc; salarySlider.value = inc; updateAllocation(); }
+      }
+      function renderCarry() {
+        const inc = Math.round(analyse().inc), same = inc === state.salary;
+        $("carry").hidden = !(inc > 0);
+        $("carryText").textContent = same ? `Your monthly income from step 1, ${fmt(inc)}, is already filled in.` : `Your monthly income from step 1 is ${fmt(inc)}.`;
+        $("carryBack").hidden = same;
+      }
+      $("carryBack").addEventListener("click", () => { state.linked = true; linkIncome(); renderCarry(); });
+      const unlink = () => { state.linked = false; renderCarry(); };
+      ["salaryInput", "salarySlider", "homeSalary"].forEach((id) => $(id).addEventListener("input", unlink));
+      $("salaryPresets").addEventListener("click", unlink);
+
+      const goalPlan = () => {
+        const goal = num("goalAmt"), n = Math.round(num("goalMonths", 1, 600));
+        return { name: $("goalName").value.trim() || "This goal", n, need: Math.max(0, Math.ceil((goal - fv(num("goalSaved"), 0, num("goalRate", 0, 20), n)) / fv(0, 1, num("goalRate", 0, 20), n) - 1e-6)) };
+      };
+      function planRows() {
+        const r = RULES[state.rule], g = goalPlan();
+        const rows = [["Pay arrives", fmt(state.salary)], [`Move out first: ${r.names[2]}`, fmt(share(2))], [r.names[1], fmt(share(1))], [`${r.names[0]}, at most`, `${fmt(share(0))} (about ${fmt(share(0) / 30)} a day)`]];
+        if (used("done-tools")) rows.push([`${g.name}, reached in ${span(g.n)}`, `${fmt(g.need)} a month`]);
+        return rows;
+      }
+      function renderNext() {
+        // Remember the chosen split and goal for the next visit
+        if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
+        $("nextSplit").textContent = `You set aside ${fmt(share(2))} a month first. What is it for?`;
+        const g = goalPlan();
+        $("nextGoal").textContent = `${g.name}: ${fmt(g.need)} a month gets you there in ${span(g.n)}. Where could this money go meanwhile?`;
+        $("planList").innerHTML = "";
+        planRows().forEach(([k, v]) => {
+          const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
+          a.textContent = k; b.textContent = v; li.append(a, b); $("planList").append(li);
+        });
+        $("planFrom").textContent = analyse().inc > 0 ? "Put together from the numbers you entered." : "You haven't done step 1 yet, so this uses a monthly pay of " + fmt(state.salary) + " as a demo. Do the check and it changes to your numbers.";
+      }
+      document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
+        const [from, to] = b.dataset.next.split(">");
+        finish(from);
+        if (to === "tools") state.tool = "goal";
+        location.hash = to;
+      }));
+      $("planCopy").addEventListener("click", () => copyText("[My payday plan]\n" + planRows().map((r) => r.join(": ")).join("\n"), "Your payday plan is copied!"));
+
+      function restorePlan() {
+        const p = habit.plan;
+        if (!RULES[p.rule] || !Array.isArray(p.pct) || p.pct.length !== 3) return;
+        state.tools = { ...(p.tools || {}) };
+        TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
+        state.pct = p.pct.map((x) => Math.max(0, Number(x) || 0));
+        document.querySelector(`[data-rule="${p.rule}"]`).click();
+      }
+
       function openPage(first) {
         let name = location.hash.slice(1);
         name = ALIAS[name] || name;
         if (!document.querySelector(`main > [data-view="${name}"]`)) name = "home";
         document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.dataset.view === name));
         const tab = name === "compound" ? "tools" : name;
+        renderTrail(tab);
         document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
           if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
         });
         if (name === "home") { fitMoney(); renderHome(); }
         showDemo(false);
         if (name === "check") drawCheck();
-        $("quickShareTop").hidden = name !== "allocator" && name !== "compound";
+        $("quickShareTop").hidden = name !== "allocator";
         if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
         if (name === "tools") renderTool();
+        if (name === "allocator") renderCarry();
+        renderNext();
         if (first) return;
         scrollTo({ top: 0, behavior: "instant" });
-        const h = document.querySelector("main > .on h2, main > .on h1");
+        const h = document.querySelector("main > section.on h2, main > section.on h1");
         h.tabIndex = -1;
         h.focus({ preventScroll: true });
       }
@@ -3294,6 +3385,10 @@
       // Init
       updateAllocation();
       setStep(1);
+      let fresh = true;
+      try { fresh = !sessionStorage.getItem(KEY); } catch {}
+      if (fresh) restorePlan();
+      linkIncome();
       // A new visit always starts on the home page; reloads and language switches stay put
       try {
         if (!sessionStorage.getItem("wealth-lab-in")) {

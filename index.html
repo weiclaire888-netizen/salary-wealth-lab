@@ -1059,6 +1059,24 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    #trail { padding: 84px 0 0; } #trail[hidden] { display: none; }
+    #trail p { color: #c4c9bf; } #trail b { color: var(--lime); }
+    .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #2b332a; } .trail-bar i.did { background: var(--lime); }
+    main > section.block.step-page { padding-top: 28px; }
+    .next { background: var(--lime); color: #050605; margin-top: 2rem; padding: 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+    .next p { font-size: 1.125rem; font-weight: 700; flex: 1 1 260px; } .next .btn-primary { background: #050605; color: var(--lime); border-color: #050605; }
+    .carry { background: var(--lime-dim); padding: 0.75rem 1rem; margin-bottom: 1rem; } .carry[hidden] { display: none; }
+    .path-lead { color: #c4c9bf; max-width: 42rem; margin-top: 0.6rem; }
+    .path { list-style: none; counter-reset: p; margin-top: 1.8rem; }
+    .path li { counter-increment: p; position: relative; padding: 0 0 2.4rem 4.2rem; }
+    .path li::before { content: counter(p); position: absolute; left: 0; top: -0.2rem; width: 46px; height: 46px; background: var(--lime); color: #050605; display: grid; place-items: center; font: 900 1.4rem/1 var(--font-mono); }
+    .path li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 46px; bottom: 0; width: 4px; background: var(--lime); }
+    .path h3 { font-size: 1.35rem; margin-bottom: 0.35rem; } .path p { max-width: 40rem; color: #d8dbd2; } .path b { color: var(--lime); }
+    .path .stacked-bar { height: 20px; max-width: 40rem; margin: 0.8rem 0 0.2rem; } .path .stacked-bar i { display: block; height: 100%; }
+    .plan { list-style: none; background: var(--bg-panel); padding: 0.4rem 1.4rem; margin-bottom: 1rem; }
+    .plan li { display: flex; justify-content: space-between; gap: 0.2rem 1.5rem; flex-wrap: wrap; padding: 0.9rem 0; border-bottom: 1px solid var(--line); } .plan li:last-child { border: 0; }
+    .plan b { font-family: var(--font-mono); font-size: 1.2rem; color: var(--lime); }
+    #planCopy { margin-bottom: 2rem; }
     .how { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.4rem; }
     .how li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.9rem; }
     .how li::before { content: counter(n); grid-row: span 2; font: 900 2.6rem/1 var(--font-mono); color: var(--lime); }
@@ -1151,6 +1169,7 @@
     @media (min-width: 961px) { .lang { margin-left: 0; } }
     .nav-cta, .brand { white-space: nowrap; }
     @media (max-width: 560px) { .topbar-inner { gap: 0.5rem; } .nav-cta { padding: 0.42rem 0.65rem; } }
+    @media (max-width: 560px) { #trail { padding-top: 76px; } .next .btn-primary { width: 100%; } .path li { padding-left: 3.6rem; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1170,10 +1189,10 @@
       </a>
       <nav class="nav-links" aria-label="主選單">
         <a href="#home">首頁</a>
-        <a href="#check">收支健檢</a>
-        <a href="#allocator">薪水分配</a>
-        <a href="#tools">存錢工具</a>
-        <a href="#learn">學理財</a>
+        <a href="#check">1 收支健檢</a>
+        <a href="#allocator">2 薪水分配</a>
+        <a href="#tools">3 存錢工具</a>
+        <a href="#learn">4 學理財</a>
       </nav>
       <a class="nav-cta lang" id="langLink" href="en.html" hreflang="en" lang="en" title="Switch to English">EN</a>
       <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
@@ -1181,6 +1200,8 @@
   </header>
 
   <main>
+  <div id="trail" hidden><div class="container"><p><b id="trailNo"></b> <span id="trailName"></span></p><div class="trail-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
+
   <!-- Home -->
   <section class="hero" id="top" data-view="home">
     <canvas id="moneyCanvas" aria-hidden="true"></canvas>
@@ -1189,7 +1210,7 @@
       <h1 class="hero-title">以前，月底看餘額。<br /><span class="accent"><span>現在，發薪日就</span><span>知道能存多少。</span></span></h1>
       <p class="hero-sub">勾一勾收入和支出，馬上看懂錢花到哪裡、下個月怎麼調。<br />不用註冊，填大概的數字就可以。</p>
       <div class="hero-actions">
-        <a href="#check" class="btn-primary">開始收支健檢</a>
+        <a href="#check" class="btn-primary" id="heroGo">從第 1 步開始</a>
         <a href="#allocator" class="btn-ghost">我只想分配薪水</a>
       </div>
       <button class="ctrl-chip" id="toggleAnimBtn">暫停背景動畫</button>
@@ -1215,51 +1236,29 @@
         <p class="hint" id="homeNote"></p>
       </div>
 
-      <h2 class="cat-title">三步驟就做完</h2>
-      <ol class="how">
-        <li><b>勾收入</b><span>薪水、獎金、外快，有的才勾，填上金額。</span></li>
-        <li><b>勾支出</b><span>房租、三餐、購物，記不清楚就先填大概。</span></li>
-        <li><b>看建議</b><span>馬上知道錢花到哪裡、下個月先調哪一項。</span></li>
+      <h2 class="cat-title">從看懂到存到，一步接一步</h2>
+      <p class="path-lead">跟著一個月薪 36,000 元、年終 48,000 元的範例走一遍。你填的數字也會這樣一路帶下去，不用重填。</p>
+      <ol class="path">
+        <li>
+          <h3>看懂錢去哪</h3>
+          <p>勾收入、勾支出。他才發現，每賺 100 元，生活就花掉 73 元，只存了 8 元。</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
+          <button class="link-btn" id="homeDemo">看完整範例</button>
+        </li>
+        <li>
+          <h3>把錢分好</h3>
+          <p>平均每月 40,000 元，用 6 / 3 / 1 分：生活 24,000，存 12,000，保障 4,000。發薪日就知道每筆錢放哪。</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+        </li>
+        <li>
+          <h3>訂目標，存到它</h3>
+          <p>想存 60,000 元去旅行。每月 12,000，<b>5 個月</b>就存到。每存一次打一次卡，看得到進度。</p>
+        </li>
+        <li>
+          <h3>讓錢慢慢變多</h3>
+          <p>看懂 5 種放錢的方法和風險，最後拿到一份<b>自己的發薪日計畫</b>。下個月照著做，再回來更新。</p>
+        </li>
       </ol>
-
-      <h2 class="cat-title">做完會看到什麼？</h2>
-      <div class="peek">
-        <div>
-          <p class="peek-who">範例：月薪 36,000 元，年終 48,000 元</p>
-          <p class="peek-big">每賺 100 元，生活花掉 73 元</p>
-          <div class="ck-bars">
-            <p><b>現在</b><span>生活 73%、儲蓄投資 8%、保障 4%、沒安排 15%</span></p>
-            <div class="stacked-bar"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
-            <p><b>建議</b><span>生活 60%、儲蓄投資 30%、保障 10%</span></p>
-            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
-          </div>
-        </div>
-        <div class="peek-do">
-          <h3>網站會告訴他</h3>
-          <ul><li>聚餐、飲料少花 1,100 元</li><li>購物少花 900 元</li><li>娛樂少花 500 元</li><li>把還沒安排的錢先存起來</li></ul>
-          <p>照著做，每月存的錢可以從 <b>3,000</b> 變成 <b>11,800</b> 元。</p>
-          <button class="btn-ghost" id="homeDemo">看完整範例</button>
-        </div>
-      </div>
-
-      <h2 class="cat-title">你想先做什麼？</h2>
-      <div class="cats">
-        <a href="#check"><b>收支健檢</b><span>勾選收入和支出，看你現在的比例</span></a>
-        <a href="#allocator"><b>薪水分配</b><span>選一個比例，馬上算出每筆錢放哪</span></a>
-        <a href="#tools"><b>存錢工具</b><span>複利試算、存錢目標、打卡、還債</span></a>
-        <a href="#learn"><b>學理財</b><span>五種讓錢長大的方法，和發薪日流程</span></a>
-      </div>
-
-      <h2 class="cat-title">還有這些工具可以用</h2>
-      <dl class="can">
-        <div><dt>想買東西，每月要存多少？</dt><dd>填目標和期限，直接算給你看。</dd></div>
-        <div><dt>突然沒收入，能撐多久？</dt><dd>算出緊急預備金要準備多少、還差多少。</dd></div>
-        <div><dt>卡費、貸款什麼時候還完？</dt><dd>看看每月多還 1,000 元，能省多少利息。</dd></div>
-        <div><dt>每月存一點，以後會變多少？</dt><dd>用圖表看 10 年、20 年後的樣子。</dd></div>
-        <div><dt>存錢很難持續？</dt><dd>存到就打卡，看著 12 個月慢慢填滿。</dd></div>
-        <div><dt>晚幾年開始，差很多嗎？</dt><dd>把現在開始和晚開始放在一起比。</dd></div>
-      </dl>
-      <a class="btn-ghost" href="#tools">打開存錢工具</a>
 
       <h2 class="cat-title">大家常問</h2>
       <div class="faq">
@@ -1272,13 +1271,13 @@
 
       <div class="last">
         <h2>下次發薪水之前，先看懂這個月</h2>
-        <a href="#check" class="btn-primary">開始收支健檢</a>
+        <a href="#check" class="btn-primary">從第 1 步開始</a>
       </div>
     </div>
   </section>
 
   <!-- Income and spending check -->
-  <section class="block" data-view="check" id="check-view">
+  <section class="block step-page" data-view="check" id="check-view">
     <div class="container">
       <div class="section-head">
         <h2>收支健檢</h2>
@@ -1320,10 +1319,10 @@
           <div id="ckRows"></div>
           <div class="ck-advice"><h4>下個月先這樣做</h4><ul id="ckAdvice"></ul></div>
           <div class="ck-actions">
-            <button class="btn-primary" id="ckSave"></button>
-            <button class="btn-ghost" id="ckApply">用 6 / 3 / 1 分配我的收入</button>
+            <button class="btn-primary" id="ckApply">下一步：把這筆收入分好</button>
+            <button class="btn-ghost" id="ckSave"></button>
           </div>
-          <p class="hint"><b>存成紀錄：</b>下個月打開，會用這次的預算提醒你有沒有超支。<br /><b>用 6 / 3 / 1 分配：</b>把你的收入帶到「薪水分配」，看每筆錢該放多少。</p>
+          <p class="hint"><b>存成紀錄：</b>下個月打開，會用這次的預算提醒你有沒有超支。</p>
           <p class="hint">6 / 3 / 1 是常見的起點，不是每個人都剛好適合。保障 10% 包含醫療和意外的預留金，不代表一定要多買保險。</p>
         </div>
       </div>
@@ -1333,7 +1332,7 @@
   </section>
 
   <!-- Section 1: Interactive Salary Allocator -->
-  <section class="block" id="alloc-view" data-view="allocator">
+  <section class="block step-page" id="alloc-view" data-view="allocator">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1341,6 +1340,8 @@
         </div>
         <p class="section-desc">先填月薪，再選一個比例，下面就會算出每筆錢該放多少。不知道選哪個，先用 50 / 30 / 20。</p>
       </div>
+
+      <p class="carry" id="carry" hidden><span id="carryText"></span> <button class="link-btn" id="carryBack">用回這個收入</button></p>
 
       <div class="grid-2">
         <!-- Input panel -->
@@ -1535,11 +1536,12 @@
         </div>
       </div>
       </details>
+      <div class="next"><p id="nextSplit"></p><button class="btn-primary" data-next="allocator>tools">下一步：訂一個目標</button></div>
     </div>
   </section>
 
   <!-- Section 2: Compound Interest & DCA Simulator -->
-  <section class="block" id="compound-view" data-view="compound">
+  <section class="block step-page" id="compound-view" data-view="compound">
     <div class="container">
       <a class="back" href="#tools">← 回存錢工具</a>
       <div class="section-head">
@@ -1654,7 +1656,7 @@
   </section>
 
   <!-- Section 3: Money tools -->
-  <section class="block" id="tools-view" data-view="tools">
+  <section class="block step-page" id="tools-view" data-view="tools">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1746,11 +1748,12 @@
         </div>
         <div class="tool-out"><img id="cardImg" alt="我的薪水分配圖卡" width="1080" height="1350" /></div>
       </div>
+      <div class="next"><p id="nextGoal"></p><button class="btn-primary" data-next="tools>learn">下一步：看錢可以放哪</button></div>
     </div>
   </section>
 
   <!-- Section 4: Multiple Methods of Compounding with Google Search Links -->
-  <section class="block" id="learn-view" data-view="learn">
+  <section class="block step-page" id="learn-view" data-view="learn">
     <div class="container">
       <div class="section-head">
         <div>
@@ -1855,11 +1858,15 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>發薪日照著做這三件事</h2>
+          <h2>你的發薪日計畫</h2>
         </div>
         
       </div>
 
+      <p class="hint" id="planFrom"></p>
+      <ul class="plan" id="planList"></ul>
+      <button class="btn-ghost" id="planCopy">複製我的計畫</button>
+      <h3 style="margin-bottom:1rem">照著做這三件事</h3>
       <div class="steps-grid" style="margin-bottom:2.2rem;">
         <div class="step-card">
           <span class="tag">第一件・發薪當天</span>
@@ -1878,6 +1885,7 @@
         </div>
       </div>
 
+      <div class="next"><p>這個月的計畫完成了！下個月發薪前，回來更新一次收支，看有沒有進步。</p><button class="btn-primary" data-next="learn>check">回第 1 步更新</button></div>
     </div>
   </section>
 
@@ -1891,10 +1899,10 @@
 
   <nav class="bottom-nav" aria-label="區塊導覽">
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>首頁</a>
-    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>健檢</a>
-    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>分配</a>
-    <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>工具</a>
-    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>學習</a>
+    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>1 健檢</a>
+    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>2 分配</a>
+    <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>3 存錢</a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>4 理財</a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2801,7 +2809,7 @@
       }
 
       function renderFund() {
-        follow("fundNeed", share(0));
+        follow("fundNeed", analyse().life || share(0));
         follow("fundPay", share(2));
         const months = num("fundMonths", 3, 6), goal = num("fundNeed") * months, saved = num("fundSaved"), pay = num("fundPay");
         const pct = goal > 0 ? Math.min(1, saved / goal) : 0, gap = Math.max(0, goal - saved);
@@ -2868,6 +2876,8 @@
         return bal > 0.005 ? null : { m, interest };
       }
       function renderDebt() {
+        const paying = Number(expM().loan) || 0;
+        if (paying) follow("debtPay", paying);
         const bal = num("debtAmt"), rate = num("debtRate", 0, 100), pay = num("debtPay");
         const now = pay > 0 || bal === 0 ? payoff(bal, rate, pay) : null;
         if (!now) {
@@ -2954,6 +2964,7 @@
       TOOL_FIELDS.forEach((id) => $(id).addEventListener("input", () => {
         state.tools[id] = $(id).value;
         RENDER[state.tool]?.();
+        renderNext();
       }));
       $("inflation").addEventListener("input", (e) => { state.inflation = Number(e.target.value); updateCompound(); });
 
@@ -2987,7 +2998,7 @@
       const EXP_GROUPS = [["live", "住", "房租、水電、手機網路"], ["eat", "吃和日用品", "三餐、聚餐、買菜"], ["go", "交通", "車票、油錢、停車"], ["home", "家人和寵物", "孝親費、小孩、寵物"], ["fun", "玩樂和購物", "購物、旅遊、訂閱"], ["debt", "還款、稅金、其他", "貸款、卡費分期、所得稅"], ["safe", "保險和醫療", "保險費、看醫生"], ["save", "存錢和投資", "你已經有在存的錢"]];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
-      const blank = () => ({ per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
       let habit = blank();
       try {
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
@@ -3129,6 +3140,7 @@
         if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "可以少花的項目不多，先看看房租、貸款這類固定支出能不能調整，或增加收入。" : "維持現在的分法，每個月回來看一次就好。");
         if (!out) tips.push("先填支出，才能給你建議。");
         $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        linkIncome();
         $("ckSave").textContent = habit.months[THIS_MONTH] ? `更新 ${now.getMonth() + 1} 月的紀錄` : `存成 ${now.getMonth() + 1} 月的紀錄`;
       }
 
@@ -3202,12 +3214,13 @@
       $("ckApply").addEventListener("click", () => {
         salaryInput.value = Math.round(analyse().inc);
         salarySlider.value = salaryInput.value;
+        state.linked = true;
         document.querySelector('[data-rule="631"]').click();
         location.hash = "allocator";
       });
       $("habitClear").addEventListener("click", (e) => {
         if (e.target.dataset.sure) {
-          habit = blank(); log = {};
+          habit = blank(); log = {}; state.tools = {};
           try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
           delete e.target.dataset.sure;
           e.target.textContent = "清除我的紀錄";
@@ -3241,24 +3254,102 @@
          8. PAGES
          ========================================================== */
       const ALIAS = { "": "home", top: "home", engines: "learn", ritual: "learn" };
+      // One path through the site; each step carries its numbers to the next
+      const STEPS = [["check", "看懂錢去哪"], ["allocator", "把錢分好"], ["tools", "訂目標，存到它"], ["learn", "讓錢慢慢變多"]];
+      const finish = (step) => { habit.n["done-" + step] = 1; keep(); };
+      const stepDone = (step) => (step === "check" ? analyse().inc > 0 && Object.keys(habit.exp).length > 0 : used("done-" + step) > 0);
+      function renderTrail(tab) {
+        const at = STEPS.findIndex((s) => s[0] === tab);
+        $("trail").hidden = at < 0;
+        if (at >= 0) {
+          $("trailNo").textContent = `第 ${at + 1} 步，共 4 步`;
+          $("trailName").textContent = STEPS[at][1];
+          document.querySelectorAll(".trail-bar i").forEach((el, i) => el.classList.toggle("did", i <= at));
+        }
+        // Coming back: the main button continues where the person stopped
+        const next = STEPS.findIndex((s) => !stepDone(s[0])), go = $("heroGo");
+        if (next < 1) { go.href = "#check"; go.textContent = next < 0 ? "更新這個月的健檢" : "從第 1 步開始"; }
+        else { go.href = "#" + STEPS[next][0]; go.textContent = `繼續第 ${next + 1} 步：${STEPS[next][1]}`; }
+      }
+
+      // The income found in step 1 becomes the pay used everywhere else
+      function linkIncome() {
+        if (demo || state.linked === false) return;
+        const inc = Math.round(analyse().inc);
+        if (inc > 0 && inc !== state.salary) { salaryInput.value = inc; salarySlider.value = inc; updateAllocation(); }
+      }
+      function renderCarry() {
+        const inc = Math.round(analyse().inc), same = inc === state.salary;
+        $("carry").hidden = !(inc > 0);
+        $("carryText").textContent = same ? `已帶入第 1 步算出的每月收入 ${fmt(inc)}，不用重填。` : `第 1 步算出的每月收入是 ${fmt(inc)}。`;
+        $("carryBack").hidden = same;
+      }
+      $("carryBack").addEventListener("click", () => { state.linked = true; linkIncome(); renderCarry(); });
+      const unlink = () => { state.linked = false; renderCarry(); };
+      ["salaryInput", "salarySlider", "homeSalary"].forEach((id) => $(id).addEventListener("input", unlink));
+      $("salaryPresets").addEventListener("click", unlink);
+
+      const goalPlan = () => {
+        const goal = num("goalAmt"), n = Math.round(num("goalMonths", 1, 600));
+        return { name: $("goalName").value.trim() || "這個目標", n, need: Math.max(0, Math.ceil((goal - fv(num("goalSaved"), 0, num("goalRate", 0, 20), n)) / fv(0, 1, num("goalRate", 0, 20), n) - 1e-6)) };
+      };
+      function planRows() {
+        const r = RULES[state.rule], g = goalPlan();
+        const rows = [["薪水入帳", fmt(state.salary)], [`先轉出去：${r.names[2]}`, fmt(share(2))], [r.names[1], fmt(share(1))], [`${r.names[0]}，最多花`, `${fmt(share(0))}（每天約 ${fmt(share(0) / 30)}）`]];
+        if (used("done-tools")) rows.push([`${g.name}，${span(g.n)}後存到`, `每月 ${fmt(g.need)}`]);
+        return rows;
+      }
+      function renderNext() {
+        // Remember the chosen split and goal for the next visit
+        if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
+        $("nextSplit").textContent = `每月先存 ${fmt(share(2))}。這筆錢要拿來完成什麼？`;
+        const g = goalPlan();
+        $("nextGoal").textContent = `${g.name}：每月存 ${fmt(g.need)}，${span(g.n)}後存到。這些錢可以先放哪裡？`;
+        $("planList").innerHTML = "";
+        planRows().forEach(([k, v]) => {
+          const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
+          a.textContent = k; b.textContent = v; li.append(a, b); $("planList").append(li);
+        });
+        $("planFrom").textContent = analyse().inc > 0 ? "這是用你前面填的數字整理出來的。" : "你還沒做第 1 步，所以先用月收入 " + fmt(state.salary) + " 示範。做完健檢，這裡會換成你的數字。";
+      }
+      document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
+        const [from, to] = b.dataset.next.split(">");
+        finish(from);
+        if (to === "tools") state.tool = "goal";
+        location.hash = to;
+      }));
+      $("planCopy").addEventListener("click", () => copyText("【我的發薪日計畫】\n" + planRows().map((r) => r.join("：")).join("\n"), "已複製你的發薪日計畫！"));
+
+      function restorePlan() {
+        const p = habit.plan;
+        if (!RULES[p.rule] || !Array.isArray(p.pct) || p.pct.length !== 3) return;
+        state.tools = { ...(p.tools || {}) };
+        TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
+        state.pct = p.pct.map((x) => Math.max(0, Number(x) || 0));
+        document.querySelector(`[data-rule="${p.rule}"]`).click();
+      }
+
       function openPage(first) {
         let name = location.hash.slice(1);
         name = ALIAS[name] || name;
         if (!document.querySelector(`main > [data-view="${name}"]`)) name = "home";
         document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.dataset.view === name));
         const tab = name === "compound" ? "tools" : name;
+        renderTrail(tab);
         document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
           if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
         });
         if (name === "home") { fitMoney(); renderHome(); }
         showDemo(false);
         if (name === "check") drawCheck();
-        $("quickShareTop").hidden = name !== "allocator" && name !== "compound";
+        $("quickShareTop").hidden = name !== "allocator";
         if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
         if (name === "tools") renderTool();
+        if (name === "allocator") renderCarry();
+        renderNext();
         if (first) return;
         scrollTo({ top: 0, behavior: "instant" });
-        const h = document.querySelector("main > .on h2, main > .on h1");
+        const h = document.querySelector("main > section.on h2, main > section.on h1");
         h.tabIndex = -1;
         h.focus({ preventScroll: true });
       }
@@ -3290,6 +3381,10 @@
       // Init
       updateAllocation();
       setStep(1);
+      let fresh = true;
+      try { fresh = !sessionStorage.getItem(KEY); } catch {}
+      if (fresh) restorePlan();
+      linkIncome();
       // A new visit always starts on the home page; reloads and language switches stay put
       try {
         if (!sessionStorage.getItem("wealth-lab-in")) {
