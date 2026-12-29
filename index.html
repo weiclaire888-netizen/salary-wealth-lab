@@ -1236,6 +1236,9 @@
     @media (max-width: 560px) { .panel.ck { padding: 1rem 0.85rem; } .ck .ck-advice { padding: 1rem 0.8rem; } .adv { grid-template-columns: auto minmax(min-content, 1fr) auto !important; column-gap: 0.55rem !important; } .adv > .pic { width: 38px; height: 38px; } .adv.sub { padding-left: 0.3rem; } .adv > em { font-size: 0.9375rem; white-space: normal !important; text-align: right; max-width: 8.2em; } .adv strong { font-size: 1rem; } }
     .step1 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.7rem; } .path h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     .hero-sub b { color: var(--text); font-size: 1.125rem; }
+    .fam-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 0.5rem; margin-top: 0.6rem; } .fam-row select { min-width: 0; width: 100%; min-height: 48px; font-size: 1rem; padding-left: 0.8rem; padding-right: 0.3rem; }
+    .fam-row button { background: none; border: 0; font-size: 1.5rem; color: var(--muted, #5a6a64); cursor: pointer; } #famAdd { width: 100%; margin-top: 0.8rem; }
+    .fam-note { margin: 1rem 0 0; }
     .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid var(--line, #cdd5ca); border-radius: 18px; }
     .app-card[hidden], .app-card [hidden] { display: none !important; }
     .app-top { display: flex; align-items: center; gap: 1rem; }
@@ -1352,6 +1355,11 @@
           <h3>全部收入 <b id="incTotal"></b></h3>
           <p class="ck-how">打勾，再填金額。借來的錢不算。</p>
           <div class="ck-list" id="incList"></div>
+          <details class="fold" id="famBox"><summary>家裡有誰要一起算？（選填）</summary>
+            <p class="hint">不想填可以跳過。填了，建議會更貼近你家。</p>
+            <div id="famRows"></div>
+            <button class="btn-ghost" id="famAdd">加一個人</button>
+          </details>
           <p class="ck-now" id="incNow" role="status"></p><p class="field-err" id="incAsk" role="alert"></p>
           <button class="btn-primary ck-next" data-step="2">下一步：勾支出</button>
         </div>
@@ -1372,6 +1380,7 @@
             <span>賺的</span><i id="vsInc"></i><b id="vsIncN"></b>
             <span>花的</span><i id="vsOut"></i><b id="vsOutN"></b>
           </div>
+          <p class="fam-note" id="famNote" hidden></p>
           <div class="ck-advice">
             <h4>給你的建議：下個月這樣分</h4>
             <p id="advLead"></p>
@@ -2843,12 +2852,13 @@
       const HINTED = ["salary", "bonus", "stock", "trade", "bill", "loan", "ins", "refund"];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
-      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {}, fam: [] });
       let habit = blank();
       try {
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
         if (h && typeof h === "object") for (const k in habit) if (h[k] && typeof h[k] === "object") habit[k] = h[k];
       } catch {}
+      if (!Array.isArray(habit.fam)) habit.fam = [];
       let demo = null; // holds the person's own data while the example is showing
       const keep = () => { if (demo) return; try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
       const used = (key) => Number(habit.n[key]) || 0;
@@ -2924,6 +2934,22 @@
         habit.per[perKey(kind, id)] = b.dataset.per;
         paintPer(kind, id); keep(); renderCheck();
       }));
+
+      // Household: who shares this money. Optional, age by range only, stays in this browser
+      const WHO = [["me", "自己"], ["mate", "伴侶"], ["child", "孩子"], ["elder", "長輩"], ["kin", "其他家人"]];
+      const AGE = [["0", "20 歲以下"], ["20", "20+"], ["30", "30+"], ["40", "40+"], ["50", "50+"], ["60", "60+"]];
+      const people = () => habit.fam.filter((p) => WHO.some((w) => w[0] === p?.w));
+      const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("");
+      function drawFam() {
+        const rows = habit.fam.length ? habit.fam : [{ w: "me", a: "" }];
+        $("famRows").innerHTML = rows.map((p, i) => `<div class="fam-row"><select class="text-input" data-fam="w" aria-label="是誰"><option value="">選是誰</option>${opts(WHO, p.w)}</select><select class="text-input" data-fam="a" aria-label="年齡範圍"><option value="">年齡</option>${opts(AGE, p.a)}</select>${i ? `<button data-famdel="${i}" aria-label="移除這個人">×</button>` : ""}</div>`).join("");
+        $("famAdd").hidden = rows.length >= 10;
+      }
+      const readFam = () => [...document.querySelectorAll(".fam-row")].map((r) => ({ w: r.querySelector('[data-fam="w"]').value, a: r.querySelector('[data-fam="a"]').value }));
+      const setFam = (list, draw) => { habit.fam = list; keep(); if (draw) drawFam(); renderCheck(); };
+      $("famRows").addEventListener("change", () => setFam(readFam()));
+      $("famRows").addEventListener("click", (e) => { const b = e.target.closest("[data-famdel]"); if (b) setFam(readFam().filter((_, i) => i !== +b.dataset.famdel), true); });
+      $("famAdd").addEventListener("click", () => { setFam([...readFam(), { w: "", a: "" }], true); $("famRows").lastElementChild.querySelector("select").focus(); });
 
       function analyse() {
         const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
@@ -3013,6 +3039,9 @@
           : spent > a.inc ? `照這樣分就不會再超支，還能存下 ${fmt(a.growTo)}。`
           : a.growTo > a.grow + 1 ? `每月存的錢，可以從 ${fmt(a.grow)} 變成 ${fmt(a.growTo)}。`
           : "你現在的分法很好，照著繼續就可以。";
+        const fam = people(), has = (w) => fam.some((p) => p.w === w);
+        $("famNote").hidden = !(fam.length > 1 && a.life > 0);
+        $("famNote").textContent = fam.length > 1 ? `家裡 ${fam.length} 個人一起算，平均每人每月生活花 ${fmt(a.life / fam.length)}。` : "";
         const tips = [];
         if (a.cuts.length) tips.push(`先調「${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join("」「")}」，一共少花 ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))}。` + (a.deep ? "這幾個月先減半，等打平再慢慢放寬。" : ""));
         if (a.gap && fixed) tips.push(`再看最大的固定支出：${fixed}。能不能換便宜的、合租，或跟銀行談低一點的月付？`);
@@ -3021,6 +3050,9 @@
         if (amt(a.ex, "loan") && !a.gap) tips.push("有循環利息或高利率的債，存下的錢先拿去還債，還清再投資。");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`收入裡約 ${Math.round((uneven / a.inc) * 100)}% 不是每個月都會進來（獎金、股利這類）。固定開銷盡量只用每月固定收入來付，這些錢入帳時再存起來。`);
         if (!a.gap && a.lifeTo > a.inc * 0.61 && out) tips.push("這是第一步，不用一次做到 6 / 3 / 1。先照這樣做一個月，下個月再回來調。");
+        if (has("child") && !amt(a.ex, "kid")) tips.push("家裡有孩子，但還沒填「小孩托育、學費」。有花的話回去補上，結果才準。");
+        if (has("elder") && !amt(a.ex, "med")) tips.push("家裡有長輩，但還沒填「看醫生、買藥」。有花的話回去補上，或每月先留一點。");
+        if (fam.some((p) => p.w === "me" && +p.a >= 50)) tips.push("離退休比較近的話，先把緊急預備金存夠，再考慮漲跌大的投資。");
         if (!tips.length) tips.push("維持現在的分法，每個月回來看一次就好。");
         $("ckAdvice").innerHTML = out ? tips.map((t) => `<li>${t}</li>`).join("") : "";
         $("advHow").hidden = !out;
@@ -3117,7 +3149,7 @@
         e.target.dataset.sure = 1;
         e.target.textContent = "確定清除？健檢和打卡紀錄都會刪掉，再按一次";
       });
-      function drawCheck() { drawList("inc"); drawList("exp"); renderHabitNote(); renderCheck(); }
+      function drawCheck() { drawList("inc"); drawList("exp"); drawFam(); renderHabitNote(); renderCheck(); }
 
       // Often-used tools and topics move to the front on the next visit
       function sortByUse(box, prefix, key) {

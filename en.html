@@ -1238,6 +1238,9 @@
     @media (max-width: 560px) { .panel.ck { padding: 1rem 0.85rem; } .ck .ck-advice { padding: 1rem 0.8rem; } .adv { grid-template-columns: auto minmax(min-content, 1fr) auto !important; column-gap: 0.55rem !important; } .adv > .pic { width: 38px; height: 38px; } .adv.sub { padding-left: 0.3rem; } .adv > em { font-size: 0.9375rem; white-space: normal !important; text-align: right; max-width: 8.2em; } .adv strong { font-size: 1rem; } }
     .step1 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.7rem; } .path h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     .hero-sub b { color: var(--text); font-size: 1.125rem; }
+    .fam-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 0.5rem; margin-top: 0.6rem; } .fam-row select { min-width: 0; width: 100%; min-height: 48px; font-size: 1rem; padding-left: 0.8rem; padding-right: 0.3rem; }
+    .fam-row button { background: none; border: 0; font-size: 1.5rem; color: var(--muted, #5a6a64); cursor: pointer; } #famAdd { width: 100%; margin-top: 0.8rem; }
+    .fam-note { margin: 1rem 0 0; }
     @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
     .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid var(--line, #cdd5ca); border-radius: 18px; }
     .app-card[hidden], .app-card [hidden] { display: none !important; }
@@ -1355,6 +1358,11 @@
           <h3>Total income <b id="incTotal"></b></h3>
           <p class="ck-how">Tick, then type the amount. Borrowed money doesn't count.</p>
           <div class="ck-list" id="incList"></div>
+          <details class="fold" id="famBox"><summary>Who shares this money? (optional)</summary>
+            <p class="hint">You can skip this. If you fill it in, the advice fits your home better.</p>
+            <div id="famRows"></div>
+            <button class="btn-ghost" id="famAdd">Add a person</button>
+          </details>
           <p class="ck-now" id="incNow" role="status"></p><p class="field-err" id="incAsk" role="alert"></p>
           <button class="btn-primary ck-next" data-step="2">Next: tick spending</button>
         </div>
@@ -1375,6 +1383,7 @@
             <span>Earned</span><i id="vsInc"></i><b id="vsIncN"></b>
             <span>Spent</span><i id="vsOut"></i><b id="vsOutN"></b>
           </div>
+          <p class="fam-note" id="famNote" hidden></p>
           <div class="ck-advice">
             <h4>Our advice: split next month like this</h4>
             <p id="advLead"></p>
@@ -2847,12 +2856,13 @@
       const HINTED = ["salary", "bonus", "stock", "trade", "bill", "loan", "ins", "refund"];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
-      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {}, fam: [] });
       let habit = blank();
       try {
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
         if (h && typeof h === "object") for (const k in habit) if (h[k] && typeof h[k] === "object") habit[k] = h[k];
       } catch {}
+      if (!Array.isArray(habit.fam)) habit.fam = [];
       let demo = null; // holds the person's own data while the example is showing
       const keep = () => { if (demo) return; try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
       const used = (key) => Number(habit.n[key]) || 0;
@@ -2928,6 +2938,22 @@
         habit.per[perKey(kind, id)] = b.dataset.per;
         paintPer(kind, id); keep(); renderCheck();
       }));
+
+      // Household: who shares this money. Optional, age by range only, stays in this browser
+      const WHO = [["me", "Me"], ["mate", "Partner"], ["child", "Child"], ["elder", "Elder"], ["kin", "Relative"]];
+      const AGE = [["0", "Under 20"], ["20", "20+"], ["30", "30+"], ["40", "40+"], ["50", "50+"], ["60", "60+"]];
+      const people = () => habit.fam.filter((p) => WHO.some((w) => w[0] === p?.w));
+      const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${t}</option>`).join("");
+      function drawFam() {
+        const rows = habit.fam.length ? habit.fam : [{ w: "me", a: "" }];
+        $("famRows").innerHTML = rows.map((p, i) => `<div class="fam-row"><select class="text-input" data-fam="w" aria-label="Who is this"><option value="">Choose who</option>${opts(WHO, p.w)}</select><select class="text-input" data-fam="a" aria-label="Age range"><option value="">Age</option>${opts(AGE, p.a)}</select>${i ? `<button data-famdel="${i}" aria-label="Remove this person">×</button>` : ""}</div>`).join("");
+        $("famAdd").hidden = rows.length >= 10;
+      }
+      const readFam = () => [...document.querySelectorAll(".fam-row")].map((r) => ({ w: r.querySelector('[data-fam="w"]').value, a: r.querySelector('[data-fam="a"]').value }));
+      const setFam = (list, draw) => { habit.fam = list; keep(); if (draw) drawFam(); renderCheck(); };
+      $("famRows").addEventListener("change", () => setFam(readFam()));
+      $("famRows").addEventListener("click", (e) => { const b = e.target.closest("[data-famdel]"); if (b) setFam(readFam().filter((_, i) => i !== +b.dataset.famdel), true); });
+      $("famAdd").addEventListener("click", () => { setFam([...readFam(), { w: "", a: "" }], true); $("famRows").lastElementChild.querySelector("select").focus(); });
 
       function analyse() {
         const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
@@ -3017,6 +3043,9 @@
           : spent > a.inc ? `Split it like this and you stop overspending, with ${fmt(a.growTo)} left to save.`
           : a.growTo > a.grow + 1 ? `Your monthly savings can go from ${fmt(a.grow)} to ${fmt(a.growTo)}.`
           : "Your split already works well. Just keep going.";
+        const fam = people(), has = (w) => fam.some((p) => p.w === w);
+        $("famNote").hidden = !(fam.length > 1 && a.life > 0);
+        $("famNote").textContent = fam.length > 1 ? `${fam.length} people share this money, about ${fmt(a.life / fam.length)} of living costs each per month.` : "";
         const tips = [];
         if (a.cuts.length) tips.push(`Start with ${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join(" and ")}: ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))} less in total.` + (a.deep ? " Halve these for a few months, then ease up once you break even." : ""));
         if (a.gap && fixed) tips.push(`Then look at your biggest fixed costs: ${fixed}. Could you switch to something cheaper, share, or ask the bank for a lower monthly payment?`);
@@ -3025,6 +3054,9 @@
         if (amt(a.ex, "loan") && !a.gap) tips.push("If you have card or other high-interest debt, put the savings towards it first. Invest once it's cleared.");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`About ${Math.round((uneven / a.inc) * 100)}% of your income doesn't arrive every month (bonuses, dividends). Try to cover fixed costs with regular income only, and save these when they come in.`);
         if (!a.gap && a.lifeTo > a.inc * 0.61 && out) tips.push("This is a first step. You don't need 6 / 3 / 1 right away. Try it for a month, then come back and adjust.");
+        if (has("child") && !amt(a.ex, "kid")) tips.push("You have a child but no childcare or school fees yet. If you pay any, go back and add them so the result is accurate.");
+        if (has("elder") && !amt(a.ex, "med")) tips.push("You have an elder at home but no doctor or medicine costs yet. If you pay any, go back and add them, or set a little aside each month.");
+        if (fam.some((p) => p.w === "me" && +p.a >= 50)) tips.push("If retirement is getting close, fill your emergency fund before looking at investments that swing a lot.");
         if (!tips.length) tips.push("Keep your current split and check back once a month.");
         $("ckAdvice").innerHTML = out ? tips.map((t) => `<li>${t}</li>`).join("") : "";
         $("advHow").hidden = !out;
@@ -3121,7 +3153,7 @@
         e.target.dataset.sure = 1;
         e.target.textContent = "Clear everything? Your check and savings log will be deleted. Tap again to confirm.";
       });
-      function drawCheck() { drawList("inc"); drawList("exp"); renderHabitNote(); renderCheck(); }
+      function drawCheck() { drawList("inc"); drawList("exp"); drawFam(); renderHabitNote(); renderCheck(); }
 
       // Often-used tools and topics move to the front on the next visit
       function sortByUse(box, prefix, key) {
