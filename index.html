@@ -1059,6 +1059,21 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .how { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.4rem; }
+    .how li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.9rem; }
+    .how li::before { content: counter(n); grid-row: span 2; font: 900 2.6rem/1 var(--font-mono); color: var(--lime); }
+    .how b { font-size: 1.15rem; } .how span { color: #c4c9bf; }
+    .peek { display: grid; grid-template-columns: 1.3fr 1fr; background: var(--bg-panel); margin-top: 1.4rem; }
+    .peek > div { padding: 1.5rem; } .peek-who { color: var(--muted); }
+    .peek-big { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 900; color: var(--gold); line-height: 1.35; text-wrap: balance; }
+    .peek-do { background: var(--bg-panel-2); } .peek-do h3 { margin-bottom: 0.5rem; } .peek-do ul { padding-left: 1.2rem; margin-bottom: 0.8rem; } .peek-do li { padding: 0.2rem 0; }
+    .peek-do b { color: var(--lime); font-family: var(--font-mono); font-size: 1.2rem; } .peek-do button { margin-top: 1rem; }
+    .can { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; margin: 1rem 0 1.5rem; }
+    .can div { border-top: 1px solid var(--line-strong); padding: 1.1rem 0; } .can dt { font-weight: 800; font-size: 1.0625rem; } .can dd { color: #c4c9bf; }
+    .faq { margin-top: 1rem; } .faq details.fold { margin-top: 0.5rem; } .faq p { padding: 0.9rem 1.1rem; color: #c4c9bf; max-width: 42rem; }
+    .last { background: var(--lime); color: #050605; padding: 2.4rem 1.5rem; margin-top: 3.5rem; text-align: center; } .last .btn-primary { background: #050605; color: var(--lime); border-color: #050605; margin-top: 1.2rem; }
+    @media (max-width: 960px) { .how, .peek { grid-template-columns: minmax(0, 1fr); } .can { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .can { grid-template-columns: minmax(0, 1fr); } .can div { padding: 0.9rem 0; } .peek > div { padding: 1.1rem; } }
     .ck .text-input:focus-visible { outline-offset: 0; }
     .ck-verdict { text-wrap: balance; }
     @media (min-width: 961px) { .ck-backrow { display: none; } }
@@ -1200,12 +1215,64 @@
         <p class="hint" id="homeNote"></p>
       </div>
 
+      <h2 class="cat-title">三步驟就做完</h2>
+      <ol class="how">
+        <li><b>勾收入</b><span>薪水、獎金、外快，有的才勾，填上金額。</span></li>
+        <li><b>勾支出</b><span>房租、三餐、購物，記不清楚就先填大概。</span></li>
+        <li><b>看建議</b><span>馬上知道錢花到哪裡、下個月先調哪一項。</span></li>
+      </ol>
+
+      <h2 class="cat-title">做完會看到什麼？</h2>
+      <div class="peek">
+        <div>
+          <p class="peek-who">範例：月薪 36,000 元，年終 48,000 元</p>
+          <p class="peek-big">每賺 100 元，生活花掉 73 元</p>
+          <div class="ck-bars">
+            <p><b>現在</b><span>生活 73%、儲蓄投資 8%、保障 4%、沒安排 15%</span></p>
+            <div class="stacked-bar"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
+            <p><b>建議</b><span>生活 60%、儲蓄投資 30%、保障 10%</span></p>
+            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          </div>
+        </div>
+        <div class="peek-do">
+          <h3>網站會告訴他</h3>
+          <ul><li>聚餐、飲料少花 1,100 元</li><li>購物少花 900 元</li><li>娛樂少花 500 元</li><li>把還沒安排的錢先存起來</li></ul>
+          <p>照著做，每月存的錢可以從 <b>3,000</b> 變成 <b>11,800</b> 元。</p>
+          <button class="btn-ghost" id="homeDemo">看完整範例</button>
+        </div>
+      </div>
+
       <h2 class="cat-title">你想先做什麼？</h2>
       <div class="cats">
         <a href="#check"><b>收支健檢</b><span>勾選收入和支出，看你現在的比例</span></a>
         <a href="#allocator"><b>薪水分配</b><span>選一個比例，馬上算出每筆錢放哪</span></a>
         <a href="#tools"><b>存錢工具</b><span>複利試算、存錢目標、打卡、還債</span></a>
         <a href="#learn"><b>學理財</b><span>五種讓錢長大的方法，和發薪日流程</span></a>
+      </div>
+
+      <h2 class="cat-title">還有這些工具可以用</h2>
+      <dl class="can">
+        <div><dt>想買東西，每月要存多少？</dt><dd>填目標和期限，直接算給你看。</dd></div>
+        <div><dt>突然沒收入，能撐多久？</dt><dd>算出緊急預備金要準備多少、還差多少。</dd></div>
+        <div><dt>卡費、貸款什麼時候還完？</dt><dd>看看每月多還 1,000 元，能省多少利息。</dd></div>
+        <div><dt>每月存一點，以後會變多少？</dt><dd>用圖表看 10 年、20 年後的樣子。</dd></div>
+        <div><dt>存錢很難持續？</dt><dd>存到就打卡，看著 12 個月慢慢填滿。</dd></div>
+        <div><dt>晚幾年開始，差很多嗎？</dt><dd>把現在開始和晚開始放在一起比。</dd></div>
+      </dl>
+      <a class="btn-ghost" href="#tools">打開存錢工具</a>
+
+      <h2 class="cat-title">大家常問</h2>
+      <div class="faq">
+        <details class="fold"><summary>要註冊嗎？</summary><p>不用，打開就能用。</p></details>
+        <details class="fold"><summary>我填的薪水會被別人看到嗎？</summary><p>不會上傳，只記在你這個瀏覽器裡。用別人的手機或共用電腦時，用完按「清除我的紀錄」就好。</p></details>
+        <details class="fold"><summary>不記得花多少，可以用嗎？</summary><p>可以。先填大概的數字，之後想到再改。也可以打開銀行或信用卡 App，看上個月的紀錄。</p></details>
+        <details class="fold"><summary>一定要照 6 / 3 / 1 分嗎？</summary><p>不用。它是常見的起點，不是標準答案。差比較遠的話，網站會先給你比較容易做到的比例。</p></details>
+        <details class="fold"><summary>這是投資建議嗎？</summary><p>不是。試算結果只供學習參考，投資有賺有賠，重要的決定請先問過專業人員。</p></details>
+      </div>
+
+      <div class="last">
+        <h2>下次發薪水之前，先看懂這個月</h2>
+        <a href="#check" class="btn-primary">開始收支健檢</a>
       </div>
     </div>
   </section>
@@ -3198,6 +3265,10 @@
       addEventListener("hashchange", () => openPage(false));
       // Keep the same page when switching language
       $("langLink").addEventListener("click", (e) => { e.currentTarget.hash = location.hash; });
+      $("homeDemo").addEventListener("click", () => {
+        addEventListener("hashchange", () => showDemo(true), { once: true });
+        location.hash = "check";
+      });
 
       // Keep this visit's entries through a page reload (this tab only)
       const KEY = "wealth-lab-v1";

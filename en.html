@@ -1061,6 +1061,21 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .how { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.4rem; }
+    .how li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.9rem; }
+    .how li::before { content: counter(n); grid-row: span 2; font: 900 2.6rem/1 var(--font-mono); color: var(--lime); }
+    .how b { font-size: 1.15rem; } .how span { color: #c4c9bf; }
+    .peek { display: grid; grid-template-columns: 1.3fr 1fr; background: var(--bg-panel); margin-top: 1.4rem; }
+    .peek > div { padding: 1.5rem; } .peek-who { color: var(--muted); }
+    .peek-big { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 900; color: var(--gold); line-height: 1.35; text-wrap: balance; }
+    .peek-do { background: var(--bg-panel-2); } .peek-do h3 { margin-bottom: 0.5rem; } .peek-do ul { padding-left: 1.2rem; margin-bottom: 0.8rem; } .peek-do li { padding: 0.2rem 0; }
+    .peek-do b { color: var(--lime); font-family: var(--font-mono); font-size: 1.2rem; } .peek-do button { margin-top: 1rem; }
+    .can { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; margin: 1rem 0 1.5rem; }
+    .can div { border-top: 1px solid var(--line-strong); padding: 1.1rem 0; } .can dt { font-weight: 800; font-size: 1.0625rem; } .can dd { color: #c4c9bf; }
+    .faq { margin-top: 1rem; } .faq details.fold { margin-top: 0.5rem; } .faq p { padding: 0.9rem 1.1rem; color: #c4c9bf; max-width: 42rem; }
+    .last { background: var(--lime); color: #050605; padding: 2.4rem 1.5rem; margin-top: 3.5rem; text-align: center; } .last .btn-primary { background: #050605; color: var(--lime); border-color: #050605; margin-top: 1.2rem; }
+    @media (max-width: 960px) { .how, .peek { grid-template-columns: minmax(0, 1fr); } .can { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .can { grid-template-columns: minmax(0, 1fr); } .can div { padding: 0.9rem 0; } .peek > div { padding: 1.1rem; } }
     .ck .text-input:focus-visible { outline-offset: 0; }
     .ck-verdict { text-wrap: balance; }
     @media (min-width: 961px) { .ck-backrow { display: none; } }
@@ -1203,12 +1218,64 @@
         <p class="hint" id="homeNote"></p>
       </div>
 
+      <h2 class="cat-title">Done in three steps</h2>
+      <ol class="how">
+        <li><b>Tick your income</b><span>Salary, bonuses, side jobs. Tick what applies and type the amount.</span></li>
+        <li><b>Tick your spending</b><span>Rent, meals, shopping. If you can't remember, a rough number works.</span></li>
+        <li><b>Get advice</b><span>See where the money goes and what to change first next month.</span></li>
+      </ol>
+
+      <h2 class="cat-title">What will you see?</h2>
+      <div class="peek">
+        <div>
+          <p class="peek-who">Example: NT$ 36,000 a month plus a NT$ 48,000 yearly bonus</p>
+          <p class="peek-big">Of every NT$100 earned, NT$73 goes on living</p>
+          <div class="ck-bars">
+            <p><b>Now</b><span>Living 73%, saving and investing 8%, protection 4%, no plan 15%</span></p>
+            <div class="stacked-bar"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
+            <p><b>Suggested</b><span>Living 60%, saving and investing 30%, protection 10%</span></p>
+            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          </div>
+        </div>
+        <div class="peek-do">
+          <h3>The site suggests</h3>
+          <ul><li>NT$ 1,100 less on eating out and drinks</li><li>NT$ 900 less on shopping</li><li>NT$ 500 less on fun</li><li>Save the money that has no plan yet</li></ul>
+          <p>Following this, monthly savings could go from <b>3,000</b> to <b>11,800</b> NT dollars.</p>
+          <button class="btn-ghost" id="homeDemo">See the full example</button>
+        </div>
+      </div>
+
       <h2 class="cat-title">What would you like to do first?</h2>
       <div class="cats">
         <a href="#check"><b>Money check</b><span>Tick income and spending, see your split today</span></a>
         <a href="#allocator"><b>Split my pay</b><span>Pick a split and see where each part goes</span></a>
         <a href="#tools"><b>Saving tools</b><span>Compounding, goals, savings log, debt</span></a>
         <a href="#learn"><b>Learn</b><span>Five ways to grow money, and a payday routine</span></a>
+      </div>
+
+      <h2 class="cat-title">More tools you can use</h2>
+      <dl class="can">
+        <div><dt>Want to buy something? How much a month?</dt><dd>Enter the goal and the deadline to get the answer.</dd></div>
+        <div><dt>If your income stopped, how long could you last?</dt><dd>See how big your emergency fund should be and how far you are.</dd></div>
+        <div><dt>When will the card or loan be paid off?</dt><dd>See how much interest an extra NT$ 1,000 a month saves.</dd></div>
+        <div><dt>Save a little each month. What does it become?</dt><dd>See 10 or 20 years ahead on a chart.</dd></div>
+        <div><dt>Hard to keep saving?</dt><dd>Log each month you save and watch the year fill up.</dd></div>
+        <div><dt>Does starting a few years later matter?</dt><dd>Compare starting now with starting later.</dd></div>
+      </dl>
+      <a class="btn-ghost" href="#tools">Open the saving tools</a>
+
+      <h2 class="cat-title">Common questions</h2>
+      <div class="faq">
+        <details class="fold"><summary>Do I need to sign up?</summary><p>No. Just open it and start.</p></details>
+        <details class="fold"><summary>Can other people see my salary?</summary><p>Nothing is uploaded. It's kept only in this browser. On a borrowed or shared device, tap “Clear my records” when you finish.</p></details>
+        <details class="fold"><summary>What if I don't remember what I spent?</summary><p>That's fine. Start with rough numbers and change them later, or look at last month in your bank or card app.</p></details>
+        <details class="fold"><summary>Do I have to follow 6 / 3 / 1?</summary><p>No. It's a common starting point, not a rule. If you're far from it, the site gives you an easier split to try first.</p></details>
+        <details class="fold"><summary>Is this investment advice?</summary><p>No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions.</p></details>
+      </div>
+
+      <div class="last">
+        <h2>Before your next payday, understand this month</h2>
+        <a href="#check" class="btn-primary">Start my money check</a>
       </div>
     </div>
   </section>
@@ -3202,6 +3269,10 @@
       addEventListener("hashchange", () => openPage(false));
       // Keep the same page when switching language
       $("langLink").addEventListener("click", (e) => { e.currentTarget.hash = location.hash; });
+      $("homeDemo").addEventListener("click", () => {
+        addEventListener("hashchange", () => showDemo(true), { once: true });
+        location.hash = "check";
+      });
 
       // Keep this visit's entries through a page reload (this tab only)
       const KEY = "wealth-lab-v1";
