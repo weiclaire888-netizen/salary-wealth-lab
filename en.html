@@ -1988,7 +1988,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.29.2136</p></footer>
+      <p class="ver">Version 2026.12.29.2146</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3358,13 +3358,13 @@
 
   <script>
     (() => {
-      const T = {"tabs": [["sam", "Samsung", [["dots", "Tap \"⋮\" at the top right. If it is not there, tap \"≡\" at the bottom right"], ["Add to Home screen", "Tap \"Add to Home screen\". If you do not see it, tap \"Add page to\" first"], ["Add", "Tap \"Add\" and the icon appears on your home screen"]]], ["and", "Other Android", [["dots", "Open in Chrome and tap \"⋮\" at the top right"], ["Install app", "Tap \"Install app\" or \"Add to Home screen\""], ["Install", "Tap \"Install\" and the icon appears on your home screen"]]], ["ios", "iPhone", [["share", "Open in Safari and tap Share. If you do not see it, tap \"⋯\" first"], ["Add to Home Screen", "Scroll down and tap \"Add to Home Screen\""], ["Add", "Tap \"Add\" at the top right and the icon appears on your home screen"]]], ["desk", "Computer", [["inst", "Open in Chrome or Edge and look at the right of the address bar"], ["Install", "Click the small install icon"], ["Install", "Click \"Install\" again to finish"]]]], "hand": "Your browser does not show a pop-up. Just follow the 3 steps below.", "done": "All set. Look for this icon on your home screen.", "wait": "Installing. It will show on your home screen shortly.", "have": "It is installed. You are using the app now.", "open": "Open in browser", "chrome": "Open in Chrome", "copy": "Copy the link, then paste it into Safari", "copied": "Link copied. Paste it into Safari", "nocopy": "Press and hold this address to copy it:", "inapp": "You are inside a chat app. Use the button above to switch to your browser first."}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+      const T = {"tabs": [["sam", "Samsung", [["dots", "Tap \"⋮\" at the top right. If it is not there, tap \"≡\" at the bottom right"], ["Add to Home screen", "Tap \"Add to Home screen\". If you do not see it, tap \"Add page to\" first"], ["Add", "Tap \"Add\" and the icon appears on your home screen"]]], ["and", "Other Android", [["dots", "Open in Chrome and tap \"⋮\" at the top right"], ["Install app", "Tap \"Install app\" or \"Add to Home screen\""], ["Install", "Tap \"Install\" and the icon appears on your home screen"]]], ["ios", "iPhone", [["share", "Open in Safari and tap Share. If you do not see it, tap \"⋯\" first"], ["Add to Home Screen", "Scroll down and tap \"Add to Home Screen\""], ["Add", "Tap \"Add\" at the top right and the icon appears on your home screen"]]], ["desk", "Computer", [["inst", "Open in Chrome or Edge and look at the right of the address bar"], ["Install", "Click the small install icon"], ["Install", "Click \"Install\" again to finish"]]]], "hand": "Your browser does not show a pop-up. Just follow the 3 steps below.", "done": "All set. Look for this icon on your home screen.", "wait": "Installing. It will show on your home screen shortly.", "have": "It is installed. You are using the app now.", "open": "Open in browser", "chrome": "Get it with Chrome", "ctip": "This opens Chrome. Tap \"Get PayCalm\" there and choose \"Install\". Prefer not to use Chrome? Follow the 3 steps below.", "copy": "Copy the link, then paste it into Safari", "copied": "Link copied. Paste it into Safari", "nocopy": "Press and hold this address to copy it:", "inapp": "You are inside a chat app. Use the button above to switch to your browser first."}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
       if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
       const card = $("appCard"), btn = $("appBtn"), how = $("appHow"), top = $("appTop"), tabs = $("appTabs");
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), samsung = /SamsungBrowser/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
-      const url = location.origin + location.pathname, back = location.search.includes("app=1");
-      const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
+      const url = location.origin + location.pathname, back = location.search.includes("app=1"), inChrome = new URLSearchParams(location.search).get("c") === "1";
+      const jump = "intent://" + location.host + location.pathname + "?app=1&c=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url + "?app=1&c=1") + ";end";
       const S = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
       const ICON = { dots: S('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'), share: S('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), inst: S('<path d="M12 3v10M8 9l4 4 4-4M4 15v5h16v-5"/>') };
       const show = (k) => {
@@ -3386,10 +3386,14 @@
       addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
       if (inapp) { btn.textContent = line ? T.open : android ? T.chrome : T.copy; say(T.inapp); }
+      if (samsung && !inChrome) { btn.textContent = T.chrome; $("appTip").textContent = T.ctip; }
       btn.addEventListener("click", async () => {
         if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
         if (inapp && android) { location.href = jump; return; }
         if (inapp) { try { await navigator.clipboard.writeText(url); say(T.copied); } catch { say(T.nocopy + " " + url); } return; }
+        // Chrome can take a moment to offer its install window
+        if (android && !samsung) for (let i = 0; i < 12 && !ask; i++) await new Promise((r) => setTimeout(r, 150));
+        if (!ask && android && !inChrome) { location.href = jump; return; }
         if (!ask) { say(T.hand); see(how); return; }
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
@@ -3425,7 +3429,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2136";
+      const V = "2026.12.29.2146";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();

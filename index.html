@@ -1985,7 +1985,7 @@
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.29.2136</p></footer>
+      <p class="ver">版本 2026.12.29.2146</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3354,13 +3354,13 @@
 
   <script>
     (() => {
-      const T = {"tabs": [["sam", "三星", [["dots", "點右上角的「⋮」。沒有的話，點右下角的「≡」"], ["新增至主螢幕", "點「新增至主螢幕」。沒看到就先點「新增頁面至」"], ["新增", "點「新增」，桌面就有薪安的圖示"]]], ["and", "其他 Android", [["dots", "用 Chrome 打開，點右上角的「⋮」"], ["安裝應用程式", "點「安裝應用程式」或「加到主畫面」"], ["安裝", "點「安裝」，桌面就有薪安的圖示"]]], ["ios", "iPhone", [["share", "用 Safari 打開，點「分享」。沒看到就先點「⋯」"], ["加入主畫面", "往下滑，點「加入主畫面」"], ["加入", "點右上角的「加入」，桌面就有薪安的圖示"]]], ["desk", "電腦", [["inst", "用 Chrome 或 Edge 打開，看網址列的右邊"], ["安裝", "點「安裝」的小圖示"], ["安裝", "再點一次「安裝」，就會多一個薪安的圖示"]]]], "hand": "你的瀏覽器不會自動跳出來，照下面 3 步就好。", "done": "下載好了！去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。", "have": "你已經裝好了，現在就是用 App 打開的。", "open": "用瀏覽器打開", "chrome": "用 Chrome 打開", "copy": "複製網址，貼到 Safari", "copied": "網址複製好了，貼到 Safari 打開", "nocopy": "請長按這個網址複製：", "inapp": "你現在在聊天 App 裡面，先按上面的按鈕換到瀏覽器。"}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+      const T = {"tabs": [["sam", "三星", [["dots", "點右上角的「⋮」。沒有的話，點右下角的「≡」"], ["新增至主螢幕", "點「新增至主螢幕」。沒看到就先點「新增頁面至」"], ["新增", "點「新增」，桌面就有薪安的圖示"]]], ["and", "其他 Android", [["dots", "用 Chrome 打開，點右上角的「⋮」"], ["安裝應用程式", "點「安裝應用程式」或「加到主畫面」"], ["安裝", "點「安裝」，桌面就有薪安的圖示"]]], ["ios", "iPhone", [["share", "用 Safari 打開，點「分享」。沒看到就先點「⋯」"], ["加入主畫面", "往下滑，點「加入主畫面」"], ["加入", "點右上角的「加入」，桌面就有薪安的圖示"]]], ["desk", "電腦", [["inst", "用 Chrome 或 Edge 打開，看網址列的右邊"], ["安裝", "點「安裝」的小圖示"], ["安裝", "再點一次「安裝」，就會多一個薪安的圖示"]]]], "hand": "你的瀏覽器不會自動跳出來，照下面 3 步就好。", "done": "下載好了！去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。", "have": "你已經裝好了，現在就是用 App 打開的。", "open": "用瀏覽器打開", "chrome": "用 Chrome 下載", "ctip": "按了會跳到 Chrome，再按一次「下載薪安」就會出現「安裝」。不想用 Chrome，就照下面 3 步做。", "copy": "複製網址，貼到 Safari", "copied": "網址複製好了，貼到 Safari 打開", "nocopy": "請長按這個網址複製：", "inapp": "你現在在聊天 App 裡面，先按上面的按鈕換到瀏覽器。"}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
       if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
       const card = $("appCard"), btn = $("appBtn"), how = $("appHow"), top = $("appTop"), tabs = $("appTabs");
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), samsung = /SamsungBrowser/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
-      const url = location.origin + location.pathname, back = location.search.includes("app=1");
-      const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
+      const url = location.origin + location.pathname, back = location.search.includes("app=1"), inChrome = new URLSearchParams(location.search).get("c") === "1";
+      const jump = "intent://" + location.host + location.pathname + "?app=1&c=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url + "?app=1&c=1") + ";end";
       const S = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
       const ICON = { dots: S('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'), share: S('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), inst: S('<path d="M12 3v10M8 9l4 4 4-4M4 15v5h16v-5"/>') };
       const show = (k) => {
@@ -3382,10 +3382,14 @@
       addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
       if (inapp) { btn.textContent = line ? T.open : android ? T.chrome : T.copy; say(T.inapp); }
+      if (samsung && !inChrome) { btn.textContent = T.chrome; $("appTip").textContent = T.ctip; }
       btn.addEventListener("click", async () => {
         if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
         if (inapp && android) { location.href = jump; return; }
         if (inapp) { try { await navigator.clipboard.writeText(url); say(T.copied); } catch { say(T.nocopy + " " + url); } return; }
+        // Chrome can take a moment to offer its install window
+        if (android && !samsung) for (let i = 0; i < 12 && !ask; i++) await new Promise((r) => setTimeout(r, 150));
+        if (!ask && android && !inChrome) { location.href = jump; return; }
         if (!ask) { say(T.hand); see(how); return; }
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
@@ -3421,7 +3425,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2136";
+      const V = "2026.12.29.2146";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
