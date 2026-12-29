@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>用 Chrome 打開薪安</title><meta name="description" content="薪水安排好，心就安了。點一下就能下載到手機。"><link rel="icon" href="img/plant.webp" type="image/webp">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#dfe8e1;color:#17332d;font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}main{width:100%;max-width:26rem;padding:1.5rem;text-align:center}img{width:112px;height:112px;border-radius:26px;background:#fff}h1{font-size:1.8rem;margin:1rem 0 .3rem}p{margin:.3rem 0;color:#40524c}a{display:grid;place-items:center;min-height:56px;margin-top:.8rem;padding:.6rem 1rem;border-radius:14px;border:1px solid #1f5a4b;color:#1f5a4b;font-weight:700;font-size:1.05rem;text-decoration:none}a.m{background:#1f5a4b;color:#fff;font-size:1.2rem;margin-top:1.5rem;min-height:64px}</style></head>
+<body><main><img src="img/app-192.png" alt="" width="112" height="112"><h1>薪安</h1><p>薪水安排好，心就安了。</p>
+<a class="m" id="go" href="./?app=1">用 Chrome 打開</a><p>打開後按「下載薪安」，再按「安裝」。</p>
+<a href="https://play.google.com/store/apps/details?id=com.android.chrome">還沒有 Chrome？點這裡下載</a><a href="./?app=1">不用 Chrome，直接看教學</a></main>
+<script>
+const dir=location.href.split(/[?#]/)[0].replace(/[^/]*$/,""),web=dir+"index.html?app=1&c=1";
+if(/Android/.test(navigator.userAgent)){
+  const go="intent://"+web.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(web)+";end";
+  document.getElementById("go").href=go;
+}else location.replace(dir+"index.html?app=1");
+</script></body></html>

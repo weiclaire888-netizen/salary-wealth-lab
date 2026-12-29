@@ -1251,6 +1251,7 @@
     .app-top h2 { font-size: 1.4rem; margin: 0 0 0.2rem; } .app-card p { margin: 0; color: #40524c; }
     .app-card .btn-primary { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; }
     .app-card #appHow { margin-top: 0.8rem; color: #17332d; font-weight: 700; overflow-wrap: anywhere; } .app-card .app-tip { margin-top: 0.7rem; }
+    .app-links { display: grid; gap: 0.5rem; margin-top: 0.8rem !important; } .app-links a { display: grid; place-items: center; min-height: 48px; padding: 0.5rem 1rem; border: 1px solid #1f5a4b; border-radius: 12px; color: #1f5a4b; font-weight: 700; text-align: center; }
     .app-card h3 { font-size: 1.1rem; margin: 1.3rem 0 0.6rem; }
     .app-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .app-tabs button { min-height: 46px; border: 1px solid #cdd5ca; border-radius: 12px; background: #f3f5f1; color: #17332d; font: inherit; font-weight: 700; cursor: pointer; }
     .app-tabs button[aria-pressed="true"] { background: #1f5a4b; border-color: #1f5a4b; color: #fff; }
@@ -1316,7 +1317,7 @@
         <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#learn">Let the money slowly grow</a></h3><p>Leave with your own payday plan.</p></div></li>
       </ol>
 
-      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>Get it on your phone</h2><p>Free, no sign-up. Open it from an icon, even without internet.</p></div></div><button class="btn-primary" id="appBtn">Get PayCalm</button><p id="appHow" role="status" hidden></p><p class="app-tip" id="appTip">Tap the button and choose "Install" when asked. If nothing pops up, follow these 3 steps.</p><h3>Which phone do you have?</h3><div class="app-tabs" id="appTabs"></div><ol class="app-steps" id="appSteps"></ol><p class="app-note" id="appIos" hidden>On iPhone, you enter your numbers again the first time you open it.</p><p class="app-note">Came here from a chat app? Tap "⋮" or Share, choose to open in your browser, then follow the steps above.</p></div>
+      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>Get it on your phone</h2><p>Free, no sign-up. Open it from an icon, even without internet.</p></div></div><button class="btn-primary" id="appBtn">Get PayCalm</button><p id="appHow" role="status" hidden></p><p class="app-tip" id="appTip">Tap the button and choose "Install" when asked. If nothing pops up, follow these 3 steps.</p><p class="app-links" id="appLinks" hidden><a id="appGo" href="#">Open PayCalm in Chrome</a><a href="https://play.google.com/store/apps/details?id=com.android.chrome" target="_blank" rel="noopener">No Chrome yet? Get it here</a></p><h3>Which phone do you have?</h3><div class="app-tabs" id="appTabs"></div><ol class="app-steps" id="appSteps"></ol><p class="app-note" id="appIos" hidden>On iPhone, you enter your numbers again the first time you open it.</p><p class="app-note">Came here from a chat app? Tap "⋮" or Share, choose to open in your browser, then follow the steps above.</p></div>
 
       <h2 class="cat-title">Same pay, a different month</h2>
       <div class="ba">
@@ -1988,7 +1989,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.29.2146</p></footer>
+      <p class="ver">Version 2026.12.29.2151</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3383,7 +3384,9 @@
       if (back) setTimeout(() => see(card), 300);
       if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) { btn.hidden = $("appTip").hidden = true; say(T.have); return; }
       let ask = null;
-      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
+      // Chrome links only matter on Android, and not once the person is already in Chrome
+      if (android && !inChrome) { $("appLinks").hidden = false; $("appGo").href = jump; $("appGo").hidden = samsung || (inapp && !line); }
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; $("appLinks").hidden = true; });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
       if (inapp) { btn.textContent = line ? T.open : android ? T.chrome : T.copy; say(T.inapp); }
       if (samsung && !inChrome) { btn.textContent = T.chrome; $("appTip").textContent = T.ctip; }
@@ -3429,7 +3432,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2146";
+      const V = "2026.12.29.2151";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
