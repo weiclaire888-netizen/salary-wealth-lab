@@ -3219,6 +3219,13 @@
       // Init
       updateAllocation();
       setStep(1);
+      // A new visit always starts on the home page; reloads and language switches stay put
+      try {
+        if (!sessionStorage.getItem("wealth-lab-in")) {
+          sessionStorage.setItem("wealth-lab-in", "1");
+          if (location.hash) history.replaceState(null, "", location.pathname);
+        }
+      } catch {}
       openPage(true);
     })();
   </script>
