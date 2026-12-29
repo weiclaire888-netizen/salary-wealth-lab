@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>翻倍實驗室 Wealth Lab — 薪水分配 × 複利實戰</title>
+  <meta name="claude:search" content="繁體中文的薪水分配與定期定額複利試算網頁。輸入月收入，用 50/30/20、631、333 或自訂比例分配，模擬月底剩餘金額，並用圖表看逐年複利成長。黑底螢光綠風格，適合理財新手練習預算與存錢。" />
+  <meta name="description" content="互動式薪水分配練習與定期定額複利模擬網站，練習 50/30/20、631、333 與自訂比例配置，讓月底不再歸零。" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050605;
+      --bg-elevated: #0c0f0c;
+      --bg-panel: #101410;
+      --bg-panel-2: #151a14;
+      --text: #f4f2ea;
+      --muted: #9aa195;
+      --line: rgba(244, 242, 234, 0.13);
+      --line-strong: rgba(244, 242, 234, 0.28);
+      --lime: #c8ff3e;
+      --lime-dim: rgba(200, 255, 62, 0.14);
+      --gold: #f5c84c;
+      --gold-dim: rgba(245, 200, 76, 0.14);
+      --teal: #4be3b5;
+      --coral: #ff6b57;
+      --coral-dim: rgba(255, 107, 87, 0.14);
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle film grain */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { width: min(1200px, calc(100% - 2.25rem)); margin: 0 auto; }
+
+    /* Top Nav */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 6, 5, 0.68);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.98rem;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--lime);
+      background: var(--lime-dim);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+    .brand small {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--lime); }
+    .nav-cta {
+      border: 1px solid var(--line-strong);
+      padding: 0.42rem 0.9rem;
+      font-size: 0.875rem;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-cta:hover {
+      border-color: var(--lime);
+      color: #050605;
+      background: var(--lime);
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 96px 0 64px;
+      border-bottom: 1px solid var(--line);
+    }
+    #moneyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(5,6,5,0.82) 0%, rgba(5,6,5,0.48) 55%, rgba(5,6,5,0.86) 100%),
+        linear-gradient(180deg, rgba(5,6,5,0.6) 0%, transparent 25%, transparent 72%, #050605 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 920px;
+      padding: 0 1.25rem;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid rgba(200,255,62,0.38);
+      background: rgba(12, 16, 11, 0.78);
+      padding: 0.42rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      letter-spacing: 0.14em;
+      color: var(--lime);
+      margin-bottom: 1.75rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    .hero-title {
+      font-size: clamp(2.65rem, 7.6vw, 5.8rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.4rem;
+      text-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      animation: fadeUp 0.8s 0.08s ease both;
+    }
+    .hero-title .accent {
+      color: var(--lime);
+      text-shadow: 0 0 28px rgba(200,255,62,0.34);
+    }
+    .hero-quote {
+      font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+      font-weight: 500;
+      line-height: 1.7;
+      color: #e8e6dc;
+      max-width: 720px;
+      margin: 0 auto 1rem;
+      padding: 1.15rem 1.4rem;
+      border-left: 3px solid var(--gold);
+      background: rgba(8, 10, 8, 0.62);
+      backdrop-filter: blur(8px);
+      text-align: left;
+      animation: fadeUp 0.85s 0.18s ease both;
+    }
+    .hero-quote strong { color: var(--gold); font-weight: 800; }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin: 1rem auto 2.1rem;
+      max-width: 560px;
+      animation: fadeUp 0.9s 0.28s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem;
+      animation: fadeUp 0.95s 0.36s ease both;
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: #050605;
+      border: 1px solid var(--lime);
+      padding: 0.92rem 1.75rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(200,255,62,0.32);
+    }
+    .btn-ghost {
+      background: rgba(12, 15, 12, 0.72);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      padding: 0.92rem 1.55rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .hero-controls {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 4;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .ctrl-chip {
+      border: 1px solid var(--line-strong);
+      background: rgba(5, 6, 5, 0.78);
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      padding: 0.42rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .ctrl-chip:hover { border-color: var(--lime); color: var(--lime); }
+
+    .hero-stats {
+      position: absolute;
+      left: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 4;
+      display: flex;
+      gap: 1.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .hero-stats b { color: var(--lime); font-weight: 700; display: block; font-size: 0.96rem; }
+
+    /* Marquee */
+    .marquee-wrap {
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--lime);
+      color: #050605;
+      padding: 0.72rem 0;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 2.5rem;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track span { white-space: nowrap; }
+
+    /* Sections */
+    section.block {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-bottom: 2.6rem;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      color: var(--lime);
+      font-size: 0.8125rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    h2 {
+      font-size: clamp(1.9rem, 4vw, 2.95rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .section-desc {
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.75rem;
+    }
+    .panel-title {
+      font-size: 0.875rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Salary Input */
+    .salary-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      padding: 0.55rem 1rem;
+      margin-bottom: 0.9rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .salary-input-wrap:focus-within {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(200,255,62,0.14);
+    }
+    .currency-prefix {
+      font-family: var(--font-mono);
+      color: var(--lime);
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-right: 0.7rem;
+    }
+    .salary-input {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      width: 100%;
+      outline: none;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 0.36rem 0.72rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: var(--lime-dim);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #232a21;
+      outline: none;
+      cursor: pointer;
+      margin: 0.65rem 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--lime);
+      border: 2px solid #050605;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(200,255,62,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--lime);
+      border: 2px solid #050605;
+      border-radius: 0;
+      cursor: pointer;
+    }
+    input[type="range"].gold::-webkit-slider-thumb { background: var(--gold); box-shadow: 0 0 12px rgba(245,200,76,0.45); }
+    input[type="range"].teal::-webkit-slider-thumb { background: var(--teal); box-shadow: 0 0 12px rgba(75,227,181,0.45); }
+    input[type="range"].coral::-webkit-slider-thumb { background: var(--coral); box-shadow: 0 0 12px rgba(255,107,87,0.45); }
+
+    /* Rule Selector */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 1.25rem 0;
+    }
+    .rule-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.72rem 0.5rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .rule-btn b { display: block; font-family: var(--font-mono); font-size: 0.96rem; margin-bottom: 0.15rem; }
+    .rule-btn span { font-size: 0.8125rem; color: var(--muted); }
+    .rule-btn:hover { border-color: var(--line-strong); }
+    .rule-btn.active {
+      border-color: var(--lime);
+      background: var(--lime-dim);
+    }
+    .rule-btn.active b { color: var(--lime); }
+
+    .custom-sliders {
+      border-top: 1px dashed var(--line);
+      margin-top: 1rem;
+      padding-top: 1rem;
+      display: none;
+    }
+    .custom-sliders.show { display: block; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-top: 0.6rem;
+    }
+    .sum-warning {
+      font-size: 0.875rem;
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      color: var(--lime);
+    }
+    .sum-warning.bad { color: var(--coral); }
+
+    /* Allocation Breakdown */
+    .stacked-bar {
+      height: 18px;
+      display: flex;
+      overflow: hidden;
+      background: #1a2019;
+      margin: 1.15rem 0 1.4rem;
+      border: 1px solid var(--line);
+    }
+    .seg {
+      height: 100%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-needs { background: var(--teal); }
+    .seg-wants { background: var(--gold); }
+    .seg-invest { background: var(--lime); }
+
+    .alloc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid var(--line);
+      gap: 1rem;
+    }
+    .alloc-row:last-child { border-bottom: 0; }
+    .alloc-left { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .swatch { width: 10px; height: 10px; margin-top: 0.42rem; flex-shrink: 0; }
+    .alloc-name { font-weight: 700; font-size: 0.98rem; }
+    .alloc-hint { font-size: 0.8125rem; color: var(--muted); }
+    .alloc-right { text-align: right; }
+    .alloc-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; }
+    .alloc-sub { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+
+    .donut-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem 0 1rem;
+      position: relative;
+    }
+    #donutCanvas { width: 230px; height: 230px; }
+
+    /* Month-end Practice */
+    .practice-box {
+      margin-top: 1.5rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.75rem;
+    }
+    .practice-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .expense-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .exp-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .exp-btn:hover { border-color: var(--gold); background: var(--gold-dim); }
+    .exp-btn b { display: block; font-size: 0.875rem; }
+    .exp-btn span { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--gold); }
+    .exp-custom-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .text-input {
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 0.58rem 0.8rem;
+      font-size: 0.9rem;
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+    }
+    .text-input:focus { border-color: var(--lime); }
+
+    .buffer-meter {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.2rem;
+    }
+    .buffer-big {
+      font-family: var(--font-mono);
+      font-size: clamp(1.8rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      margin: 0.3rem 0;
+    }
+    .meter-track {
+      height: 10px;
+      background: #1c221b;
+      margin: 0.8rem 0;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--lime);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .exp-log {
+      margin-top: 0.9rem;
+      max-height: 150px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 0.6rem;
+    }
+    .exp-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      padding: 0.28rem 0;
+      color: var(--muted);
+    }
+    .exp-log-item button {
+      background: transparent;
+      border: 0;
+      color: var(--coral);
+      cursor: pointer;
+      font-size: 0.875rem;
+      margin-left: 0.5rem;
+    }
+
+    /* Compound Simulator */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.1rem;
+    }
+    .kpi-card label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-card .num {
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+      font-weight: 800;
+    }
+    .chart-shell {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.2rem 1rem 0.9rem;
+    }
+    #growthCanvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      cursor: crosshair;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(12, 16, 11, 0.95);
+      border: 1px solid var(--lime);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      display: none;
+      z-index: 10;
+      min-width: 185px;
+    }
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.7rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: 0.4rem; vertical-align: middle; }
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(200,255,62,0.28);
+      background: var(--lime-dim);
+      font-size: 0.875rem;
+      margin-bottom: 1.15rem;
+    }
+    .table-toggle {
+      margin-top: 1.1rem;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .table-toggle:hover { border-color: var(--lime); color: var(--lime); }
+    .table-wrap {
+      margin-top: 0.9rem;
+      overflow-x: auto;
+      display: none;
+      border: 1px solid var(--line);
+    }
+    .table-wrap.show { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 0.65rem 0.9rem;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: var(--bg-panel-2); color: var(--muted); font-weight: 600; }
+
+    /* Engines of Compounding */
+    .engine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+    .engine-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .engine-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--lime);
+      background: var(--bg-panel-2);
+    }
+    .engine-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .engine-num {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--lime);
+    }
+    .risk-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding: 0.24rem 0.58rem;
+      border: 1px solid var(--line-strong);
+      color: var(--gold);
+    }
+    .engine-card h3 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+    }
+    .engine-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.95rem;
+    }
+    .engine-meta {
+      font-size: 0.875rem;
+      color: #d8d6cc;
+      border-top: 1px dashed var(--line);
+      padding-top: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+    .engine-meta strong { color: var(--teal); }
+    .google-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-size: 0.875rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .google-link:hover {
+      background: var(--lime);
+      color: #050605;
+      border-color: var(--lime);
+    }
+
+    /* Quick Google Search Bar */
+    .search-box {
+      margin-top: 1.8rem;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      padding: 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .search-box strong { font-size: 0.95rem; }
+    .search-form {
+      display: flex;
+      flex: 1;
+      min-width: 260px;
+      gap: 0.5rem;
+    }
+
+    /* Ritual Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+    .step-card {
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      padding: 1.5rem;
+    }
+    .step-card .tag {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    .step-card h3 { font-size: 1.15rem; margin-bottom: 0.55rem; }
+    .step-card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Share Bar & Footer */
+    .share-band {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--lime);
+      background: linear-gradient(90deg, rgba(200,255,62,0.11), rgba(12,15,12,0.92));
+      padding: 1.8rem;
+    }
+    .share-band h3 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+    .share-band p { font-size: 0.9rem; color: var(--muted); }
+    .share-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+    footer {
+      padding: 2.5rem 0 3.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--lime);
+      color: #050605;
+      font-weight: 800;
+      font-size: 0.875rem;
+      padding: 0.7rem 1.3rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .practice-grid, .steps-grid { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .rule-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hero-stats { display: none; }
+    }
+    @media (max-width: 560px) {
+      .kpi-strip { grid-template-columns: 1fr; }
+      .hero-controls { right: 50%; transform: translateX(50%); bottom: 1rem; }
+      .hero { padding-bottom: 84px; }
+    }
+
+    /* ===== UX layer: focus, touch, small screens, reduced motion ===== */
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .skip { position: fixed; left: 1rem; top: -80px; z-index: 300; background: var(--lime); color: #050605; padding: 0.75rem 1rem; font-weight: 800; }
+    .skip:focus { top: 10px; }
+    section[id] { scroll-margin-top: 64px; }
+    .grid-2 > *, .practice-grid > * { min-width: 0; }
+    .grid-compound { grid-template-columns: 0.78fr 1.22fr; }
+    button, a, input, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .chip, .ctrl-chip, .nav-cta, .table-toggle, .text-input, .search-form .btn-primary { min-height: 44px; }
+    .btn-primary, .btn-ghost { min-height: 48px; justify-content: center; }
+    .chip:active, .ctrl-chip:active, .rule-btn:active, .exp-btn:active, .btn-primary:active, .btn-ghost:active, .table-toggle:active { transform: scale(0.97); }
+    .chip-row, .rule-grid, .expense-chips, .hero-controls { gap: 0.5rem; }
+    .sync-row { min-height: 48px; cursor: pointer; }
+    .text-input { font-size: 1rem; }
+    .step-card p, .engine-card p, .section-desc, .hero-sub { font-size: 1rem; }
+
+    /* 44px hit area, 6px visible track */
+    input[type="range"] { height: 44px; margin: 0; background: transparent; touch-action: pan-y; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: #3a4437; }
+    input[type="range"]::-moz-range-track { height: 6px; background: #3a4437; }
+    input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
+    input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+    input[type="range"].gold::-moz-range-thumb { background: var(--gold); }
+    input[type="range"].teal::-moz-range-thumb { background: var(--teal); }
+
+    .exp-custom-row { align-items: flex-end; }
+    .field { flex: 1 1 160px; min-width: 0; }
+    .field-amt { flex: 0 1 140px; }
+    .field label { display: block; font-size: 0.875rem; margin-bottom: 0.3rem; }
+    .field .text-input { width: 100%; min-width: 0; }
+    .text-input[aria-invalid="true"] { border-color: var(--coral); }
+    .field-err { color: var(--coral); font-size: 0.875rem; }
+    .field-err:not(:empty) { margin-top: 0.5rem; }
+    .exp-log { max-height: 220px; }
+    .exp-log-item button { min-width: 44px; min-height: 44px; font-size: 1rem; }
+    .meter-fill { width: 100%; transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease, background 0.25s ease; }
+    #growthCanvas { touch-action: pan-y; }
+    .engine-num { display: none; }
+    .engine-top { justify-content: flex-start; }
+    .panel-title { gap: 0.75rem; }
+    td, th { white-space: nowrap; }
+
+    .hero-title { text-wrap: balance; }
+    .hero-title .accent { white-space: nowrap; }
+    .alloc-right { flex: none; }
+    .alloc-val, .alloc-sub, .kpi-card .num { white-space: nowrap; }
+    .grid-compound .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .bottom-nav { display: none; }
+    @media (max-width: 960px) {
+      .grid-compound { grid-template-columns: minmax(0, 1fr); }
+      body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+      .hero { min-height: calc(100svh - 60px); }
+      .bottom-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+        background: rgba(5, 6, 5, 0.95); border-top: 1px solid var(--line-strong);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .bottom-nav a { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.8125rem; color: #c4c9bf; }
+      .bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+      .bottom-nav a[aria-current] { color: var(--lime); font-weight: 800; box-shadow: inset 0 3px 0 var(--lime); }
+      .toast { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 2rem); }
+    }
+    @media (max-width: 560px) {
+      section.block { padding: 56px 0; }
+      .panel, .practice-box { padding: 1.1rem; }
+      .brand small { display: none; }
+      .hero { padding: 88px 0 100px; }
+      .hero-actions > * { width: 100%; }
+      .hero-controls { left: 1rem; right: 1rem; transform: none; justify-content: center; flex-wrap: nowrap; }
+      .practice-box .panel-title { align-items: flex-start; }
+      .practice-box .ctrl-chip { flex: none; }
+      .expense-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-compound .kpi-strip { grid-template-columns: 1fr; gap: 0.5rem; }
+      .alloc-val { font-size: 1.15rem; }
+      #annualTotalBadge { text-align: right; letter-spacing: 0; }
+      .search-form { flex-wrap: wrap; }
+      .search-form > * { flex: 1 1 100%; }
+      .kpi-card { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.8rem 0.9rem; }
+      .kpi-card label { margin: 0; }
+      .kpi-card .num { white-space: nowrap; }
+      .chart-shell { padding: 0.8rem 0.4rem; }
+      .share-actions, .share-actions > *, .search-form { width: 100%; }
+      th, td { padding: 0.6rem 0.55rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .marquee-track { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#allocator">跳到薪水分配</a>
+
+  <!-- Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">$</span>
+        <span>翻倍實驗室 <small>WEALTH LAB</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主選單">
+        <a href="#allocator">薪水分配</a>
+        <a href="#compound">定期定額試算</a>
+        <a href="#engines">複利方法</a>
+        <a href="#ritual">發薪日流程</a>
+      </nav>
+      <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
+    </div>
+  </header>
+
+  <main>
+  <!-- Hero with Rising Money Stream Canvas -->
+  <section class="hero" id="top">
+    <canvas id="moneyCanvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette"></div>
+
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="pulse-dot"></span>
+        <span>MONEY LAB // 薪資配置 × 複利實戰</span>
+      </div>
+
+      <h1 class="hero-title">
+        欸，你想要<span class="accent">賺更多錢</span>嗎？
+      </h1>
+
+      <blockquote class="hero-quote">
+        多數人不是賺得不夠多，而是錢還沒開始替你工作，就在月底先蒸發了。<br />
+        真正的差距，從來不是哪天突然暴富——而是<strong>你今天發薪水、留住第一筆本金的那一秒。</strong>
+      </blockquote>
+
+      <p class="hero-sub">
+        滑下來直接練習：輸入你的月薪，分配比例、模擬月底剩多少錢，再親眼看看定期定額能把同一份薪水滾多大。
+      </p>
+
+      <div class="hero-actions">
+        <a href="#allocator" class="btn-primary">開始分配我的薪水 ↓</a>
+        <a href="#engines" class="btn-ghost">探索 5 種複利方法 ↗</a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div><b>50 / 30 / 20</b>經典三分法</div>
+      <div><b>6 / 3 / 1</b>台灣小資配置</div>
+      <div><b>5 種引擎</b>附 Google 深入學習</div>
+    </div>
+
+    <div class="hero-controls">
+      <button class="ctrl-chip" id="boostMoneyBtn">現金加速噴發</button>
+      <button class="ctrl-chip" id="toggleAnimBtn">暫停背景動畫</button>
+    </div>
+  </section>
+
+  <!-- Kinetic Marquee -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span>★ 先付錢給未來的自己</span>
+      <span>★ 讓錢幫你加班</span>
+      <span>★ 50 / 30 / 20 法則</span>
+      <span>★ 6 / 3 / 1 配置法</span>
+      <span>★ 3 / 3 / 3 平衡術</span>
+      <span>★ 時間是複利最強的槓桿</span>
+      <span>★ 月底不歸零，本金才滾得動</span>
+      <span>★ 先付錢給未來的自己</span>
+      <span>★ 讓錢幫你加班</span>
+      <span>★ 50 / 30 / 20 法則</span>
+      <span>★ 6 / 3 / 1 配置法</span>
+      <span>★ 3 / 3 / 3 平衡術</span>
+      <span>★ 時間是複利最強的槓桿</span>
+      <span>★ 月底不歸零，本金才滾得動</span>
+    </div>
+  </div>
+
+  <!-- Section 1: Interactive Salary Allocator -->
+  <section class="block" id="allocator">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">01 / SALARY ALLOCATION LAB</span>
+          <h2>薪水一入帳，先把錢放對位置</h2>
+        </div>
+        <p class="section-desc">
+          自由切換理財法則，或改用滑桿自訂比例。系統會同步算出每月與每天的花費上限，幫你在發薪日就把「未來要用的錢」鎖住。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Input panel -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>輸入每月稅後實領收入</span>
+            <span class="mono" style="color:var(--lime)">TWD</span>
+          </div>
+
+          <div class="salary-input-wrap">
+            <span class="currency-prefix">NT$</span>
+            <input type="number" id="salaryInput" class="salary-input" inputmode="numeric" aria-label="每月稅後實領收入（新台幣）" value="40000" min="1000" max="5000000" step="500" />
+          </div>
+
+          <div class="chip-row" id="salaryPresets">
+            <button class="chip" data-val="30000">30,000</button>
+            <button class="chip active" data-val="40000">40,000</button>
+            <button class="chip" data-val="55000">55,000</button>
+            <button class="chip" data-val="80000">80,000</button>
+            <button class="chip" data-val="120000">120,000</button>
+          </div>
+
+          <input type="range" id="salarySlider" aria-label="用滑桿調整月收入" min="15000" max="200000" step="1000" value="40000" />
+
+          <div class="panel-title" style="margin-top: 1.5rem; margin-bottom: 0.4rem;">
+            <span>選擇分配法則</span>
+            <span id="ruleTag" class="mono" style="color:var(--gold)">50 / 30 / 20</span>
+          </div>
+
+          <div class="rule-grid" id="ruleButtons">
+            <button class="rule-btn active" data-rule="503020">
+              <b>50/30/20</b>
+              <span>經典均衡</span>
+            </button>
+            <button class="rule-btn" data-rule="631">
+              <b>6 / 3 / 1</b>
+              <span>積極存投資</span>
+            </button>
+            <button class="rule-btn" data-rule="333">
+              <b>3 / 3 / 3</b>
+              <span>平均配置</span>
+            </button>
+            <button class="rule-btn" data-rule="custom">
+              <b>自訂比例</b>
+              <span>滑桿練習</span>
+            </button>
+          </div>
+
+          <p id="ruleExplain" style="font-size:0.875rem; color:var(--muted); margin-top:0.5rem;">
+            50% 必要支出（房租、餐費、交通）、30% 彈性生活（娛樂、聚餐、購物）、20% 儲蓄與投資（預備金與定期定額）。適合剛開始建立記帳習慣的人。
+          </p>
+
+          <div class="custom-sliders" id="customSliders">
+            <div class="slider-label">
+              <span>必要支出 / 生活開銷</span>
+              <span class="mono" id="lblNeedsPct" style="color:var(--teal)">50%</span>
+            </div>
+            <input type="range" class="teal" id="pctNeeds" aria-label="必要支出比例" min="0" max="100" value="50" />
+
+            <div class="slider-label">
+              <span>彈性生活 / 保障與夢想</span>
+              <span class="mono" id="lblWantsPct" style="color:var(--gold)">30%</span>
+            </div>
+            <input type="range" class="gold" id="pctWants" aria-label="彈性生活比例" min="0" max="100" value="30" />
+
+            <div class="slider-label">
+              <span>儲蓄投資 / 複利本金</span>
+              <span class="mono" id="lblInvestPct" style="color:var(--lime)">20%</span>
+            </div>
+            <input type="range" id="pctInvest" aria-label="儲蓄投資比例" min="0" max="100" value="20" />
+
+            <div class="sum-warning" id="sumCheck">總和：100% ✓ 比例剛好</div>
+          </div>
+        </div>
+
+        <!-- Output panel -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>你的薪水分配結果</span>
+            <span class="mono" id="annualTotalBadge">年薪約 NT$ 480,000</span>
+          </div>
+
+          <div class="donut-box">
+            <canvas id="donutCanvas" aria-label="薪水分配圓環圖" role="img" width="460" height="460"></canvas>
+          </div>
+
+          <div class="stacked-bar">
+            <div class="seg seg-needs" id="barNeeds" style="width:50%"></div>
+            <div class="seg seg-wants" id="barWants" style="width:30%"></div>
+            <div class="seg seg-invest" id="barInvest" style="width:20%"></div>
+          </div>
+
+          <div>
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--teal)"></span>
+                <div>
+                  <div class="alloc-name" id="nameNeeds">必要支出</div>
+                  <div class="alloc-hint" id="hintNeeds">房租、水電、三餐、交通、電信</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valNeeds" style="color:var(--teal)">NT$ 20,000</div>
+                <div class="alloc-sub" id="dayNeeds">約 NT$ 667 / 天</div>
+              </div>
+            </div>
+
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--gold)"></span>
+                <div>
+                  <div class="alloc-name" id="nameWants">彈性生活 / 保障</div>
+                  <div class="alloc-hint" id="hintWants">聚餐、訂閱、娛樂、自我進修</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valWants" style="color:var(--gold)">NT$ 12,000</div>
+                <div class="alloc-sub" id="dayWants">約 NT$ 400 / 天</div>
+              </div>
+            </div>
+
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--lime)"></span>
+                <div>
+                  <div class="alloc-name" id="nameInvest">儲蓄與定期定額投資</div>
+                  <div class="alloc-hint" id="hintInvest">緊急預備金、ETF、長期複利本金</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valInvest" style="color:var(--lime)">NT$ 8,000</div>
+                <div class="alloc-sub" id="yearInvest">一年存下 NT$ 96,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month-End Leftover Practice Simulator -->
+      <div class="practice-box">
+        <div class="panel-title">
+          <span>月底剩錢實戰練習 — 點選日常花費，測試月底還會剩多少</span>
+          <button class="ctrl-chip" id="resetExpBtn">清空重練</button>
+        </div>
+
+        <div class="practice-grid">
+          <div>
+            <p style="font-size:0.875rem; color:var(--muted); margin-bottom:0.85rem;">
+              目標：扣掉所有生活開銷後，別動到你的「儲蓄投資」本金！試著把這個月的固定與彈性花費點進來：
+            </p>
+            <div class="expense-chips" id="quickExpenses">
+              <button class="exp-btn" data-name="房租 / 住宿" data-amt="10000"><b>房租 / 住宿</b><span>+ NT$ 10,000</span></button>
+              <button class="exp-btn" data-name="三餐飲食" data-amt="9000"><b>三餐飲食</b><span>+ NT$ 9,000</span></button>
+              <button class="exp-btn" data-name="通勤 / 油錢" data-amt="1800"><b>通勤 / 油錢</b><span>+ NT$ 1,800</span></button>
+              <button class="exp-btn" data-name="手機與串流訂閱" data-amt="1000"><b>手機與訂閱</b><span>+ NT$ 1,000</span></button>
+              <button class="exp-btn" data-name="朋友聚餐 / 飲料" data-amt="2500"><b>聚餐 / 手搖</b><span>+ NT$ 2,500</span></button>
+              <button class="exp-btn" data-name="網購 / 衝動消費" data-amt="3000"><b>網購 / 娛樂</b><span>+ NT$ 3,000</span></button>
+            </div>
+            <div class="exp-custom-row">
+              <div class="field"><label for="customExpName">自訂項目</label>
+                <input type="text" id="customExpName" class="text-input" placeholder="例如：旅遊基金" /></div>
+              <div class="field field-amt"><label for="customExpAmt">金額 (NT$)</label>
+                <input type="number" id="customExpAmt" class="text-input" inputmode="numeric" min="1" aria-describedby="expErr" /></div>
+              <button class="btn-ghost" id="addCustomExpBtn">加入支出</button>
+            </div>
+            <p class="field-err" id="expErr" role="alert"></p>
+          </div>
+
+          <div class="buffer-meter">
+            <div style="display:flex; justify-content:space-between; font-size:0.8125rem; color:var(--muted);">
+              <span>可動支生活預算（不含投資）</span>
+              <span class="mono" id="budgetCapLbl">NT$ 32,000</span>
+            </div>
+            <div class="buffer-big" id="leftoverAmount" style="color:var(--lime)">NT$ 32,000</div>
+            <div id="leftoverStatus" role="status" style="font-size:0.875rem; color:var(--teal);">月底預計還能多存下這筆緩衝金，狀態很穩。</div>
+
+            <div class="meter-track">
+              <div class="meter-fill" id="spendMeter"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.8125rem;" class="mono">
+              <span id="spentTotalLbl">已模擬支出 NT$ 0</span>
+              <span id="spentPctLbl">0%</span>
+            </div>
+
+            <div class="exp-log" id="expLog">
+              <div style="color:var(--muted); font-size:0.8125rem;">尚未加入支出項目，點擊左側按鈕開始模擬。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Compound Interest & DCA Simulator -->
+  <section class="block" id="compound">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">02 / COMPOUND SIMULATOR</span>
+          <h2>定期定額放進去，看複利怎麼滾</h2>
+        </div>
+        <p class="section-desc">
+          複利真正的威力不在第一年，而在你堅持到第 10、20、30 年時，「錢賺出來的錢」開始超越你親手存進去的本金。
+        </p>
+      </div>
+
+      <div class="grid-2 grid-compound">
+        <div class="panel">
+          <label class="sync-row">
+            <span>自動同步上方「儲蓄投資」金額</span>
+            <input type="checkbox" id="syncToggle" checked style="width:24px; height:24px; flex:none; accent-color:var(--lime); cursor:pointer;" />
+          </label>
+
+          <div class="slider-label">
+            <span>每月定期定額投入</span>
+            <span class="mono" id="dcaMonthlyLbl" style="color:var(--lime); font-weight:800;">NT$ 8,000</span>
+          </div>
+          <input type="range" id="dcaMonthly" aria-label="每月定期定額投入" min="0" max="100000" step="500" value="8000" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>初始本金（已經存好的錢）</span>
+            <span class="mono" id="dcaInitLbl" style="color:var(--text);">NT$ 0</span>
+          </div>
+          <input type="range" class="teal" id="dcaInit" aria-label="初始本金" min="0" max="2000000" step="10000" value="0" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>投資年限</span>
+            <span class="mono" id="dcaYearsLbl" style="color:var(--gold); font-weight:800;">15 年</span>
+          </div>
+          <input type="range" class="gold" id="dcaYears" aria-label="投資年限" min="1" max="40" step="1" value="15" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>假設年化報酬率（試算用）</span>
+            <span class="mono" id="dcaRateLbl" style="color:var(--lime); font-weight:800;">6.0%</span>
+          </div>
+          <input type="range" id="dcaRate" aria-label="假設年化報酬率" min="1" max="12" step="0.5" value="6" />
+
+          <div class="chip-row" style="margin-top:0.5rem;">
+            <button class="chip" data-rate="2">保守 2%（活/定存概念）</button>
+            <button class="chip" data-rate="4">穩健 4%（股債平衡）</button>
+            <button class="chip active" data-rate="6">長期 6%（常用試算）</button>
+            <button class="chip" data-rate="8">積極 8%（大盤長期參考）</button>
+          </div>
+
+          <p style="font-size:0.8125rem; color:var(--muted); margin-top:0.85rem; line-height:1.5;">
+            ※ 提醒：以上皆為數學月複利試算模型（不計手續費、稅負與通膨），市場實際報酬每年會有起伏，並非保證獲利。
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <label>總投入本金</label>
+              <div class="num" id="kpiPrincipal" style="color:var(--text)">NT$ 1,440,000</div>
+            </div>
+            <div class="kpi-card">
+              <label>複利額外賺到</label>
+              <div class="num" id="kpiGain" style="color:var(--gold)">+NT$ 886,550</div>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(200,255,62,0.45);">
+              <label>預估期末總資產</label>
+              <div class="num" id="kpiTotal" style="color:var(--lime)">NT$ 2,326,550</div>
+            </div>
+            <div class="kpi-card">
+              <label>資產放大倍數</label>
+              <div class="num" id="kpiMultiple" style="color:var(--teal)">1.62x</div>
+            </div>
+          </div>
+
+          <div class="chart-shell">
+            <canvas id="growthCanvas" role="slider" tabindex="0" aria-label="逐年資產成長圖，用左右方向鍵查看每一年" aria-valuemin="0"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+            <div class="chart-legend">
+              <div>
+                <span style="margin-right:1.1rem;"><i class="legend-dot" style="background:var(--lime)"></i>預估總資產（含複利）</span>
+                <span><i class="legend-dot" style="background:var(--muted)"></i>總投入本金</span>
+              </div>
+              <span class="mono" style="font-size:0.8125rem;">點按或滑過圖表，看逐年數字</span>
+            </div>
+          </div>
+
+          <button class="table-toggle" id="toggleTableBtn" aria-expanded="false" aria-controls="yearTableWrap">展開逐年複利明細表 ↓</button>
+          <div class="table-wrap" id="yearTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>年份</th>
+                  <th>累積投入本金</th>
+                  <th>複利累計收益</th>
+                  <th>預估總資產</th>
+                </tr>
+              </thead>
+              <tbody id="yearTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Multiple Methods of Compounding with Google Search Links -->
+  <section class="block" id="engines">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">03 / ENGINES OF COMPOUNDING</span>
+          <h2>複利不只一種玩法，挑對引擎再上路</h2>
+        </div>
+        <p class="section-desc">
+          不同風險與目標適合不同複利方式。每張卡片都幫你整理好核心原理與注意事項，點擊即可直接開啟 Google 搜尋深入研究最新教學與細節。
+        </p>
+      </div>
+
+      <div class="engine-grid">
+        <article class="engine-card">
+          <div>
+            <div class="engine-top">
+              <span class="engine-num">01</span>
+              <span class="risk-badge">波動中高・長期核心</span>
+            </div>
+            <h3>ETF 定期定額（指數型投資）</h3>
+            <p>
+              不用猜明天哪支股票會漲，每月固定日期投入一筆錢買進「一籃子企業」。長期跟著整體市場成長，把獲利繼續留在市場裡滾動。
+            </p>
+            <div class="engine-meta">
+              <strong>關鍵重點：</strong>高點買到的股數少、低點買到的股數多，拉長時間平均成本，同時留意內扣管理費與手續費。
+            </div>
+          </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=ETF+%E5%AE%9A%E6%9C%9F%E5%AE%9A%E9%A1%8D+%E8%A4%87%E5%88%A9+%E6%96%B0%E6%89%8B%E6%95%99%E5%AD%B8">
+            <span>去 Google 查 ETF 定期定額</span>
+            <span>↗</span>
+          </a>
+        </article>
+
+        <article class="engine-card">
+          <div>
+            <div class="engine-top">
+              <span class="engine-num">02</span>
+              <span class="risk-badge">現金流型・紀律滾存</span>
+            </div>
+            <h3>股息再投資計畫（DRIP）</h3>
+            <p>
+              領到配息時先忍住不花掉，設定自動把股利再買回同一檔標的。下一季配息就會以「更多股數」計算，就像雪球越滾越大。
+            </p>
+            <div class="engine-meta">
+              <strong>關鍵重點：</strong>配息不是憑空多出來的錢（會影響股價除息），重點是看「含息總報酬」是否持續向上。
+            </div>
+          </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=%E8%82%A1%E6%81%AF%E5%86%8D%E6%8A%95%E8%B3%87+DRIP+%E8%A4%87%E5%88%A9">
+            <span>去 Google 查股息再投資 DRIP</span>
+            <span>↗</span>
+          </a>
+        </article>
+
+        <article class="engine-card">
+          <div>
+            <div class="engine-top">
+              <span class="engine-num">03</span>
+              <span class="risk-badge">低波動・新手基石</span>
+            </div>
+            <h3>高利數位活存 / 定存滾息</h3>
+            <p>
+              最適合放「緊急預備金」和短期內會用到的錢。把每個月入帳的利息留在帳戶裡不提領，讓下個月以更高餘額繼續計息。
+            </p>
+            <div class="engine-meta">
+              <strong>關鍵重點：</strong>留意利率適用額度上限與達成任務條件，雖然勝在穩定安全，但報酬通常較難大幅跑贏長期通膨。
+            </div>
+          </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=%E9%AB%98%E5%88%A9%E6%B4%BB%E5%AD%98+%E5%AE%9A%E5%AD%98+%E8%A4%87%E5%88%A9%E8%A8%88%E6%81%AF">
+            <span>去 Google 查高利活存複利</span>
+            <span>↗</span>
+          </a>
+        </article>
+
+        <article class="engine-card">
+          <div>
+            <div class="engine-top">
+              <span class="engine-num">04</span>
+              <span class="risk-badge">中低波動・分散配置</span>
+            </div>
+            <h3>債券票息再投入 / 貨幣市場工具</h3>
+            <p>
+              當股市大起大落時，投資級債券或短天期公債能扮演穩定器。將領到的固定票息持續再投入，可讓資產曲線更平穩地複利向上。
+            </p>
+            <div class="engine-meta">
+              <strong>關鍵重點：</strong>債券價格與利率變動有關，存續期間越長對利率越敏感，配置前要先了解利率風險與匯率風險。
+            </div>
+          </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=%E5%82%B5%E5%88%B8+%E7%A5%A8%E6%81%AF%E5%86%8D%E6%8A%95%E5%85%A5+%E8%A4%87%E5%88%A9">
+            <span>去 Google 查債券票息複利</span>
+            <span>↗</span>
+          </a>
+        </article>
+
+        <article class="engine-card">
+          <div>
+            <div class="engine-top">
+              <span class="engine-num">05</span>
+              <span class="risk-badge">高槓桿・放大本金</span>
+            </div>
+            <h3>職涯與技能複利（提升主動收入）</h3>
+            <p>
+              如果本金只有 1 萬元，就算報酬率再高一年也只有幾百塊。把一部分薪水拿去學能帶來更高產值的技能，是前期最強的複利加速器。
+            </p>
+            <div class="engine-meta">
+              <strong>關鍵重點：</strong>複利公式是「本金 × 報酬率 × 時間」。先放大每月能投入的本金，後面所有投資都會事半功倍。
+            </div>
+          </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=%E6%8A%80%E8%83%BD%E8%A4%87%E5%88%A9+%E6%8F%90%E5%8D%87%E6%9C%AC%E9%87%91+%E7%90%86%E8%B2%A1">
+            <span>去 Google 查本金放大策略</span>
+            <span>↗</span>
+          </a>
+        </article>
+      </div>
+
+      <!-- Direct Google Keyword Explorer -->
+      <div class="search-box">
+        <div>
+          <strong>看到不懂的名詞？直接丟給 Google 查</strong>
+          <div style="font-size:0.8125rem; color:var(--muted);">例如：72 法則、除權息、內扣費用、緊急預備金</div>
+        </div>
+        <form class="search-form" id="googleSearchForm">
+          <input type="text" id="googleQueryInput" class="text-input" aria-label="理財關鍵字" placeholder="輸入你想查的理財關鍵字..." />
+          <a class="btn-primary" id="googleGo" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=%E8%A4%87%E5%88%A9%20%E7%90%86%E8%B2%A1" style="padding:0.58rem 1.2rem;">Google 搜尋 ↗</a>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Payday Action Blueprint & Share -->
+  <section class="block" id="ritual" style="border-bottom:0;">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">04 / PAYDAY PROTOCOL</span>
+          <h2>把這套流程設成自動，月底自然有剩錢</h2>
+        </div>
+        <p class="section-desc">靠意志力省錢通常撐不過三週。真正有效的方法，是讓帳戶分工、把「存錢」放到發薪當天的第一順位。</p>
+      </div>
+
+      <div class="steps-grid" style="margin-bottom:2.2rem;">
+        <div class="step-card">
+          <span class="tag">DAY 01 // 發薪當天</span>
+          <h3>先存再花（分離帳戶）</h3>
+          <p>設好自動轉帳，薪水入帳隔天就先把「儲蓄投資」與「固定房租帳單」切出去。帳戶裡剩下的數字，才是你這個月真的能放心花的錢。</p>
+        </div>
+        <div class="step-card">
+          <span class="tag">FOUNDATION // 安全底線</span>
+          <h3>先備妥 3–6 個月預備金</h3>
+          <p>在把大部分積蓄放進波動型投資之前，先留好足夠應付突發狀況的現金在高流動性帳戶，避免遇上急用時被迫低點賣出。</p>
+        </div>
+        <div class="step-card">
+          <span class="tag">DAY 30 // 月底結算</span>
+          <h3>檢視殘餘，加碼未來</h3>
+          <p>每月只花 10 分鐘看一眼哪些彈性支出沒帶來快樂，下個月調掉。月底若還有多餘現金，就把它變成下一期定期定額的加碼子彈。</p>
+        </div>
+      </div>
+
+      <div class="share-band">
+        <div>
+          <h3>做完自己的版本了？直接存下來或分享給朋友</h3>
+          <p>你可以把結果存成表格，或複製你的分配摘要貼給朋友一起挑戰存錢。</p>
+        </div>
+        <div class="share-actions">
+          <button class="btn-primary" id="downloadCsvBtn">下載我的分配與複利表 (CSV)</button>
+          <button class="btn-ghost" id="copySummaryBtn">複製我的分配摘要</button>
+        </div>
+      </div>
+
+      <footer>
+        <div>翻倍實驗室 Wealth Lab — 通用理財教育與互動試算工具（純前端單檔版本，所有數據僅留在你的瀏覽器中，不上傳任何資料）</div>
+        <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
+      </footer>
+    </div>
+  </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="區塊導覽">
+    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>分配</a>
+    <a href="#compound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-9"/></svg>試算</a>
+    <a href="#engines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>方法</a>
+    <a href="#ritual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>流程</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const fmt = (n) => "NT$ " + Math.round(n).toLocaleString("zh-Hant-TW");
+      const fmtShort = (n) => {
+        if (Math.abs(n) >= 100000000) return (n / 100000000).toFixed(2) + "億";
+        if (Math.abs(n) >= 10000) return (n / 10000).toFixed(n >= 1000000 ? 0 : 1) + "萬";
+        return Math.round(n).toLocaleString("zh-Hant-TW");
+      };
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3500);
+      }
+
+      /* ==========================================================
+         1. RISING MONEY STREAM CANVAS (Hero Background)
+         ========================================================== */
+      const moneyCanvas = document.getElementById("moneyCanvas");
+      const mCtx = moneyCanvas.getContext("2d");
+      let mW = 0, mH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let rafId = 0, heroVisible = true, gridShift = 0;
+      let animRunning = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let boostFactor = 1;
+      let targetBoost = 1;
+      let pointerX = 0.5;
+      const MONO_FONT = 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
+
+      const BILL_LABELS = ["1000", "5000", "1000", "$", "10K", "1000"];
+      const FLOAT_TAGS = ["+NT$ 1,000", "+NT$ 5,000", "+NT$ 8,000", "▲ +6.0%", "+NT$ 12,000", "▲ 複利滾存", "+NT$ 3,000"];
+
+      function createBill(randomY = true) {
+        const layer = Math.random(); // 0 = far, 1 = close
+        const w = 48 + layer * 68;
+        const h = w * 0.48;
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + h + Math.random() * 140,
+          w,
+          h,
+          layer,
+          speed: 0.75 + layer * 2.55,
+          swayAmp: 0.5 + layer * 1.4,
+          swayFreq: 0.008 + Math.random() * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          rot: (Math.random() - 0.5) * 0.7,
+          rotSpeed: (Math.random() - 0.5) * 0.012,
+          flip: Math.random() * Math.PI * 2,
+          flipSpeed: 0.018 + Math.random() * 0.028,
+          isGold: Math.random() > 0.72,
+          label: BILL_LABELS[Math.floor(Math.random() * BILL_LABELS.length)]
+        };
+      }
+
+      function createCoin(randomY = true) {
+        const layer = Math.random();
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + 40 + Math.random() * 120,
+          r: 4 + layer * 11,
+          speed: 1.2 + layer * 3.1,
+          alpha: 0.25 + layer * 0.55,
+          wobble: Math.random() * Math.PI * 2,
+          isLime: Math.random() > 0.48
+        };
+      }
+
+      function createTag(randomY = true) {
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + 30 + Math.random() * 100,
+          speed: 0.65 + Math.random() * 1.4,
+          text: FLOAT_TAGS[Math.floor(Math.random() * FLOAT_TAGS.length)],
+          alpha: 0.14 + Math.random() * 0.28,
+          size: 11 + Math.random() * 4
+        };
+      }
+
+      let bills = [], coins = [], tags = [];
+
+      function resizeMoney() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        mW = moneyCanvas.clientWidth;
+        mH = moneyCanvas.clientHeight;
+        moneyCanvas.width = mW * dpr;
+        moneyCanvas.height = mH * dpr;
+        mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const countScale = Math.max(0.65, Math.min(1.3, mW / 1100));
+        bills = Array.from({ length: Math.round(34 * countScale) }, () => createBill(true));
+        coins = Array.from({ length: Math.round(52 * countScale) }, () => createCoin(true));
+        tags = Array.from({ length: Math.round(14 * countScale) }, () => createTag(true));
+      }
+
+      function drawBill(b) {
+        const sx = 0.28 + Math.abs(Math.cos(b.flip)) * 0.72;
+        mCtx.save();
+        mCtx.translate(b.x, b.y);
+        mCtx.rotate(b.rot);
+        mCtx.scale(sx, 1);
+
+        const alpha = 0.22 + b.layer * 0.56;
+        const primary = b.isGold ? `rgba(245, 200, 76, ${alpha})` : `rgba(200, 255, 62, ${alpha})`;
+        const fillBg = b.isGold ? `rgba(48, 38, 12, ${alpha * 0.85})` : `rgba(19, 34, 14, ${alpha * 0.88})`;
+
+        // Glow for foreground bills
+        if (b.layer > 0.65) {
+          mCtx.shadowColor = b.isGold ? "rgba(245,200,76,0.4)" : "rgba(200,255,62,0.38)";
+          mCtx.shadowBlur = 14;
+        }
+
+        // Outer bill body
+        mCtx.fillStyle = fillBg;
+        mCtx.strokeStyle = primary;
+        mCtx.lineWidth = b.layer > 0.6 ? 1.6 : 1.0;
+        mCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        mCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+
+        // Inner security frame
+        mCtx.shadowBlur = 0;
+        mCtx.strokeStyle = b.isGold ? `rgba(245,200,76,${alpha * 0.42})` : `rgba(200,255,62,${alpha * 0.36})`;
+        mCtx.lineWidth = 0.8;
+        mCtx.strokeRect(-b.w / 2 + 5, -b.h / 2 + 4, b.w - 10, b.h - 8);
+
+        // Center seal circle
+        mCtx.beginPath();
+        mCtx.arc(0, 0, b.h * 0.26, 0, Math.PI * 2);
+        mCtx.stroke();
+
+        // Denomination text
+        mCtx.fillStyle = primary;
+        mCtx.font = `800 ${Math.round(b.h * 0.32)}px ${MONO_FONT}`;
+        mCtx.textAlign = "center";
+        mCtx.textBaseline = "middle";
+        mCtx.fillText(b.label, 0, 1);
+
+        // Corner ticks
+        mCtx.font = `700 ${Math.round(b.h * 0.17)}px monospace`;
+        mCtx.fillText("$", -b.w / 2 + 11, -b.h / 2 + 10);
+        mCtx.fillText("$", b.w / 2 - 11, b.h / 2 - 9);
+
+        mCtx.restore();
+      }
+
+      function renderMoneyFrame() {
+        mCtx.clearRect(0, 0, mW, mH);
+
+        // Faint perspective grid rising vibe
+        mCtx.save();
+        mCtx.strokeStyle = "rgba(200, 255, 62, 0.045)";
+        mCtx.lineWidth = 1;
+        const step = 64;
+        if (animRunning) gridShift = (gridShift + 0.67 * boostFactor) % step;
+        const offset = gridShift;
+        for (let y = mH + step - offset; y > -step; y -= step) {
+          mCtx.beginPath();
+          mCtx.moveTo(0, y);
+          mCtx.lineTo(mW, y);
+          mCtx.stroke();
+        }
+        mCtx.restore();
+
+        boostFactor += (targetBoost - boostFactor) * 0.08;
+        if (targetBoost > 1) targetBoost = Math.max(1, targetBoost - 0.04);
+
+        const wind = (pointerX - 0.5) * 1.1;
+
+        // Floating numeric tags
+        mCtx.save();
+        mCtx.font = "700 12px monospace";
+        tags.forEach((t) => {
+          if (animRunning) {
+            t.y -= t.speed * boostFactor;
+            t.x += wind * 0.25;
+            if (t.y < -30) Object.assign(t, createTag(false));
+          }
+          mCtx.fillStyle = t.text.startsWith("▲")
+            ? `rgba(245, 200, 76, ${t.alpha})`
+            : `rgba(200, 255, 62, ${t.alpha})`;
+          mCtx.fillText(t.text, t.x, t.y);
+        });
+        mCtx.restore();
+
+        // Speed streaks & rising coins
+        coins.forEach((c) => {
+          if (animRunning) {
+            c.y -= c.speed * boostFactor;
+            c.wobble += 0.03;
+            c.x += Math.sin(c.wobble) * 0.35 + wind * (0.4 + c.alpha);
+            if (c.y < -30) Object.assign(c, createCoin(false));
+            if (c.x < -20) c.x = mW + 10;
+            if (c.x > mW + 20) c.x = -10;
+          }
+          mCtx.save();
+          // Vertical trail
+          const trailGrad = mCtx.createLinearGradient(c.x, c.y, c.x, c.y + c.r * 5.5 * Math.min(boostFactor, 2.6));
+          const rgb = c.isLime ? "200, 255, 62" : "245, 200, 76";
+          trailGrad.addColorStop(0, `rgba(${rgb}, ${c.alpha * 0.5})`);
+          trailGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+          mCtx.strokeStyle = trailGrad;
+          mCtx.lineWidth = Math.max(1.2, c.r * 0.35);
+          mCtx.beginPath();
+          mCtx.moveTo(c.x, c.y);
+          mCtx.lineTo(c.x, c.y + c.r * 5.5 * Math.min(boostFactor, 2.6));
+          mCtx.stroke();
+
+          // Coin disc
+          mCtx.fillStyle = `rgba(${rgb}, ${c.alpha})`;
+          mCtx.beginPath();
+          mCtx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.restore();
+        });
+
+        // Banknotes sorted by depth
+        bills.sort((a, b) => a.layer - b.layer);
+        bills.forEach((b) => {
+          if (animRunning) {
+            b.y -= b.speed * boostFactor;
+            b.phase += b.swayFreq;
+            b.x += Math.sin(b.phase) * b.swayAmp + wind * (0.6 + b.layer * 1.2);
+            b.rot += b.rotSpeed;
+            b.flip += b.flipSpeed;
+            if (b.y < -b.h - 40) Object.assign(b, createBill(false));
+            if (b.x < -100) b.x = mW + 80;
+            if (b.x > mW + 100) b.x = -80;
+          }
+          drawBill(b);
+        });
+
+        rafId = 0;
+        startLoop();
+      }
+      // Only burn frames while the animation is on and the hero is on screen
+      function startLoop() {
+        if (!rafId && animRunning && heroVisible) rafId = requestAnimationFrame(renderMoneyFrame);
+      }
+
+      // Phones fire resize when the address bar collapses: only react to a real size change
+      window.addEventListener("resize", () => {
+        if (moneyCanvas.clientWidth === mW && moneyCanvas.clientHeight === mH) return;
+        resizeMoney();
+        if (!rafId) renderMoneyFrame();
+      });
+      new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; startLoop(); }).observe(moneyCanvas);
+      document.addEventListener("mousemove", (e) => {
+        pointerX = e.clientX / window.innerWidth;
+      });
+      document.getElementById("boostMoneyBtn").addEventListener("click", () => {
+        targetBoost = 4.6;
+        if (!animRunning) {
+          animRunning = true;
+          document.getElementById("toggleAnimBtn").textContent = "暫停背景動畫";
+        }
+        startLoop();
+        showToast("現金流加速往上衝！");
+      });
+      document.getElementById("toggleAnimBtn").addEventListener("click", (e) => {
+        animRunning = !animRunning;
+        e.target.textContent = animRunning ? "暫停背景動畫" : "啟動背景動畫";
+        startLoop();
+      });
+
+      document.getElementById("toggleAnimBtn").textContent = animRunning ? "暫停背景動畫" : "啟動背景動畫";
+      resizeMoney();
+      renderMoneyFrame();
+
+      /* ==========================================================
+         2. SALARY ALLOCATION STATE & DONUT CHART
+         ========================================================== */
+      const RULES = {
+        "503020": {
+          label: "50 / 30 / 20",
+          pct: [50, 30, 20],
+          names: ["必要支出", "彈性生活", "儲蓄與投資"],
+          hints: ["房租、水電、三餐、通勤、電信費", "聚餐、訂閱、娛樂、購物與旅行", "緊急預備金、ETF 定期定額"],
+          explain: "50% 必要支出、30% 彈性生活、20% 儲蓄與投資。最經典且好執行，適合剛建立資金分流習慣的人。"
+        },
+        "631": {
+          label: "6 / 3 / 1",
+          pct: [60, 10, 30],
+          names: ["生活開銷", "風險保障 / 彈性緩衝", "儲蓄與投資"],
+          hints: ["日常食衣住行與必要娛樂預算", "醫療保障規劃、年度雜費緩衝", "先鎖住三成薪水做長期複利"],
+          explain: "台灣小資族超愛用的配置：60% 生活支出、30% 儲蓄投資、10% 風險規劃與保險緩衝，存錢速度快很有感。"
+        },
+        "333": {
+          label: "3 / 3 / 3",
+          pct: [33.4, 33.3, 33.3],
+          names: ["生活必要開銷", "夢想與彈性帳戶", "長期投資理財"],
+          hints: ["控制固定生活開支在三分之一內", "進修課程、旅遊、升級設備基金", "穩健投入定期定額讓資產成長"],
+          explain: "三分天下法：生活、夢想、投資各佔三分之一。適合固定開銷較低、想兼顧生活品質與高速累積本金的人。"
+        },
+        "custom": {
+          label: "自訂比例",
+          pct: [50, 30, 20],
+          names: ["必要支出", "彈性生活 / 保障", "儲蓄與投資"],
+          hints: ["房租、水電、三餐、交通費", "娛樂、聚餐、進修與風險緩衝", "定期定額、預備金與複利本金"],
+          explain: "自由拖曳滑桿練習配出最適合你的比例，記得讓三項總和維持 100%，並守住「投資比例不要為 0」的原則。"
+        }
+      };
+
+      const state = {
+        salary: 40000,
+        rule: "503020",
+        pct: [50, 30, 20],
+        expenses: [],
+        dcaMonthly: 8000,
+        dcaInit: 0,
+        dcaYears: 15,
+        dcaRate: 6,
+        sync: true
+      };
+
+      const salaryInput = document.getElementById("salaryInput");
+      const salarySlider = document.getElementById("salarySlider");
+      const customSliders = document.getElementById("customSliders");
+      const pctNeeds = document.getElementById("pctNeeds");
+      const pctWants = document.getElementById("pctWants");
+      const pctInvest = document.getElementById("pctInvest");
+
+      function drawDonut(needsAmt, wantsAmt, investAmt, total) {
+        const canvas = document.getElementById("donutCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const cx = W / 2, cy = H / 2, r = 166, thick = 34;
+        ctx.clearRect(0, 0, W, H);
+
+        // Background ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "#1c221b";
+        ctx.lineWidth = thick;
+        ctx.stroke();
+
+        const sum = Math.max(1, needsAmt + wantsAmt + investAmt);
+        const slices = [
+          { val: needsAmt, color: "#4be3b5" },
+          { val: wantsAmt, color: "#f5c84c" },
+          { val: investAmt, color: "#c8ff3e" }
+        ];
+        let start = -Math.PI / 2;
+        slices.forEach((s) => {
+          if (s.val <= 0) return;
+          const angle = (s.val / sum) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, start + 0.025, start + angle - 0.025);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = thick;
+          ctx.lineCap = "butt";
+          ctx.stroke();
+          start += angle;
+        });
+
+        // Center text
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9aa195";
+        ctx.font = "600 22px monospace";
+        ctx.fillText("MONTHLY", cx, cy - 28);
+        ctx.fillStyle = "#f4f2ea";
+        ctx.font = "900 42px monospace";
+        ctx.fillText(fmtShort(total), cx, cy + 16);
+        ctx.fillStyle = "#c8ff3e";
+        ctx.font = "700 21px sans-serif";
+        const invPct = total > 0 ? Math.round((investAmt / total) * 100) : 0;
+        ctx.fillText(`存投資 ${invPct}%`, cx, cy + 56);
+      }
+
+      function updateAllocation() {
+        const s = Math.max(0, Number(salaryInput.value) || 0);
+        state.salary = s;
+
+        const r = RULES[state.rule];
+        const sumPct = state.pct[0] + state.pct[1] + state.pct[2];
+        const norm = sumPct > 0 ? sumPct : 100;
+
+        const needsAmt = s * (state.pct[0] / norm);
+        const wantsAmt = s * (state.pct[1] / norm);
+        const investAmt = s * (state.pct[2] / norm);
+
+        document.getElementById("ruleTag").textContent = r.label;
+        document.getElementById("ruleExplain").textContent = r.explain;
+        document.getElementById("annualTotalBadge").textContent = `年實領約 ${fmt(s * 12)}`;
+
+        document.getElementById("nameNeeds").textContent = `${r.names[0]} (${Number(state.pct[0]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("nameWants").textContent = `${r.names[1]} (${Number(state.pct[1]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("nameInvest").textContent = `${r.names[2]} (${Number(state.pct[2]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("hintNeeds").textContent = r.hints[0];
+        document.getElementById("hintWants").textContent = r.hints[1];
+        document.getElementById("hintInvest").textContent = r.hints[2];
+
+        document.getElementById("valNeeds").textContent = fmt(needsAmt);
+        document.getElementById("valWants").textContent = fmt(wantsAmt);
+        document.getElementById("valInvest").textContent = fmt(investAmt);
+        document.getElementById("dayNeeds").textContent = `約 ${fmt(needsAmt / 30)} / 天`;
+        document.getElementById("dayWants").textContent = `約 ${fmt(wantsAmt / 30)} / 天`;
+        document.getElementById("yearInvest").textContent = `一年累積 ${fmt(investAmt * 12)}`;
+
+        document.getElementById("barNeeds").style.width = (state.pct[0] / norm) * 100 + "%";
+        document.getElementById("barWants").style.width = (state.pct[1] / norm) * 100 + "%";
+        document.getElementById("barInvest").style.width = (state.pct[2] / norm) * 100 + "%";
+
+        drawDonut(needsAmt, wantsAmt, investAmt, s);
+
+        // Update preset chip active state
+        document.querySelectorAll("#salaryPresets .chip").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.val) === s);
+          c.setAttribute("aria-pressed", Number(c.dataset.val) === s);
+        });
+
+        document.querySelectorAll("#ruleButtons .rule-btn").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rule === state.rule));
+        document.getElementById("donutCanvas").setAttribute("aria-label", `薪水分配：${r.names[0]} ${fmt(needsAmt)}、${r.names[1]} ${fmt(wantsAmt)}、${r.names[2]} ${fmt(investAmt)}`);
+
+        // Update month-end practice
+        updateExpensePractice(needsAmt + wantsAmt);
+
+        // Sync compound interest monthly investment
+        if (state.sync) {
+          state.dcaMonthly = Math.round(investAmt);
+          const slider = document.getElementById("dcaMonthly");
+          slider.value = Math.min(Number(slider.max), Math.max(Number(slider.min), state.dcaMonthly));
+        }
+        updateCompound();
+      }
+
+      salaryInput.addEventListener("input", () => {
+        const val = Math.max(0, Number(salaryInput.value) || 0);
+        salarySlider.value = Math.min(200000, Math.max(15000, val));
+        updateAllocation();
+      });
+      salarySlider.addEventListener("input", () => {
+        salaryInput.value = salarySlider.value;
+        updateAllocation();
+      });
+      document.querySelectorAll("#salaryPresets .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          salaryInput.value = btn.dataset.val;
+          salarySlider.value = btn.dataset.val;
+          updateAllocation();
+        });
+      });
+
+      document.querySelectorAll("#ruleButtons .rule-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#ruleButtons .rule-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.rule = btn.dataset.rule;
+          if (state.rule === "custom") {
+            customSliders.classList.add("show");
+            pctNeeds.value = Math.round(state.pct[0]);
+            pctWants.value = Math.round(state.pct[1]);
+            pctInvest.value = Math.round(state.pct[2]);
+            state.pct = [Number(pctNeeds.value), Number(pctWants.value), Number(pctInvest.value)];
+            document.getElementById("lblNeedsPct").textContent = state.pct[0] + "%";
+            document.getElementById("lblWantsPct").textContent = state.pct[1] + "%";
+            document.getElementById("lblInvestPct").textContent = state.pct[2] + "%";
+            updateSumWarning();
+          } else {
+            customSliders.classList.remove("show");
+            state.pct = [...RULES[state.rule].pct];
+          }
+          updateAllocation();
+        });
+      });
+
+      function updateSumWarning() {
+        const total = state.pct[0] + state.pct[1] + state.pct[2];
+        const el = document.getElementById("sumCheck");
+        if (total === 100) {
+          el.textContent = "總和：100% ✓ 比例剛好";
+          el.classList.remove("bad");
+        } else {
+          el.textContent = `目前總和：${total}%（建議調整成 100%，下方試算會暫時自動依比例換算）`;
+          el.classList.add("bad");
+        }
+      }
+
+      [pctNeeds, pctWants, pctInvest].forEach((el) => {
+        el.addEventListener("input", () => {
+          state.pct = [Number(pctNeeds.value), Number(pctWants.value), Number(pctInvest.value)];
+          document.getElementById("lblNeedsPct").textContent = state.pct[0] + "%";
+          document.getElementById("lblWantsPct").textContent = state.pct[1] + "%";
+          document.getElementById("lblInvestPct").textContent = state.pct[2] + "%";
+          updateSumWarning();
+          updateAllocation();
+        });
+      });
+
+      /* ==========================================================
+         3. MONTH-END LEFTOVER PRACTICE
+         ========================================================== */
+      function updateExpensePractice(budgetCap) {
+        const spent = state.expenses.reduce((acc, item) => acc + item.amt, 0);
+        const leftover = budgetCap - spent;
+        const pct = budgetCap > 0 ? (spent / budgetCap) * 100 : 0;
+
+        document.getElementById("budgetCapLbl").textContent = fmt(budgetCap);
+        document.getElementById("spentTotalLbl").textContent = `已模擬支出 ${fmt(spent)}`;
+        document.getElementById("spentPctLbl").textContent = `${Math.round(pct)}%`;
+
+        const leftEl = document.getElementById("leftoverAmount");
+        const statusEl = document.getElementById("leftoverStatus");
+        const meterEl = document.getElementById("spendMeter");
+        leftEl.textContent = (leftover < 0 ? "-" : "") + fmt(Math.abs(leftover));
+        meterEl.style.transform = `scaleX(${Math.min(100, spent > 0 && budgetCap <= 0 ? 100 : pct) / 100})`;
+
+        if (leftover < 0) {
+          leftEl.style.color = "var(--coral)";
+          meterEl.style.background = "var(--coral)";
+          statusEl.style.color = "var(--coral)";
+          statusEl.textContent = "超支警報！已經侵蝕到原本要存下來投資的錢了，試著刪減一項非必要支出。";
+        } else if (pct >= 85) {
+          leftEl.style.color = "var(--gold)";
+          meterEl.style.background = "var(--gold)";
+          statusEl.style.color = "var(--gold)";
+          statusEl.textContent = "接近預算上限囉，月底最後幾天記得稍微煞車一下。";
+        } else {
+          leftEl.style.color = "var(--lime)";
+          meterEl.style.background = "var(--lime)";
+          statusEl.style.color = "var(--teal)";
+          statusEl.textContent = "很穩！除了定期定額本金，月底還能多留下這筆額外現金。";
+        }
+
+        const logEl = document.getElementById("expLog");
+        if (state.expenses.length === 0) {
+          logEl.innerHTML = `<div style="color:var(--muted); font-size:0.8125rem;">尚未加入支出項目，點擊左側按鈕開始模擬。</div>`;
+        } else {
+          logEl.innerHTML = state.expenses.map((item, idx) => `
+            <div class="exp-log-item">
+              <span>${String(item.name).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</span>
+              <span class="mono">${fmt(item.amt)} <button data-idx="${idx}" aria-label="移除這筆支出">✕</button></span>
+            </div>
+          `).join("");
+          logEl.querySelectorAll("button").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.expenses.splice(Number(b.dataset.idx), 1);
+              updateAllocation();
+            });
+          });
+        }
+      }
+
+      document.querySelectorAll("#quickExpenses .exp-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.expenses.push({ name: btn.dataset.name, amt: Number(btn.dataset.amt) });
+          updateAllocation();
+        });
+      });
+      document.getElementById("addCustomExpBtn").addEventListener("click", () => {
+        const nameEl = document.getElementById("customExpName");
+        const amtEl = document.getElementById("customExpAmt");
+        const name = nameEl.value.trim() || "其他支出";
+        const amt = Number(amtEl.value);
+        const errEl = document.getElementById("expErr");
+        const bad = !amt || amt <= 0;
+        amtEl.setAttribute("aria-invalid", bad);
+        errEl.textContent = bad ? "請輸入大於 0 的金額，例如 500" : "";
+        if (bad) return amtEl.focus();
+        state.expenses.push({ name, amt });
+        nameEl.value = "";
+        amtEl.value = "";
+        updateAllocation();
+      });
+      document.getElementById("resetExpBtn").addEventListener("click", () => {
+        state.expenses = [];
+        updateAllocation();
+      });
+
+      /* ==========================================================
+         4. COMPOUND INTEREST & DCA CHART
+         ========================================================== */
+      let growthData = [];
+
+      function calcSeries() {
+        const P0 = state.dcaInit;
+        const PMT = state.dcaMonthly;
+        const years = state.dcaYears;
+        const r = state.dcaRate / 100;
+        const i = r / 12;
+        const data = [{ year: 0, principal: P0, total: P0, gain: 0 }];
+        for (let y = 1; y <= years; y++) {
+          const n = y * 12;
+          const principal = P0 + PMT * n;
+          const total = i === 0 ? principal : P0 * Math.pow(1 + i, n) + PMT * ((Math.pow(1 + i, n) - 1) / i);
+          data.push({ year: y, principal, total, gain: total - principal });
+        }
+        return data;
+      }
+
+      const gCanvas = document.getElementById("growthCanvas");
+      const gCtx = gCanvas.getContext("2d");
+      const tooltipEl = document.getElementById("chartTooltip");
+      let chartGeom = { padL: 62, padR: 20, padT: 22, padB: 32, w: 0, h: 0, maxY: 1 };
+
+      function drawGrowthChart(hoverIdx = null) {
+        const rect = gCanvas.getBoundingClientRect();
+        const cdpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(260, rect.width);
+        const H = 310;
+        gCanvas.width = W * cdpr;
+        gCanvas.height = H * cdpr;
+        gCtx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+
+        const padL = 62, padR = 18, padT = 20, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxY = Math.max(10000, growthData[growthData.length - 1].total * 1.1);
+        chartGeom = { padL, padR, padT, padB, w: plotW, h: plotH, maxY };
+
+        gCtx.clearRect(0, 0, W, H);
+
+        // Horizontal gridlines
+        gCtx.font = "600 11px monospace";
+        gCtx.textAlign = "right";
+        gCtx.textBaseline = "middle";
+        const ticks = 4;
+        for (let t = 0; t <= ticks; t++) {
+          const val = (maxY / ticks) * t;
+          const y = padT + plotH - (val / maxY) * plotH;
+          gCtx.strokeStyle = "rgba(244,242,234,0.08)";
+          gCtx.lineWidth = 1;
+          gCtx.beginPath();
+          gCtx.moveTo(padL, y);
+          gCtx.lineTo(W - padR, y);
+          gCtx.stroke();
+          gCtx.fillStyle = "#9aa195";
+          gCtx.fillText(fmtShort(val), padL - 8, y);
+        }
+
+        const xAt = (idx) => padL + (idx / Math.max(1, growthData.length - 1)) * plotW;
+        const yAt = (val) => padT + plotH - (val / maxY) * plotH;
+
+        // X labels
+        gCtx.textAlign = "center";
+        gCtx.textBaseline = "top";
+        const step = Math.max(1, Math.ceil((growthData.length - 1) / 6));
+        growthData.forEach((d, idx) => {
+          if (idx === 0 || idx === growthData.length - 1 || idx % step === 0) {
+            gCtx.fillStyle = "#9aa195";
+            gCtx.fillText(`Y${d.year}`, xAt(idx), padT + plotH + 10);
+          }
+        });
+
+        // Total assets area fill
+        const grad = gCtx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, "rgba(200, 255, 62, 0.34)");
+        grad.addColorStop(1, "rgba(200, 255, 62, 0.01)");
+        gCtx.beginPath();
+        gCtx.moveTo(xAt(0), padT + plotH);
+        growthData.forEach((d, idx) => gCtx.lineTo(xAt(idx), yAt(d.total)));
+        gCtx.lineTo(xAt(growthData.length - 1), padT + plotH);
+        gCtx.closePath();
+        gCtx.fillStyle = grad;
+        gCtx.fill();
+
+        // Principal dashed line
+        gCtx.save();
+        gCtx.setLineDash([6, 5]);
+        gCtx.strokeStyle = "#9aa195";
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        growthData.forEach((d, idx) => {
+          if (idx === 0) gCtx.moveTo(xAt(idx), yAt(d.principal));
+          else gCtx.lineTo(xAt(idx), yAt(d.principal));
+        });
+        gCtx.stroke();
+        gCtx.restore();
+
+        // Total assets solid glowing line
+        gCtx.save();
+        gCtx.strokeStyle = "#c8ff3e";
+        gCtx.lineWidth = 2.8;
+        gCtx.shadowColor = "rgba(200,255,62,0.5)";
+        gCtx.shadowBlur = 10;
+        gCtx.beginPath();
+        growthData.forEach((d, idx) => {
+          if (idx === 0) gCtx.moveTo(xAt(idx), yAt(d.total));
+          else gCtx.lineTo(xAt(idx), yAt(d.total));
+        });
+        gCtx.stroke();
+        gCtx.restore();
+
+        // Hover crosshair
+        if (hoverIdx !== null && growthData[hoverIdx]) {
+          const d = growthData[hoverIdx];
+          const hx = xAt(hoverIdx);
+          gCtx.strokeStyle = "rgba(245, 200, 76, 0.65)";
+          gCtx.lineWidth = 1.2;
+          gCtx.beginPath();
+          gCtx.moveTo(hx, padT);
+          gCtx.lineTo(hx, padT + plotH);
+          gCtx.stroke();
+
+          gCtx.fillStyle = "#c8ff3e";
+          gCtx.beginPath();
+          gCtx.arc(hx, yAt(d.total), 5.5, 0, Math.PI * 2);
+          gCtx.fill();
+
+          gCtx.fillStyle = "#f4f2ea";
+          gCtx.beginPath();
+          gCtx.arc(hx, yAt(d.principal), 4, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+      }
+
+      function updateCompound() {
+        document.getElementById("dcaMonthlyLbl").textContent = fmt(state.dcaMonthly);
+        document.getElementById("dcaInitLbl").textContent = fmt(state.dcaInit);
+        document.getElementById("dcaYearsLbl").textContent = `${state.dcaYears} 年`;
+        document.getElementById("dcaRateLbl").textContent = `${state.dcaRate.toFixed(1)}%`;
+
+        growthData = calcSeries();
+        const last = growthData[growthData.length - 1];
+        const multiple = last.principal > 0 ? last.total / last.principal : 0;
+
+        document.getElementById("kpiPrincipal").textContent = fmt(last.principal);
+        document.getElementById("kpiGain").textContent = "+" + fmt(last.gain);
+        document.getElementById("kpiTotal").textContent = fmt(last.total);
+        document.getElementById("kpiMultiple").textContent = multiple > 0 ? `${multiple.toFixed(2)}x` : "—";
+
+        hideYear();
+        gCanvas.setAttribute("aria-valuemax", state.dcaYears);
+        gCanvas.setAttribute("aria-valuenow", state.dcaYears);
+        gCanvas.setAttribute("aria-valuetext", `第 ${state.dcaYears} 年，總資產 ${fmt(last.total)}`);
+        document.querySelectorAll("[data-rate]").forEach((c) => c.setAttribute("aria-pressed", Number(c.dataset.rate) === state.dcaRate));
+
+        const tbody = document.getElementById("yearTableBody");
+        tbody.innerHTML = growthData.slice(1).map((d) => `
+          <tr>
+            <td>第 ${d.year} 年</td>
+            <td>${fmt(d.principal)}</td>
+            <td style="color:var(--gold)">+${fmt(d.gain)}</td>
+            <td style="color:var(--lime); font-weight:700">${fmt(d.total)}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("syncToggle").addEventListener("change", (e) => {
+        state.sync = e.target.checked;
+        updateAllocation();
+      });
+      document.getElementById("dcaMonthly").addEventListener("input", (e) => {
+        state.sync = false;
+        document.getElementById("syncToggle").checked = false;
+        state.dcaMonthly = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaInit").addEventListener("input", (e) => {
+        state.dcaInit = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaYears").addEventListener("input", (e) => {
+        state.dcaYears = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaRate").addEventListener("input", (e) => {
+        state.dcaRate = Number(e.target.value);
+        document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", Number(c.dataset.rate) === state.dcaRate));
+        updateCompound();
+      });
+      document.querySelectorAll("[data-rate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dcaRate = Number(btn.dataset.rate);
+          document.getElementById("dcaRate").value = state.dcaRate;
+          document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", c === btn));
+          updateCompound();
+        });
+      });
+
+      let activeIdx = null;
+      function hideYear() {
+        activeIdx = null;
+        tooltipEl.style.display = "none";
+        drawGrowthChart();
+      }
+      function showYear(idx) {
+        idx = Math.max(0, Math.min(growthData.length - 1, idx));
+        activeIdx = idx;
+        const d = growthData[idx];
+        drawGrowthChart(idx);
+        tooltipEl.style.display = "block";
+        tooltipEl.innerHTML = `
+          <div style="color:var(--gold); font-weight:800; margin-bottom:4px;">第 ${d.year} 年</div>
+          <div>本金：${fmt(d.principal)}</div>
+          <div style="color:var(--gold)">收益：+${fmt(d.gain)}</div>
+          <div style="color:var(--lime); font-weight:800">總計：${fmt(d.total)}</div>
+        `;
+        const x = chartGeom.padL + (idx / Math.max(1, growthData.length - 1)) * chartGeom.w;
+        const box = tooltipEl.offsetWidth, W = gCanvas.clientWidth;
+        const left = x > W / 2 ? x - box - 4 : x + 28;
+        tooltipEl.style.left = Math.max(4, Math.min(W - box, left)) + "px";
+        tooltipEl.style.top = "20px";
+        gCanvas.setAttribute("aria-valuenow", d.year);
+        gCanvas.setAttribute("aria-valuetext", `第 ${d.year} 年，本金 ${fmt(d.principal)}，總資產 ${fmt(d.total)}`);
+      }
+      function yearFromPointer(e) {
+        const x = e.clientX - gCanvas.getBoundingClientRect().left;
+        showYear(Math.round(((x - chartGeom.padL) / chartGeom.w) * (growthData.length - 1)));
+      }
+      gCanvas.addEventListener("pointerdown", yearFromPointer);
+      gCanvas.addEventListener("pointermove", yearFromPointer);
+      // On touch the reading stays after the finger lifts; tap elsewhere to clear
+      gCanvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideYear(); });
+      document.addEventListener("pointerdown", (e) => { if (activeIdx !== null && e.target !== gCanvas) hideYear(); });
+      gCanvas.addEventListener("keydown", (e) => {
+        const cur = activeIdx ?? growthData.length - 1;
+        const to = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, Home: 0, End: growthData.length - 1 }[e.key];
+        if (e.key === "Escape") hideYear();
+        if (to === undefined) return;
+        e.preventDefault();
+        showYear(to);
+      });
+      window.addEventListener("resize", () => drawGrowthChart(activeIdx));
+
+      document.getElementById("toggleTableBtn").addEventListener("click", (e) => {
+        const wrap = document.getElementById("yearTableWrap");
+        wrap.classList.toggle("show");
+        e.target.setAttribute("aria-expanded", wrap.classList.contains("show"));
+        e.target.textContent = wrap.classList.contains("show") ? "收合逐年複利明細表 ↑" : "展開逐年複利明細表 ↓";
+      });
+
+      /* ==========================================================
+         5. GOOGLE SEARCH & EXPORT / SHARE ACTIONS
+         ========================================================== */
+      // A real link opens everywhere, including inside sandboxed viewers that block window.open
+      const queryEl = document.getElementById("googleQueryInput"), goEl = document.getElementById("googleGo");
+      queryEl.addEventListener("input", () => {
+        goEl.href = "https://www.google.com/search?q=" + encodeURIComponent((queryEl.value.trim() || "複利") + " 理財");
+      });
+      document.getElementById("googleSearchForm").addEventListener("submit", (e) => { e.preventDefault(); goEl.click(); });
+
+      function buildSummaryText() {
+        const r = RULES[state.rule];
+        const sumPct = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        const n = Math.round(state.salary * (state.pct[0] / sumPct));
+        const w = Math.round(state.salary * (state.pct[1] / sumPct));
+        const inv = Math.round(state.salary * (state.pct[2] / sumPct));
+        const last = growthData[growthData.length - 1];
+        return [
+          `【翻倍實驗室 Wealth Lab — 我的薪水配置摘要】`,
+          `月收入：${fmt(state.salary)}｜採用法則：${r.label}`,
+          `• ${r.names[0]}：${fmt(n)}`,
+          `• ${r.names[1]}：${fmt(w)}`,
+          `• ${r.names[2]}：${fmt(inv)}`,
+          `—`,
+          `定期定額試算（每月 ${fmt(state.dcaMonthly)} × ${state.dcaYears} 年，假設年化 ${state.dcaRate.toFixed(1)}%）`,
+          `總投入本金：${fmt(last.principal)}`,
+          `複利累積收益：+${fmt(last.gain)}`,
+          `預估總資產：${fmt(last.total)}`,
+          `（※ 僅供理財學習試算參考，非投資建議）`
+        ].join("\n");
+      }
+
+      async function copyText(text, doneMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(doneMsg);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          showToast(ok ? doneMsg : "這個瀏覽器不允許複製，請改用截圖");
+        }
+      }
+
+      const copySummary = () => copyText(buildSummaryText(), "已複製你的薪水分配摘要！");
+      document.getElementById("copySummaryBtn").addEventListener("click", copySummary);
+      document.getElementById("quickShareTop").addEventListener("click", copySummary);
+
+      // On claude.ai a page saves files through the viewer; without that, copy the table instead
+      const csvBtn = document.getElementById("downloadCsvBtn");
+      const hosted = typeof window.claude?.use === "function";
+      let saver = null;
+      if (hosted) {
+        csvBtn.textContent = "複製我的分配與複利表";
+        window.claude.use("downloads").then((d) => {
+          if (d) { saver = d; csvBtn.textContent = "下載我的分配與複利表 (CSV)"; }
+        }).catch(() => {});
+      }
+      csvBtn.addEventListener("click", async () => {
+        const r = RULES[state.rule];
+        const sumPct = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        const n = Math.round(state.salary * (state.pct[0] / sumPct));
+        const w = Math.round(state.salary * (state.pct[1] / sumPct));
+        const inv = Math.round(state.salary * (state.pct[2] / sumPct));
+        const rows = [
+          ["項目", "數值/備註"],
+          ["每月稅後收入 (NT$)", state.salary],
+          ["使用法則", r.label],
+          [r.names[0], n],
+          [r.names[1], w],
+          [r.names[2], inv],
+          [],
+          ["定期定額試算參數", ""],
+          ["每月投入 (NT$)", state.dcaMonthly],
+          ["初始本金 (NT$)", state.dcaInit],
+          ["投資年限 (年)", state.dcaYears],
+          ["假設年化報酬率 (%)", state.dcaRate],
+          [],
+          ["年份", "累積投入本金 (NT$)", "複利累計收益 (NT$)", "預估總資產 (NT$)"]
+        ];
+        growthData.forEach((d) => {
+          rows.push([`第${d.year}年`, Math.round(d.principal), Math.round(d.gain), Math.round(d.total)]);
+        });
+        const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        if (hosted) {
+          if (!saver) return copyText(rows.map((row) => row.join("\t")).join("\n"), "已複製表格，可直接貼到 Excel 或試算表！");
+          try { await saver.save({ filename: "wealth-lab-salary-plan.csv", data: csv }); }
+          catch { showToast("沒有下載檔案，可再按一次試試"); }
+          return;
+        }
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "wealth-lab-salary-plan.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("已下載 CSV 分配與複利表！");
+      });
+
+      // Highlight the section being read in the phone nav
+      const navLinks = [...document.querySelectorAll(".bottom-nav a")];
+      const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
+        const link = navLinks.find((l) => l.hash === "#" + en.target.id);
+        if (en.isIntersecting) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }), { rootMargin: "-45% 0px -55% 0px" });
+      navLinks.forEach((l) => spy.observe(document.querySelector(l.hash)));
+
+      // Keep this visit's entries through a page reload (this tab only)
+      const KEY = "wealth-lab-v1";
+      try {
+        const d = JSON.parse(sessionStorage.getItem(KEY));
+        if (d && RULES[d.rule] && Array.isArray(d.pct) && Array.isArray(d.expenses)) {
+          Object.assign(state, d);
+          salaryInput.value = d.salary;
+          salarySlider.value = d.salary;
+          document.getElementById("syncToggle").checked = d.sync;
+          ["dcaMonthly", "dcaInit", "dcaYears", "dcaRate"].forEach((k) => { document.getElementById(k).value = d[k]; });
+          document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", Number(c.dataset.rate) === d.dcaRate));
+          document.querySelector(`[data-rule="${d.rule}"]`).click();
+        }
+      } catch {}
+      addEventListener("pagehide", () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} });
+
+      // Init
+      updateAllocation();
+    })();
+  </script>
+</body>
+</html>
