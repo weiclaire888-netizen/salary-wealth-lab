@@ -1980,7 +1980,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.29.2051</p></footer>
+      <p class="ver">Version 2026.12.29.2126</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3350,14 +3350,14 @@
 
   <script>
     (() => {
-      const T = {"ios": ["Tap the Share button (a square with an arrow pointing up)", "Scroll down and tap \"Add to Home Screen\"", "Tap \"Add\" at the top right"], "iosn": "After you open it from the home screen, you will need to enter your numbers again.", "android": ["Tap \"⋮\" at the top right of the browser", "Tap \"Install app\" or \"Add to Home screen\"", "Tap \"Install\" to confirm"], "desk": ["Open this site in Chrome or Edge", "Click the install icon at the right of the address bar", "Click \"Install\""], "inapp": "You are viewing this inside a chat or social app. Open it in a browser first, then install.", "open": "Open in browser", "copy": "Copy the link, then paste it into Chrome or Safari", "copied": "Link copied", "nocopy": "Press and hold the address to copy it", "done": "It is installed. Look for this icon on your home screen.", "wait": "Installing. It will show on your home screen shortly.", "chrome": "Open in Chrome to install", "nojump": "If nothing happens, do this in Chrome:", "had": "If the icon is already on your home screen, it is installed.", "ready": "Ready. Tap \"Add to home screen\" above.", "sam": ["Tap \"≡\" at the bottom right of the browser", "Tap \"Add page to\" or \"Add to\"", "Choose \"Home screen\", then tap \"Add\""]}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+      const T = {"ios": ["Tap the Share button (a square with an arrow pointing up)", "Scroll down and tap \"Add to Home Screen\"", "Tap \"Add\" at the top right"], "iosn": "After you open it from the home screen, you will need to enter your numbers again.", "android": ["Tap \"⋮\" at the top right of the browser", "Tap \"Install app\" or \"Add to Home screen\"", "Tap \"Install\" to confirm"], "desk": ["Open this site in Chrome or Edge", "Click the install icon at the right of the address bar", "Click \"Install\""], "inapp": "You are viewing this inside a chat or social app. Open it in a browser first, then install.", "open": "Open in browser", "copy": "Copy the link, then paste it into Chrome or Safari", "copied": "Link copied", "nocopy": "Press and hold the address to copy it", "done": "It is installed. Look for this icon on your home screen.", "wait": "Installing. It will show on your home screen shortly.", "chrome": "Open in Chrome to install", "nojump": "If nothing happens, do this in Chrome:", "had": "If the icon is already on your home screen, it is installed.", "ready": "Ready. Tap \"Add to home screen\" above.", "sam": ["Tap \"⋮\" at the top right. If it is not there, tap \"≡\" at the bottom right", "Tap \"Add to Home screen\". If you do not see it, tap \"Add page to\" first", "Tap \"Add\" and the icon appears on your home screen"], "have": "It is installed. You are using the app now."}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
       if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
       const card = $("appCard"), btn = $("appBtn"), how = $("appHow");
       const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
       const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
       const top = $("appTop");
-      if (alone) { card.hidden = top.hidden = true; return; }
+      if (alone) { top.hidden = btn.hidden = true; how.hidden = false; how.textContent = T.have; return; }
       const fit = () => setTimeout(() => { top.style.display = innerWidth < 480 && $("quickShareTop").offsetParent ? "none" : ""; }, 30);
       fit(); addEventListener("hashchange", fit); addEventListener("resize", fit);
       top.addEventListener("click", () => { location.hash = "home"; setTimeout(() => { btn.click(); card.scrollIntoView({ block: "center" }); }, 150); });
@@ -3370,13 +3370,14 @@
       const steps = () => {
         how.hidden = false; how.innerHTML = "";
         // No install prompt on Android usually means a link opened inside another app: offer real Chrome first.
-        if (android && !back) { const a = document.createElement("a"); a.className = "btn-primary"; a.id = "appJump"; a.href = jump; a.textContent = T.chrome; how.append(a); line1(T.nojump); }
-        list(ios ? T.ios : android ? (samsung && back ? T.sam : T.android) : T.desk);
+        if (android && !back && !samsung) { const a = document.createElement("a"); a.className = "btn-primary"; a.id = "appJump"; a.href = jump; a.textContent = T.chrome; how.append(a); line1(T.nojump); }
+        list(ios ? T.ios : android ? (samsung ? T.sam : T.android) : T.desk);
         if (ios) line1(T.iosn); if (android) line1(T.had);
       };
       addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; if (!inapp && !how.hidden) say(T.ready); });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
       if (inapp) { say(T.inapp); btn.textContent = line ? T.open : android ? T.chrome : T.copy; }
+      else if (ios || samsung) steps(); // no install prompt here, so the steps stay in view
       if (back) setTimeout(() => card.scrollIntoView({ block: "center" }), 300);
       btn.addEventListener("click", async () => {
         if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
@@ -3417,7 +3418,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2051";
+      const V = "2026.12.29.2126";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
