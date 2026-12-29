@@ -1059,6 +1059,14 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .vs { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem 0.8rem; align-items: center; margin: 1.1rem 0; } .vs i { height: 20px; background: var(--lime); } .vs b { font-family: var(--font-mono); text-align: right; }
+    .ck-advice > h4 { text-wrap: balance; font-size: 1.35rem !important; color: var(--lime); line-height: 1.35; } .ck details.fold { margin-bottom: 0.9rem; } .ck-advice h5 { font-size: 1.05rem; margin: 1.2rem 0 0.2rem; } .ck-advice ol { padding-left: 1.4rem; }
+    #advRows { margin-top: 0.8rem; }
+    .adv { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line-strong); }
+    .adv > b { font-size: 1.0625rem; } .adv > span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.9375rem; color: #c4c9bf; } .adv strong { color: var(--text); font-size: 1.1rem; }
+    .adv em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 800; color: var(--muted); white-space: nowrap; } .adv em.less { color: var(--gold); } .adv em.more { color: var(--teal); }
+    .adv.sub { padding: 0.5rem 0 0.5rem 1rem; border-top: 1px dashed var(--line); } .adv.sub > b { font-weight: 500; font-size: 1rem; } .adv.sub strong { font-size: 1rem; }
+    #planAdvice { background: var(--bg-panel); padding: 1.2rem 1.4rem; margin-bottom: 1rem; } #planAdvice[hidden], .rule-btn[hidden] { display: none; } #planAdvice ul { padding-left: 1.2rem; margin-top: 0.4rem; } #planAdvice li { padding: 0.25rem 0; }
     #trail { padding: 84px 0 0; } #trail[hidden] { display: none; }
     #trail p { color: #c4c9bf; } #trail b { color: var(--lime); }
     .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #2b332a; } .trail-bar i.did { background: var(--lime); }
@@ -1246,13 +1254,13 @@
           <button class="link-btn" id="homeDemo">看完整範例</button>
         </li>
         <li>
-          <h3>把錢分好</h3>
-          <p>平均每月 40,000 元，用 6 / 3 / 1 分：生活 24,000，存 12,000，保障 4,000。發薪日就知道每筆錢放哪。</p>
-          <div class="stacked-bar" aria-hidden="true"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          <h3>拿到建議，把錢分好</h3>
+          <p>網站建議他下個月這樣分：生活 26,700，存 11,800，保障 1,500。聚餐、購物、娛樂各少花一點就做得到。</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:67%;background:var(--teal)"></i><i style="width:29%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
         </li>
         <li>
           <h3>訂目標，存到它</h3>
-          <p>想存 60,000 元去旅行。每月 12,000，<b>5 個月</b>就存到。每存一次打一次卡，看得到進度。</p>
+          <p>想存 60,000 元去旅行。每月放 10,000，<b>6 個月</b>就存到。每存一次打一次卡，看得到進度。</p>
         </li>
         <li>
           <h3>讓錢慢慢變多</h3>
@@ -1311,17 +1319,29 @@
         <div id="ckBody" hidden>
           <h3 class="ck-verdict" id="ckVerdict"></h3>
           <p id="ckWhy"></p>
+          <div class="vs">
+            <span>賺的</span><i id="vsInc"></i><b id="vsIncN"></b>
+            <span>花的</span><i id="vsOut"></i><b id="vsOutN"></b>
+          </div>
+          <div class="ck-advice">
+            <h4>給你的建議：下個月這樣分</h4>
+            <p id="advLead"></p>
+            <div id="advRows"></div>
+            <h5>照這個順序做</h5>
+            <ol id="ckAdvice"></ol>
+          </div>
+          <div class="ck-actions">
+            <button class="btn-primary" id="ckApply">下一步：照這個建議分配</button>
+            <button class="btn-ghost" id="ckSave"></button>
+          </div>
+          <details class="fold"><summary>看我的比例和 6 / 3 / 1 差多少</summary>
           <div class="ck-bars">
             <p><b>現在的你</b><span id="nowPct"></span></p><div class="stacked-bar" id="nowBar"></div>
             <p><b>建議比例</b><span>生活 60%、儲蓄投資 30%、保障 10%</span></p>
             <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
           </div>
           <div id="ckRows"></div>
-          <div class="ck-advice"><h4>下個月先這樣做</h4><ul id="ckAdvice"></ul></div>
-          <div class="ck-actions">
-            <button class="btn-primary" id="ckApply">下一步：把這筆收入分好</button>
-            <button class="btn-ghost" id="ckSave"></button>
-          </div>
+          </details>
           <p class="hint"><b>存成紀錄：</b>下個月打開，會用這次的預算提醒你有沒有超支。</p>
           <p class="hint">6 / 3 / 1 是常見的起點，不是每個人都剛好適合。保障 10% 包含醫療和意外的預留金，不代表一定要多買保險。</p>
         </div>
@@ -1384,6 +1404,7 @@
               <b>3 / 3 / 3</b>
               <span>三種各三分之一</span>
             </button>
+            <button class="rule-btn" data-rule="mine" hidden><b>健檢建議</b><span>照第 1 步的結果分</span></button>
             <button class="rule-btn" data-rule="custom">
               <b>自訂比例</b>
               <span>自己拉滑桿調整</span>
@@ -1865,6 +1886,7 @@
 
       <p class="hint" id="planFrom"></p>
       <ul class="plan" id="planList"></ul>
+      <div id="planAdvice" hidden><h3>給你的建議：先從這裡調</h3><ul id="planAdviceList"></ul></div>
       <button class="btn-ghost" id="planCopy">複製我的計畫</button>
       <h3 style="margin-bottom:1rem">照著做這三件事</h3>
       <div class="steps-grid" style="margin-bottom:2.2rem;">
@@ -2188,6 +2210,13 @@
           names: ["生活必要開銷", "夢想與彈性帳戶", "長期投資理財"],
           hints: ["控制固定生活開支在三分之一內", "進修課程、旅遊、升級設備基金", "穩健投入定期定額讓資產成長"],
           explain: "三分天下法：生活、夢想、投資各佔三分之一。適合固定開銷較低、想兼顧生活品質與高速累積本金的人。"
+        },
+        "mine": {
+          label: "健檢建議",
+          pct: [60, 10, 30],
+          names: ["生活開銷", "保障", "儲蓄與投資"],
+          hints: ["吃、住、交通、玩樂、還款", "保險費、看醫生、意外預留金", "緊急預備金、ETF 定期定額"],
+          explain: "依你在第 1 步填的收入和支出算出來的，比較容易做到。做一個月之後，再慢慢往 6 / 3 / 1 靠近。"
         },
         "custom": {
           label: "自訂比例",
@@ -3083,14 +3112,36 @@
       function analyse() {
         const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
         const life = total(ex, ids("life")), grow = total(ex, ids("grow")), safe = total(ex, ids("safe"));
-        // Suggested trims: flexible items first, never more than 30% of each
-        let excess = Math.max(0, life - inc * 0.6);
-        const cuts = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((a, b) => b[1] - a[1])
-          .map(([id, a]) => { const c = Math.min(excess, Math.round((a * 0.3) / 100) * 100); excess -= c; return [id, Math.round(c)]; }).filter((c) => c[1] > 0);
+        // Suggested trims: flexible items only, 30% of each; 50% when that still leaves nothing to save
+        const flex = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((x, y) => y[1] - x[1]);
+        const trim = (cap) => {
+          let excess = Math.max(0, life - inc * 0.6);
+          return flex.map(([id, v]) => { const c = Math.min(Math.ceil(excess), Math.round((v * cap) / 100) * 100); excess -= c; return [id, c]; }).filter((c) => c[1] > 0);
+        };
+        const sum = (list) => list.reduce((s, c) => s + c[1], 0);
+        let cuts = trim(0.3);
+        const deep = inc - safe - (life - sum(cuts)) < inc * 0.05;
+        if (deep) cuts = trim(0.5);
+        // Next month: living after the trims, then savings up to 30%, then protection up to 10%
+        const lifeTo = life - sum(cuts), room = inc - lifeTo - safe, gap = Math.max(0, -room);
+        const growTo = Math.max(0, Math.min(room, Math.max(grow, inc * 0.3)));
+        const safeTo = safe + Math.max(0, Math.min(room - growTo, inc * 0.1 - safe));
+        const spare = Math.max(0, inc - lifeTo - growTo - safeTo);
         const budget = {};
         ids("life").forEach((id) => { if (amt(ex, id)) budget[id] = amt(ex, id); });
         cuts.forEach(([id, c]) => { budget[id] -= c; });
-        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
+        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget, deep, lifeTo, growTo, safeTo, spare, gap };
+      }
+
+      // The advice from step 1 is also a split that can be picked in step 2
+      function syncMine(a = analyse()) {
+        const ok = a.inc > 0 && !a.gap && a.life > 0;
+        document.querySelector('[data-rule="mine"]').hidden = !ok;
+        if (!ok) return;
+        const life = Math.round((a.lifeTo / a.inc) * 100), safe = Math.round((a.safeTo / a.inc) * 100);
+        RULES.mine.pct = [(a.lifeTo / a.inc) * 100, (a.safeTo / a.inc) * 100, ((a.inc - a.lifeTo - a.safeTo) / a.inc) * 100];
+        RULES.mine.label = `${life} / ${100 - life - safe} / ${safe}`;
+        if (state.rule === "mine" && !demo) { state.pct = [...RULES.mine.pct]; updateAllocation(); }
       }
 
       function renderCheck() {
@@ -3127,19 +3178,38 @@
         };
         $("ckRows").innerHTML = row("teal", "生活", "吃、住、交通、玩樂、還款，花掉就沒有的錢", a.life, a.inc * 0.6) + row("lime", "儲蓄投資", "存起來，或拿去投資的錢", a.grow, a.inc * 0.3, true) + row("gold", "保障", "保險費、看醫生，和為意外先留的錢", a.safe, a.inc * 0.1, true);
 
-        const tips = a.cuts.slice(0, 3).map(([id, c]) => `「${NAME[id]}」少花 ${fmt(c)}，預算抓 ${fmt(a.budget[id])}。`);
-        const freed = a.cuts.reduce((s, c) => s + c[1], 0);
-        if (a.life > a.inc * 0.75 && out) {
-          const l = Math.max(60, Math.round((Math.min(100, P.life) + 60) / 10) * 5), g = Math.round(((100 - l) * 0.75) / 5) * 5;
-          tips.push(`離 6 / 3 / 1 還有一段距離，先試 ${l} / ${g} / ${100 - l - g} 就好，之後再慢慢調。`);
-        }
-        const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
-        if (a.grow < a.inc * 0.3 && room > 0) tips.push(`發薪日先轉 ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} 到另一個帳戶，再開始花。`);
-        if (amt(a.ex, "loan")) tips.push("有循環利息或高利率的債，通常先還清，再增加投資。");
+        // Advice: a full plan for next month that adds up to the income
+        const spent = a.life + a.safe, top = Math.max(a.inc, spent);
+        $("vsInc").style.width = (a.inc / top) * 100 + "%";
+        $("vsOut").style.width = (spent / top) * 100 + "%";
+        $("vsOut").style.background = spent > a.inc ? "var(--coral)" : "var(--teal)";
+        $("vsIncN").textContent = fmt(a.inc);
+        $("vsOutN").textContent = fmt(spent);
+        const tone = (d) => (d < 0 ? `<em class="less">少 ${fmt(-d)}</em>` : d > 0 ? `<em class="more">多 ${fmt(d)}</em>` : "<em>不變</em>");
+        const adv = (name, from, to, sub) => `<div class="adv${sub ? " sub" : ""}"><b>${name}</b><span>${fmt(from)} → <strong>${fmt(to)}</strong></span>${tone(Math.round(to) - Math.round(from))}</div>`;
+        const rest = a.life - a.cuts.reduce((s, [id]) => s + amt(a.ex, id), 0);
+        $("advRows").innerHTML = out ? adv("生活開銷", a.life, a.lifeTo) + a.cuts.map(([id, c]) => adv(NAME[id], amt(a.ex, id), amt(a.ex, id) - c, true)).join("")
+          + (a.cuts.length && rest > 0 ? adv("其他生活支出", rest, rest, true) : "") + adv("儲蓄投資", a.grow, a.growTo) + adv("保障", a.safe, a.safeTo)
+          + (a.spare > 1 ? adv("自由運用", 0, a.spare) : "") : "";
+        const fixed = EXP.filter((e) => e[3] === "life" && !e[4] && amt(a.ex, e[0])).sort((x, y) => amt(a.ex, y[0]) - amt(a.ex, x[0])).slice(0, 2).map((e) => `${NAME[e[0]]} ${fmt(amt(a.ex, e[0]))}`).join("、");
+        $("advLead").textContent = !out ? "先填支出，才能給你建議。"
+          : a.gap ? `可以少花的都調了，每個月還是不夠 ${fmt(a.gap)}。只靠省不夠，要從固定支出或收入下手。`
+          : spent > a.inc ? `你現在每個月不夠 ${fmt(spent - a.inc)}。照下面這樣分，就不會再超支，還能存下 ${fmt(a.growTo)}。`
+          : a.growTo > a.grow + 1 ? `照下面這樣分，每個月存的錢可以從 ${fmt(a.grow)} 變成 ${fmt(a.growTo)}。`
+          : "你現在的分法很好，照著繼續就可以。";
+        const tips = [];
+        if (a.cuts.length) tips.push(`先調「${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join("」「")}」，一共少花 ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))}。` + (a.deep ? "這幾個月先減半，等打平再慢慢放寬。" : ""));
+        if (a.gap && fixed) tips.push(`再看最大的固定支出：${fixed}。能不能換便宜的、合租，或跟銀行談低一點的月付？`);
+        if (a.gap) tips.push(`或是每個月多賺 ${fmt(a.gap)}，例如加班、兼職。先做到不超支，再開始存錢。`);
+        if (a.growTo > a.grow + 1) tips.push(`發薪日當天，先轉 ${fmt(a.growTo)} 到另一個帳戶，剩下的才拿來花。`);
+        if (amt(a.ex, "loan") && !a.gap) tips.push("有循環利息或高利率的債，存下的錢先拿去還債，還清再投資。");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`收入裡約 ${Math.round((uneven / a.inc) * 100)}% 不是每個月都會進來（獎金、股利這類）。固定開銷盡量只用每月固定收入來付，這些錢入帳時再存起來。`);
-        if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "可以少花的項目不多，先看看房租、貸款這類固定支出能不能調整，或增加收入。" : "維持現在的分法，每個月回來看一次就好。");
-        if (!out) tips.push("先填支出，才能給你建議。");
-        $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        if (!a.gap && a.lifeTo > a.inc * 0.61 && out) tips.push("這是第一步，不用一次做到 6 / 3 / 1。先照這樣做一個月，下個月再回來調。");
+        if (!tips.length) tips.push("維持現在的分法，每個月回來看一次就好。");
+        $("ckAdvice").innerHTML = out ? tips.map((t) => `<li>${t}</li>`).join("") : "";
+        document.querySelector(".ck-advice h5").hidden = !out;
+        $("ckApply").textContent = a.gap ? "下一步：看看目標怎麼分" : "下一步：照這個建議分配";
+        syncMine(a);
         linkIncome();
         $("ckSave").textContent = habit.months[THIS_MONTH] ? `更新 ${now.getMonth() + 1} 月的紀錄` : `存成 ${now.getMonth() + 1} 月的紀錄`;
       }
@@ -3215,7 +3285,8 @@
         salaryInput.value = Math.round(analyse().inc);
         salarySlider.value = salaryInput.value;
         state.linked = true;
-        document.querySelector('[data-rule="631"]').click();
+        const a = analyse();
+        document.querySelector(`[data-rule="${!a.gap && a.lifeTo > a.inc * 0.61 ? "mine" : "631"}"]`).click();
         location.hash = "allocator";
       });
       $("habitClear").addEventListener("click", (e) => {
@@ -3291,25 +3362,40 @@
 
       const goalPlan = () => {
         const goal = num("goalAmt"), n = Math.round(num("goalMonths", 1, 600));
-        return { name: $("goalName").value.trim() || "這個目標", n, need: Math.max(0, Math.ceil((goal - fv(num("goalSaved"), 0, num("goalRate", 0, 20), n)) / fv(0, 1, num("goalRate", 0, 20), n) - 1e-6)) };
+        const name = $("goalName").value.trim() || "這個目標", saved = num("goalSaved"), rate = num("goalRate", 0, 20), have = Math.floor(share(2) + 0.01);
+        const need = Math.max(0, Math.ceil((goal - fv(saved, 0, rate, n)) / fv(0, 1, rate, n) - 1e-6));
+        if (need <= have) return { name, n, need, ok: true };
+        // Not affordable in time: use what the split can really save, and the time that takes
+        let m = n;
+        while (have > 0 && m < 1200 && fv(saved, have, rate, m) < goal) m++;
+        return { name, n: m, need: have, ok: false };
       };
       function planRows() {
-        const r = RULES[state.rule], g = goalPlan();
+        const r = RULES[state.rule], g = goalPlan(), a = analyse();
+        if (a.gap) return [["薪水入帳", fmt(a.inc)], ["生活和保障先降到", fmt(a.lifeTo + a.safeTo)], ["還差多少才打平", fmt(a.gap)]];
         const rows = [["薪水入帳", fmt(state.salary)], [`先轉出去：${r.names[2]}`, fmt(share(2))], [r.names[1], fmt(share(1))], [`${r.names[0]}，最多花`, `${fmt(share(0))}（每天約 ${fmt(share(0) / 30)}）`]];
-        if (used("done-tools")) rows.push([`${g.name}，${span(g.n)}後存到`, `每月 ${fmt(g.need)}`]);
+        if (used("done-tools") && g.need > 0) rows.push([`${g.name}，${span(g.n)}後存到`, `每月 ${fmt(g.need)}`]);
         return rows;
       }
       function renderNext() {
         // Remember the chosen split and goal for the next visit
         if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
-        $("nextSplit").textContent = `每月先存 ${fmt(share(2))}。這筆錢要拿來完成什麼？`;
+        const short = analyse().gap;
+        $("nextSplit").textContent = short ? `這是打平之後的目標。你現在每個月還不夠 ${fmt(short)}，先把它補起來。` : `每月先存 ${fmt(share(2))}。這筆錢要拿來完成什麼？`;
         const g = goalPlan();
-        $("nextGoal").textContent = `${g.name}：每月存 ${fmt(g.need)}，${span(g.n)}後存到。這些錢可以先放哪裡？`;
+        $("nextGoal").textContent = short ? "先做到收支打平，再開始存這個目標。接著看看你的計畫。"
+          : g.need > 0 ? `${g.name}：` + (g.ok ? "" : "照你現在的分配，") + `每月存 ${fmt(g.need)}，${span(g.n)}後存到。這些錢可以先放哪裡？` : "接著看看錢可以放哪裡，還有你的發薪日計畫。";
         $("planList").innerHTML = "";
         planRows().forEach(([k, v]) => {
           const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
           a.textContent = k; b.textContent = v; li.append(a, b); $("planList").append(li);
         });
+        const a = analyse(), adv = [];
+        a.cuts.slice(0, 3).forEach(([id, c]) => adv.push(`「${NAME[id]}」預算抓 ${fmt(amt(a.ex, id) - c)}，比現在少 ${fmt(c)}。`));
+        if (a.gap) adv.push(`調完每個月還不夠 ${fmt(a.gap)}，先從固定支出或增加收入下手，打平了再存。`);
+        else if (a.life > 0 && a.lifeTo > share(0) + 1) adv.push(`生活想降到 ${fmt(share(0))}，除了上面這些，還要再少 ${fmt(a.lifeTo - share(0))}。太勉強的話，回第 2 步選「健檢建議」。`);
+        $("planAdvice").hidden = !adv.length;
+        $("planAdviceList").innerHTML = adv.map((t) => `<li>${t}</li>`).join("");
         $("planFrom").textContent = analyse().inc > 0 ? "這是用你前面填的數字整理出來的。" : "你還沒做第 1 步，所以先用月收入 " + fmt(state.salary) + " 示範。做完健檢，這裡會換成你的數字。";
       }
       document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
@@ -3318,16 +3404,19 @@
         if (to === "tools") state.tool = "goal";
         location.hash = to;
       }));
-      $("planCopy").addEventListener("click", () => copyText("【我的發薪日計畫】\n" + planRows().map((r) => r.join("：")).join("\n"), "已複製你的發薪日計畫！"));
+      $("planCopy").addEventListener("click", () => copyText("【我的發薪日計畫】\n" + planRows().map((r) => r.join("：")).concat([...document.querySelectorAll("#planAdviceList li")].map((l) => "• " + l.textContent)).join("\n"), "已複製你的發薪日計畫！"));
 
       function restorePlan() {
         const p = habit.plan;
+        if (p.rule === "mine" && document.querySelector('[data-rule="mine"]').hidden) p.rule = "631";
         if (!RULES[p.rule] || !Array.isArray(p.pct) || p.pct.length !== 3) return;
         state.tools = { ...(p.tools || {}) };
         TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
         state.pct = p.pct.map((x) => Math.max(0, Number(x) || 0));
         document.querySelector(`[data-rule="${p.rule}"]`).click();
       }
+
+      syncMine();
 
       function openPage(first) {
         let name = location.hash.slice(1);

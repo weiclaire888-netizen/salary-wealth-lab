@@ -1061,6 +1061,14 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .vs { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem 0.8rem; align-items: center; margin: 1.1rem 0; } .vs i { height: 20px; background: var(--lime); } .vs b { font-family: var(--font-mono); text-align: right; }
+    .ck-advice > h4 { text-wrap: balance; font-size: 1.35rem !important; color: var(--lime); line-height: 1.35; } .ck details.fold { margin-bottom: 0.9rem; } .ck-advice h5 { font-size: 1.05rem; margin: 1.2rem 0 0.2rem; } .ck-advice ol { padding-left: 1.4rem; }
+    #advRows { margin-top: 0.8rem; }
+    .adv { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line-strong); }
+    .adv > b { font-size: 1.0625rem; } .adv > span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.9375rem; color: #c4c9bf; } .adv strong { color: var(--text); font-size: 1.1rem; }
+    .adv em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 800; color: var(--muted); white-space: nowrap; } .adv em.less { color: var(--gold); } .adv em.more { color: var(--teal); }
+    .adv.sub { padding: 0.5rem 0 0.5rem 1rem; border-top: 1px dashed var(--line); } .adv.sub > b { font-weight: 500; font-size: 1rem; } .adv.sub strong { font-size: 1rem; }
+    #planAdvice { background: var(--bg-panel); padding: 1.2rem 1.4rem; margin-bottom: 1rem; } #planAdvice[hidden], .rule-btn[hidden] { display: none; } #planAdvice ul { padding-left: 1.2rem; margin-top: 0.4rem; } #planAdvice li { padding: 0.25rem 0; }
     #trail { padding: 84px 0 0; } #trail[hidden] { display: none; }
     #trail p { color: #c4c9bf; } #trail b { color: var(--lime); }
     .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #2b332a; } .trail-bar i.did { background: var(--lime); }
@@ -1249,13 +1257,13 @@
           <button class="link-btn" id="homeDemo">See the full example</button>
         </li>
         <li>
-          <h3>Split the money</h3>
-          <p>That's NT$ 40,000 a month on average. Split 6 / 3 / 1, it's 24,000 for living, 12,000 to save and 4,000 for protection. On payday, every part has a place.</p>
-          <div class="stacked-bar" aria-hidden="true"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          <h3>Get advice, then split the money</h3>
+          <p>The site suggests this for next month: 26,700 for living, 11,800 to save, 1,500 for protection. Spending a little less on eating out, shopping and fun makes it work.</p>
+          <div class="stacked-bar" aria-hidden="true"><i style="width:67%;background:var(--teal)"></i><i style="width:29%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
         </li>
         <li>
           <h3>Set a goal and reach it</h3>
-          <p>They want NT$ 60,000 for a trip. At 12,000 a month, it takes <b>5 months</b>. Each time they save, they log it and see progress.</p>
+          <p>They want NT$ 60,000 for a trip. At 10,000 a month, it takes <b>6 months</b>. Each time they save, they log it and see progress.</p>
         </li>
         <li>
           <h3>Let the money slowly grow</h3>
@@ -1314,17 +1322,29 @@
         <div id="ckBody" hidden>
           <h3 class="ck-verdict" id="ckVerdict"></h3>
           <p id="ckWhy"></p>
+          <div class="vs">
+            <span>Earned</span><i id="vsInc"></i><b id="vsIncN"></b>
+            <span>Spent</span><i id="vsOut"></i><b id="vsOutN"></b>
+          </div>
+          <div class="ck-advice">
+            <h4>Our advice: split next month like this</h4>
+            <p id="advLead"></p>
+            <div id="advRows"></div>
+            <h5>Do it in this order</h5>
+            <ol id="ckAdvice"></ol>
+          </div>
+          <div class="ck-actions">
+            <button class="btn-primary" id="ckApply">Next: use this split</button>
+            <button class="btn-ghost" id="ckSave"></button>
+          </div>
+          <details class="fold"><summary>See how far I am from 6 / 3 / 1</summary>
           <div class="ck-bars">
             <p><b>You now</b><span id="nowPct"></span></p><div class="stacked-bar" id="nowBar"></div>
             <p><b>Suggested split</b><span>Living 60%, saving and investing 30%, protection 10%</span></p>
             <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
           </div>
           <div id="ckRows"></div>
-          <div class="ck-advice"><h4>Try this next month</h4><ul id="ckAdvice"></ul></div>
-          <div class="ck-actions">
-            <button class="btn-primary" id="ckApply">Next: split this income</button>
-            <button class="btn-ghost" id="ckSave"></button>
-          </div>
+          </details>
           <p class="hint"><b>Save record:</b> next month, this budget is used to tell you if you overspend.</p>
           <p class="hint">6 / 3 / 1 is a common starting point and won't suit everyone. The 10% for protection includes money kept for medical bills and accidents. It doesn't mean you must buy more insurance.</p>
         </div>
@@ -1387,6 +1407,7 @@
               <b>3 / 3 / 3</b>
               <span>A third each</span>
             </button>
+            <button class="rule-btn" data-rule="mine" hidden><b>From my check</b><span>Based on step 1</span></button>
             <button class="rule-btn" data-rule="custom">
               <b>Custom</b>
               <span>Set it with sliders</span>
@@ -1868,6 +1889,7 @@
 
       <p class="hint" id="planFrom"></p>
       <ul class="plan" id="planList"></ul>
+      <div id="planAdvice" hidden><h3>Our advice: start with these</h3><ul id="planAdviceList"></ul></div>
       <button class="btn-ghost" id="planCopy">Copy my plan</button>
       <h3 style="margin-bottom:1rem">Do these three things</h3>
       <div class="steps-grid" style="margin-bottom:2.2rem;">
@@ -2192,6 +2214,13 @@
           names: ["Basic living costs", "Dreams and flexible money", "Long-term investing"],
           hints: ["Keep fixed living costs within a third", "Courses, travel, new equipment", "Steady monthly investing so it can grow"],
           explain: "A third each for living, dreams and investing. Suits people with low fixed costs who want both a good life and fast saving."
+        },
+        "mine": {
+          label: "From my check",
+          pct: [60, 10, 30],
+          names: ["Living costs", "Protection", "Saving and investing"],
+          hints: ["Food, housing, transport, fun, repayments", "Insurance, doctor visits, money for accidents", "Emergency fund, monthly ETF investing"],
+          explain: "Worked out from the income and spending you entered in step 1, so it's easier to stick to. After a month, move slowly towards 6 / 3 / 1."
         },
         "custom": {
           label: "Custom",
@@ -3087,14 +3116,36 @@
       function analyse() {
         const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
         const life = total(ex, ids("life")), grow = total(ex, ids("grow")), safe = total(ex, ids("safe"));
-        // Suggested trims: flexible items first, never more than 30% of each
-        let excess = Math.max(0, life - inc * 0.6);
-        const cuts = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((a, b) => b[1] - a[1])
-          .map(([id, a]) => { const c = Math.min(excess, Math.round((a * 0.3) / 100) * 100); excess -= c; return [id, Math.round(c)]; }).filter((c) => c[1] > 0);
+        // Suggested trims: flexible items only, 30% of each; 50% when that still leaves nothing to save
+        const flex = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((x, y) => y[1] - x[1]);
+        const trim = (cap) => {
+          let excess = Math.max(0, life - inc * 0.6);
+          return flex.map(([id, v]) => { const c = Math.min(Math.ceil(excess), Math.round((v * cap) / 100) * 100); excess -= c; return [id, c]; }).filter((c) => c[1] > 0);
+        };
+        const sum = (list) => list.reduce((s, c) => s + c[1], 0);
+        let cuts = trim(0.3);
+        const deep = inc - safe - (life - sum(cuts)) < inc * 0.05;
+        if (deep) cuts = trim(0.5);
+        // Next month: living after the trims, then savings up to 30%, then protection up to 10%
+        const lifeTo = life - sum(cuts), room = inc - lifeTo - safe, gap = Math.max(0, -room);
+        const growTo = Math.max(0, Math.min(room, Math.max(grow, inc * 0.3)));
+        const safeTo = safe + Math.max(0, Math.min(room - growTo, inc * 0.1 - safe));
+        const spare = Math.max(0, inc - lifeTo - growTo - safeTo);
         const budget = {};
         ids("life").forEach((id) => { if (amt(ex, id)) budget[id] = amt(ex, id); });
         cuts.forEach(([id, c]) => { budget[id] -= c; });
-        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
+        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget, deep, lifeTo, growTo, safeTo, spare, gap };
+      }
+
+      // The advice from step 1 is also a split that can be picked in step 2
+      function syncMine(a = analyse()) {
+        const ok = a.inc > 0 && !a.gap && a.life > 0;
+        document.querySelector('[data-rule="mine"]').hidden = !ok;
+        if (!ok) return;
+        const life = Math.round((a.lifeTo / a.inc) * 100), safe = Math.round((a.safeTo / a.inc) * 100);
+        RULES.mine.pct = [(a.lifeTo / a.inc) * 100, (a.safeTo / a.inc) * 100, ((a.inc - a.lifeTo - a.safeTo) / a.inc) * 100];
+        RULES.mine.label = `${life} / ${100 - life - safe} / ${safe}`;
+        if (state.rule === "mine" && !demo) { state.pct = [...RULES.mine.pct]; updateAllocation(); }
       }
 
       function renderCheck() {
@@ -3131,19 +3182,38 @@
         };
         $("ckRows").innerHTML = row("teal", "Living", "Food, housing, transport, fun and repayments: money that's gone once spent", a.life, a.inc * 0.6) + row("lime", "Saving and investing", "Money you put aside or invest", a.grow, a.inc * 0.3, true) + row("gold", "Protection", "Insurance, doctor visits and money kept for emergencies", a.safe, a.inc * 0.1, true);
 
-        const tips = a.cuts.slice(0, 3).map(([id, c]) => `${NAME[id]}: spend ${fmt(c)} less, so budget ${fmt(a.budget[id])}.`);
-        const freed = a.cuts.reduce((s, c) => s + c[1], 0);
-        if (a.life > a.inc * 0.75 && out) {
-          const l = Math.max(60, Math.round((Math.min(100, P.life) + 60) / 10) * 5), g = Math.round(((100 - l) * 0.75) / 5) * 5;
-          tips.push(`6 / 3 / 1 is still some way off. Try ${l} / ${g} / ${100 - l - g} first and adjust slowly.`);
-        }
-        const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
-        if (a.grow < a.inc * 0.3 && room > 0) tips.push(`On payday, move ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} to another account before you spend.`);
-        if (amt(a.ex, "loan")) tips.push("Debt with card or other high interest is usually best cleared before you invest more.");
+        // Advice: a full plan for next month that adds up to the income
+        const spent = a.life + a.safe, top = Math.max(a.inc, spent);
+        $("vsInc").style.width = (a.inc / top) * 100 + "%";
+        $("vsOut").style.width = (spent / top) * 100 + "%";
+        $("vsOut").style.background = spent > a.inc ? "var(--coral)" : "var(--teal)";
+        $("vsIncN").textContent = fmt(a.inc);
+        $("vsOutN").textContent = fmt(spent);
+        const tone = (d) => (d < 0 ? `<em class="less">${fmt(-d)} less</em>` : d > 0 ? `<em class="more">${fmt(d)} more</em>` : "<em>No change</em>");
+        const adv = (name, from, to, sub) => `<div class="adv${sub ? " sub" : ""}"><b>${name}</b><span>${fmt(from)} → <strong>${fmt(to)}</strong></span>${tone(Math.round(to) - Math.round(from))}</div>`;
+        const rest = a.life - a.cuts.reduce((s, [id]) => s + amt(a.ex, id), 0);
+        $("advRows").innerHTML = out ? adv("Living costs", a.life, a.lifeTo) + a.cuts.map(([id, c]) => adv(NAME[id], amt(a.ex, id), amt(a.ex, id) - c, true)).join("")
+          + (a.cuts.length && rest > 0 ? adv("Other living costs", rest, rest, true) : "") + adv("Saving and investing", a.grow, a.growTo) + adv("Protection", a.safe, a.safeTo)
+          + (a.spare > 1 ? adv("Free to use", 0, a.spare) : "") : "";
+        const fixed = EXP.filter((e) => e[3] === "life" && !e[4] && amt(a.ex, e[0])).sort((x, y) => amt(a.ex, y[0]) - amt(a.ex, x[0])).slice(0, 2).map((e) => `${NAME[e[0]]} ${fmt(amt(a.ex, e[0]))}`).join(", ");
+        $("advLead").textContent = !out ? "Fill in your spending to get advice."
+          : a.gap ? `Even after trimming what you can, you're ${fmt(a.gap)} short each month. Cutting back alone won't fix it, so look at fixed costs or income.`
+          : spent > a.inc ? `You're ${fmt(spent - a.inc)} short each month now. Split it like this and you stop overspending, with ${fmt(a.growTo)} left to save.`
+          : a.growTo > a.grow + 1 ? `Split it like this and your monthly savings go from ${fmt(a.grow)} to ${fmt(a.growTo)}.`
+          : "Your split already works well. Just keep going.";
+        const tips = [];
+        if (a.cuts.length) tips.push(`Start with ${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join(" and ")}: ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))} less in total.` + (a.deep ? " Halve these for a few months, then ease up once you break even." : ""));
+        if (a.gap && fixed) tips.push(`Then look at your biggest fixed costs: ${fixed}. Could you switch to something cheaper, share, or ask the bank for a lower monthly payment?`);
+        if (a.gap) tips.push(`Or earn ${fmt(a.gap)} more a month, for example with overtime or part-time work. Stop overspending first, then start saving.`);
+        if (a.growTo > a.grow + 1) tips.push(`On payday, move ${fmt(a.growTo)} to another account first. Spend only what's left.`);
+        if (amt(a.ex, "loan") && !a.gap) tips.push("If you have card or other high-interest debt, put the savings towards it first. Invest once it's cleared.");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`About ${Math.round((uneven / a.inc) * 100)}% of your income doesn't arrive every month (bonuses, dividends). Try to cover fixed costs with regular income only, and save these when they come in.`);
-        if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "There isn't much flexible spending to cut. See if fixed costs like rent or loans can change, or look at earning more." : "Keep your current split and check back once a month.");
-        if (!out) tips.push("Fill in your spending to get advice.");
-        $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        if (!a.gap && a.lifeTo > a.inc * 0.61 && out) tips.push("This is a first step. You don't need 6 / 3 / 1 right away. Try it for a month, then come back and adjust.");
+        if (!tips.length) tips.push("Keep your current split and check back once a month.");
+        $("ckAdvice").innerHTML = out ? tips.map((t) => `<li>${t}</li>`).join("") : "";
+        document.querySelector(".ck-advice h5").hidden = !out;
+        $("ckApply").textContent = a.gap ? "Next: see the target split" : "Next: use this split";
+        syncMine(a);
         linkIncome();
         $("ckSave").textContent = habit.months[THIS_MONTH] ? `Update this month's record` : `Save this month's record`;
       }
@@ -3219,7 +3289,8 @@
         salaryInput.value = Math.round(analyse().inc);
         salarySlider.value = salaryInput.value;
         state.linked = true;
-        document.querySelector('[data-rule="631"]').click();
+        const a = analyse();
+        document.querySelector(`[data-rule="${!a.gap && a.lifeTo > a.inc * 0.61 ? "mine" : "631"}"]`).click();
         location.hash = "allocator";
       });
       $("habitClear").addEventListener("click", (e) => {
@@ -3295,25 +3366,40 @@
 
       const goalPlan = () => {
         const goal = num("goalAmt"), n = Math.round(num("goalMonths", 1, 600));
-        return { name: $("goalName").value.trim() || "This goal", n, need: Math.max(0, Math.ceil((goal - fv(num("goalSaved"), 0, num("goalRate", 0, 20), n)) / fv(0, 1, num("goalRate", 0, 20), n) - 1e-6)) };
+        const name = $("goalName").value.trim() || "This goal", saved = num("goalSaved"), rate = num("goalRate", 0, 20), have = Math.floor(share(2) + 0.01);
+        const need = Math.max(0, Math.ceil((goal - fv(saved, 0, rate, n)) / fv(0, 1, rate, n) - 1e-6));
+        if (need <= have) return { name, n, need, ok: true };
+        // Not affordable in time: use what the split can really save, and the time that takes
+        let m = n;
+        while (have > 0 && m < 1200 && fv(saved, have, rate, m) < goal) m++;
+        return { name, n: m, need: have, ok: false };
       };
       function planRows() {
-        const r = RULES[state.rule], g = goalPlan();
+        const r = RULES[state.rule], g = goalPlan(), a = analyse();
+        if (a.gap) return [["Pay arrives", fmt(a.inc)], ["Bring living and protection down to", fmt(a.lifeTo + a.safeTo)], ["Still short of breaking even", fmt(a.gap)]];
         const rows = [["Pay arrives", fmt(state.salary)], [`Move out first: ${r.names[2]}`, fmt(share(2))], [r.names[1], fmt(share(1))], [`${r.names[0]}, at most`, `${fmt(share(0))} (about ${fmt(share(0) / 30)} a day)`]];
-        if (used("done-tools")) rows.push([`${g.name}, reached in ${span(g.n)}`, `${fmt(g.need)} a month`]);
+        if (used("done-tools") && g.need > 0) rows.push([`${g.name}, reached in ${span(g.n)}`, `${fmt(g.need)} a month`]);
         return rows;
       }
       function renderNext() {
         // Remember the chosen split and goal for the next visit
         if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
-        $("nextSplit").textContent = `You set aside ${fmt(share(2))} a month first. What is it for?`;
+        const short = analyse().gap;
+        $("nextSplit").textContent = short ? `This is the target for after you break even. You're ${fmt(short)} short each month right now, so close that gap first.` : `You set aside ${fmt(share(2))} a month first. What is it for?`;
         const g = goalPlan();
-        $("nextGoal").textContent = `${g.name}: ${fmt(g.need)} a month gets you there in ${span(g.n)}. Where could this money go meanwhile?`;
+        $("nextGoal").textContent = short ? "Break even first, then start on this goal. Next, see your plan."
+          : g.need > 0 ? `${g.name}: ` + (g.ok ? "" : "at what your split saves, ") + `${fmt(g.need)} a month gets you there in ${span(g.n)}. Where could this money go meanwhile?` : "Next, see where to keep money and your payday plan.";
         $("planList").innerHTML = "";
         planRows().forEach(([k, v]) => {
           const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
           a.textContent = k; b.textContent = v; li.append(a, b); $("planList").append(li);
         });
+        const a = analyse(), adv = [];
+        a.cuts.slice(0, 3).forEach(([id, c]) => adv.push(`${NAME[id]}: budget ${fmt(amt(a.ex, id) - c)}, ${fmt(c)} less than now.`));
+        if (a.gap) adv.push(`After trimming you're still ${fmt(a.gap)} short each month. Work on fixed costs or income first, and save once you break even.`);
+        else if (a.life > 0 && a.lifeTo > share(0) + 1) adv.push(`To bring living costs down to ${fmt(share(0))}, you'd need to cut another ${fmt(a.lifeTo - share(0))} beyond these. If that's too much, go back to step 2 and pick “From my check”.`);
+        $("planAdvice").hidden = !adv.length;
+        $("planAdviceList").innerHTML = adv.map((t) => `<li>${t}</li>`).join("");
         $("planFrom").textContent = analyse().inc > 0 ? "Put together from the numbers you entered." : "You haven't done step 1 yet, so this uses a monthly pay of " + fmt(state.salary) + " as a demo. Do the check and it changes to your numbers.";
       }
       document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => {
@@ -3322,16 +3408,19 @@
         if (to === "tools") state.tool = "goal";
         location.hash = to;
       }));
-      $("planCopy").addEventListener("click", () => copyText("[My payday plan]\n" + planRows().map((r) => r.join(": ")).join("\n"), "Your payday plan is copied!"));
+      $("planCopy").addEventListener("click", () => copyText("[My payday plan]\n" + planRows().map((r) => r.join(": ")).concat([...document.querySelectorAll("#planAdviceList li")].map((l) => "• " + l.textContent)).join("\n"), "Your payday plan is copied!"));
 
       function restorePlan() {
         const p = habit.plan;
+        if (p.rule === "mine" && document.querySelector('[data-rule="mine"]').hidden) p.rule = "631";
         if (!RULES[p.rule] || !Array.isArray(p.pct) || p.pct.length !== 3) return;
         state.tools = { ...(p.tools || {}) };
         TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
         state.pct = p.pct.map((x) => Math.max(0, Number(x) || 0));
         document.querySelector(`[data-rule="${p.rule}"]`).click();
       }
+
+      syncMine();
 
       function openPage(first) {
         let name = location.hash.slice(1);
