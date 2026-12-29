@@ -1232,6 +1232,7 @@
     .adv { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 0.7rem !important; } .risk-badge { display: inline-block; }
     .adv b { overflow-wrap: normal; } .adv strong { white-space: nowrap; }
     @media (max-width: 560px) { .panel.ck { padding: 1rem 0.85rem; } .ck .ck-advice { padding: 1rem 0.8rem; } .adv { grid-template-columns: auto minmax(min-content, 1fr) auto !important; column-gap: 0.55rem !important; } .adv > .pic { width: 38px; height: 38px; } .adv.sub { padding-left: 0.3rem; } .adv > em { font-size: 0.9375rem; white-space: normal !important; text-align: right; max-width: 8.2em; } .adv strong { font-size: 1rem; } }
+    .step1 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.7rem; } .path h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
     @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1273,14 +1274,22 @@
       <div class="hero-pics" aria-hidden="true"><img class="pic" src="img/cash.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/pig.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /></div>
       <div class="hero-actions">
         <a href="#check" class="btn-primary" id="heroGo">Start with step 1</a>
-        <a href="#allocator" class="btn-ghost">Just split my pay</a>
+        <a href="#allocator" class="btn-ghost" id="heroAlt">Just split my pay</a>
       </div>
     </div>
   </section>
 
   <section class="block" data-view="home" id="home-more">
     <div class="container">
-      <h2>Same pay, a different month</h2>
+      <h2>From seeing it to saving it, one step at a time</h2>
+      <ol class="path">
+        <li><img class="pic" src="img/look.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>See where the money goes</h3><p>Just tick your income and spending.</p><div class="step1"><a class="btn-primary" href="#check">Start step 1</a><button class="link-btn" id="homeDemo">See an example first</button></div></div></li>
+        <li><img class="pic" src="img/cake.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#allocator">Get advice, then split the money</a></h3><p>Get an amount for each item next month.</p></div></li>
+        <li><img class="pic" src="img/island.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#tools">Set a goal and reach it</a></h3><p>Where to go, what to buy: see how many months it takes.</p></div></li>
+        <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#learn">Let the money slowly grow</a></h3><p>Leave with your own payday plan.</p></div></li>
+      </ol>
+
+      <h2 class="cat-title">Same pay, a different month</h2>
       <div class="ba">
         <div class="ba-col">
           <h3>Before</h3>
@@ -1296,14 +1305,6 @@
         <p>Split first, then spend: set aside <b id="homeSave"></b> a month. In a year, that's <b id="homeYear"></b></p>
         <p class="hint" id="homeNote"></p>
       </div>
-
-      <h2 class="cat-title">From seeing it to saving it, one step at a time</h2>
-      <ol class="path">
-        <li><img class="pic" src="img/look.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>See where the money goes</h3><p>Just tick your income and spending.</p><button class="link-btn" id="homeDemo">See an example first</button></div></li>
-        <li><img class="pic" src="img/cake.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Get advice, then split the money</h3><p>Get an amount for each item next month.</p></div></li>
-        <li><img class="pic" src="img/island.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Set a goal and reach it</h3><p>Where to go, what to buy: see how many months it takes.</p></div></li>
-        <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Let the money slowly grow</h3><p>Leave with your own payday plan.</p></div></li>
-      </ol>
 
       <h2 class="cat-title">Common questions</h2>
       <div class="faq">
@@ -3141,10 +3142,10 @@
           $("trailName").textContent = STEPS[at][1];
           document.querySelectorAll(".trail-bar i").forEach((el, i) => el.classList.toggle("did", i <= at));
         }
-        // Coming back: the main button continues where the person stopped
-        const next = STEPS.findIndex((s) => !stepDone(s[0])), go = $("heroGo");
-        if (next < 1) { go.href = "#check"; go.textContent = next < 0 ? "Update this month's check" : "Start with step 1"; }
-        else { go.href = "#" + STEPS[next][0]; go.textContent = `Continue step ${next + 1}: ${STEPS[next][1]}`; }
+        // Step 1 is always the main button; someone coming back can also pick up where they stopped
+        const next = STEPS.findIndex((s) => !stepDone(s[0])), alt = $("heroAlt");
+        alt.href = "#" + (next > 0 ? STEPS[next][0] : next < 0 ? "learn" : "allocator");
+        alt.textContent = next > 0 ? `Pick up at step ${next + 1}` : next < 0 ? "See my payday plan" : "Just split my pay";
       }
 
       // The income found in step 1 becomes the pay used everywhere else
