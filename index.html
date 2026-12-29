@@ -1057,6 +1057,16 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .ck .text-input:focus-visible { outline-offset: 0; }
+    .ck-verdict { text-wrap: balance; }
+    @media (min-width: 961px) { .ck-backrow { display: none; } }
+    .ck-how { color: #c4c9bf; margin-bottom: 0.6rem; }
+    .ck-now { color: var(--teal); margin-top: 0.8rem; } .ck-now:empty { display: none; }
+    .ck-row small { grid-column: 1 / -1; color: var(--muted); font-size: 0.875rem; }
+    details.grp > summary small.has { color: var(--lime); }
+    #demoOpen { margin-bottom: 1rem; } #demoOpen[hidden], .ck-actions[hidden], .nav-cta[hidden] { display: none; }
+    #demoBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; } #demoBar[hidden] { display: none; }
+    .terms { background: var(--bg-panel); padding: 1rem 1.2rem; margin-bottom: 1rem; } .terms dt { font-weight: 800; color: var(--lime); } .terms dd { margin-bottom: 0.5rem; } .terms dd:last-child { margin: 0; }
     .ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
     .ck h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; margin-bottom: 0.75rem; }
     .ck h3 b { font-family: var(--font-mono); color: var(--lime); white-space: nowrap; }
@@ -1108,6 +1118,8 @@
       .ck-next { display: flex; width: 100%; margin-top: 1rem; }
       .ck-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.8rem; }
       .ck-steps button { min-height: 48px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 1rem; }
+      .ck-steps button.done::after { content: " ✓"; color: var(--lime); }
+      .ck-steps button.done[aria-pressed="true"]::after { color: inherit; }
       .ck-steps button[aria-pressed="true"] { background: var(--lime); color: #050605; font-weight: 800; border-color: var(--lime); }
       .ck-actions > * { width: 100%; }
     }
@@ -1153,7 +1165,7 @@
     <div class="hero-vignette"></div>
     <div class="hero-content">
       <h1 class="hero-title">以前，月底看餘額。<br /><span class="accent"><span>現在，發薪日就</span><span>知道能存多少。</span></span></h1>
-      <p class="hero-sub">勾一勾收入和支出，馬上看懂錢花到哪裡、下個月怎麼調。</p>
+      <p class="hero-sub">勾一勾收入和支出，馬上看懂錢花到哪裡、下個月怎麼調。<br />不用註冊，填大概的數字就可以。</p>
       <div class="hero-actions">
         <a href="#check" class="btn-primary">開始收支健檢</a>
         <a href="#allocator" class="btn-ghost">我只想分配薪水</a>
@@ -1196,8 +1208,10 @@
     <div class="container">
       <div class="section-head">
         <h2>收支健檢</h2>
-        <p class="section-desc">有的才勾，填大概的金額就好。借來的錢不算收入。</p>
+        <p class="section-desc">三步驟：勾收入、勾支出、看建議。有的才勾，填大概的數字就好。</p>
       </div>
+      <button class="btn-ghost" id="demoOpen">第一次用？先看範例</button>
+      <div class="habit-note" id="demoBar" hidden><span><b>這是範例，不是你的資料。</b>一個月薪 36,000 元的人，健檢後會看到這樣的結果。</span><button class="btn-primary" id="demoClose">換我填</button></div>
       <div id="habitNote" class="habit-note" hidden></div>
       <div class="ck-steps" id="ckSteps" role="group" aria-label="健檢步驟">
         <button data-step="1">1 收入</button><button data-step="2">2 支出</button><button data-step="3">3 結果</button>
@@ -1205,17 +1219,22 @@
       <div class="ck-grid">
         <div class="panel ck" data-ck="1">
           <h3>全部收入 <b id="incTotal"></b></h3>
+          <p class="ck-how">點一下打勾，再填金額。最少填「薪水」就可以開始。借來的錢不算收入。</p>
           <div class="ck-list" id="incList"></div>
+          <p class="ck-now" id="incNow" role="status"></p><p class="field-err" id="incAsk" role="alert"></p>
           <button class="btn-primary ck-next" data-step="2">下一步：勾支出</button>
         </div>
         <div class="panel ck" data-ck="2">
           <h3>全部支出 <b id="expTotal"></b></h3>
+          <p class="ck-how">點「+」打開分類，有花的才勾。不記得金額，可以打開銀行或信用卡 App，看上個月的紀錄；真的不知道就先猜一個，之後再改。</p>
           <div class="ck-list" id="expList"></div>
+          <p class="ck-now" id="expNow" role="status"></p>
           <button class="btn-primary ck-next" data-step="3">看我的結果</button>
         </div>
       </div>
       <div class="panel ck" data-ck="3" id="ckResult">
-        <p id="ckEmpty">先勾選收入並填上金額，這裡就會出現你的比例。</p>
+        <p id="ckEmpty">還沒有收入資料，所以算不出來。先回第 1 步，勾「薪水」並填上金額。</p>
+        <p class="ck-now" id="ckMiss"></p>
         <div id="ckBody" hidden>
           <h3 class="ck-verdict" id="ckVerdict"></h3>
           <p id="ckWhy"></p>
@@ -1230,9 +1249,11 @@
             <button class="btn-primary" id="ckSave"></button>
             <button class="btn-ghost" id="ckApply">用 6 / 3 / 1 分配我的收入</button>
           </div>
-          <p class="hint">存下來之後，下次打開會把常用的項目排前面，也會用這次的預算提醒你有沒有超支。6 / 3 / 1 是常見的起點，不是每個人都剛好適合。保障 10% 包含醫療和意外的預留金，不代表一定要多買保險。</p>
+          <p class="hint"><b>存成紀錄：</b>下個月打開，會用這次的預算提醒你有沒有超支。<br /><b>用 6 / 3 / 1 分配：</b>把你的收入帶到「薪水分配」，看每筆錢該放多少。</p>
+          <p class="hint">6 / 3 / 1 是常見的起點，不是每個人都剛好適合。保障 10% 包含醫療和意外的預留金，不代表一定要多買保險。</p>
         </div>
       </div>
+      <p class="ck ck-backrow" data-ck="3"><button class="link-btn" id="ckBack" data-step="2">回去改支出</button></p>
       <p class="hint ck-privacy">你填的內容會記在這個瀏覽器，不會上傳。用共用電腦或手機時，用完請清除。 <button class="link-btn" id="habitClear">清除我的紀錄</button></p>
     </div>
   </section>
@@ -1242,11 +1263,9 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>薪水一入帳，先把錢放對位置</h2>
+          <h2>薪水分配</h2>
         </div>
-        <p class="section-desc">
-          自由切換理財法則，或改用滑桿自訂比例。系統會同步算出每月與每天的花費上限，幫你在發薪日就把「未來要用的錢」鎖住。
-        </p>
+        <p class="section-desc">先填月薪，再選一個比例，下面就會算出每筆錢該放多少。不知道選哪個，先用 50 / 30 / 20。</p>
       </div>
 
       <div class="grid-2">
@@ -1280,19 +1299,19 @@
           <div class="rule-grid" id="ruleButtons">
             <button class="rule-btn active" data-rule="503020">
               <b>50/30/20</b>
-              <span>經典均衡</span>
+              <span>必要 50、想要 30、存 20</span>
             </button>
             <button class="rule-btn" data-rule="631">
               <b>6 / 3 / 1</b>
-              <span>積極存投資</span>
+              <span>生活 60、存 30、保障 10</span>
             </button>
             <button class="rule-btn" data-rule="333">
               <b>3 / 3 / 3</b>
-              <span>平均配置</span>
+              <span>三種各三分之一</span>
             </button>
             <button class="rule-btn" data-rule="custom">
               <b>自訂比例</b>
-              <span>滑桿練習</span>
+              <span>自己拉滑桿調整</span>
             </button>
           </div>
 
@@ -1451,12 +1470,12 @@
       <a class="back" href="#tools">← 回存錢工具</a>
       <div class="section-head">
         <div>
-          <h2>定期定額放進去，看複利怎麼滾</h2>
+          <h2>複利試算</h2>
         </div>
-        <p class="section-desc">
-          複利真正的威力不在第一年，而在你堅持到第 10、20、30 年時，「錢賺出來的錢」開始超越你親手存進去的本金。
-        </p>
+        <p class="section-desc">每個月存一筆，幾年後大概會有多少？拉動滑桿就會重算。</p>
       </div>
+
+      <dl class="terms"><dt>定期定額</dt><dd>每個月固定拿一筆錢去投資。</dd><dt>複利</dt><dd>賺到的錢不拿出來，繼續幫你賺錢。</dd><dt>年化報酬率</dt><dd>平均一年大概賺幾 %。投資可能會賠，這裡的數字只是假設。</dd></dl>
 
       <div class="grid-2 grid-compound">
         <div class="panel">
@@ -1661,11 +1680,9 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>複利不只一種玩法，挑對引擎再上路</h2>
+          <h2>讓錢慢慢變多的 5 種方法</h2>
         </div>
-        <p class="section-desc">
-          不同風險與目標適合不同複利方式。每張卡片都幫你整理好核心原理與注意事項，點擊即可直接開啟 Google 搜尋深入研究最新教學與細節。
-        </p>
+        <p class="section-desc">點一個打開看說明。每種風險不同，還沒有預備金的話，先看「活存、定存」那一種。</p>
       </div>
 
       <div class="engine-grid">
@@ -1764,24 +1781,24 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>把這套流程設成自動，月底自然有剩錢</h2>
+          <h2>發薪日照著做這三件事</h2>
         </div>
-        <p class="section-desc">靠意志力省錢通常撐不過三週。真正有效的方法，是讓帳戶分工、把「存錢」放到發薪當天的第一順位。</p>
+        
       </div>
 
       <div class="steps-grid" style="margin-bottom:2.2rem;">
         <div class="step-card">
-          <span class="tag">DAY 01 // 發薪當天</span>
+          <span class="tag">第一件・發薪當天</span>
           <h3>先存再花（分離帳戶）</h3>
           <p>設好自動轉帳，薪水入帳隔天就先把「儲蓄投資」與「固定房租帳單」切出去。帳戶裡剩下的數字，才是你這個月真的能放心花的錢。</p>
         </div>
         <div class="step-card">
-          <span class="tag">FOUNDATION // 安全底線</span>
+          <span class="tag">第二件・安全底線</span>
           <h3>先備妥 3–6 個月預備金</h3>
           <p>在把大部分積蓄放進波動型投資之前，先留好足夠應付突發狀況的現金在高流動性帳戶，避免遇上急用時被迫低點賣出。</p>
         </div>
         <div class="step-card">
-          <span class="tag">DAY 30 // 月底結算</span>
+          <span class="tag">第三件・月底結算</span>
           <h3>檢視殘餘，加碼未來</h3>
           <p>每月只花 10 分鐘看一眼哪些彈性支出沒帶來快樂，下個月調掉。月底若還有多餘現金，就把它變成下一期定期定額的加碼子彈。</p>
         </div>
@@ -2882,14 +2899,18 @@
         ["refund", "退稅、中獎", "偶爾才有，不要當成固定收入", "else", "y"], ["other", "其他收入", "", "else"]
       ];
       const INC_GROUPS = [["work", "工作收入", "薪水、獎金、兼職"], ["own", "自己賺的", "接案、做生意、自媒體"], ["invest", "投資收入", "股利、配息、利息"], ["house", "出租收入", "房子、車位、店面"], ["aid", "補助和家人", "津貼、退休金、獎學金"], ["else", "其他", "退稅、中獎"]];
-      // id, label, hint, group, flexible
+      // id, label, hint, kind (life / safe / grow), flexible, group, "y" when it usually comes once a year
       const EXP = [
-        ["home", "房租、房貸", "", "life"], ["food", "三餐", "", "life"], ["move", "交通", "油錢、車票、停車", "life"],
-        ["bill", "水電、電信", "", "life"], ["family", "孝親費、家用", "", "life"], ["kid", "小孩教育", "", "life"],
-        ["loan", "還貸款、卡費", "", "life"], ["eat", "聚餐、飲料", "", "life", 1], ["fun", "娛樂、旅遊", "", "life", 1],
-        ["shop", "購物", "衣服、網購", "life", 1], ["misc", "其他支出", "", "life", 1],
-        ["ins", "保險、醫療預留", "", "safe"], ["save", "儲蓄", "存進戶頭的錢", "grow"], ["invest", "投資", "股票、ETF、基金", "grow"]
+        ["home", "房租、房貸", "", "life", 0, "live"], ["bill", "水電、瓦斯", "兩個月繳一次的，除以 2", "life", 0, "live"], ["tele", "手機、網路", "", "life", 0, "live"], ["mgmt", "管理費、修繕", "", "life", 0, "live"],
+        ["food", "三餐", "平常吃飯的錢", "life", 0, "eat"], ["grocery", "日用品、買菜", "衛生紙、洗衣精、超市", "life", 0, "eat"], ["eat", "聚餐、飲料、點心", "", "life", 1, "eat"],
+        ["move", "車票、油錢", "捷運、公車、加油", "life", 0, "go"], ["car", "停車、保養、車貸", "", "life", 0, "go"], ["cartax", "牌照稅、燃料費", "", "life", 0, "go", "y"],
+        ["family", "孝親費、家用", "給家人的錢", "life", 0, "home"], ["kid", "小孩托育、學費", "", "life", 0, "home"], ["pet", "寵物", "", "life", 0, "home"],
+        ["shop", "購物", "衣服、網購、3C", "life", 1, "fun"], ["fun", "娛樂", "電影、遊戲、唱歌", "life", 1, "fun"], ["travel", "旅遊", "", "life", 1, "fun", "y"], ["sub", "訂閱、會員", "影音、健身房、App", "life", 1, "fun"], ["beauty", "理髮、保養", "", "life", 1, "fun"], ["learn", "進修、買書", "", "life", 0, "fun"], ["gift", "紅包、送禮", "", "life", 1, "fun", "y"],
+        ["loan", "還貸款、卡費分期", "刷卡買的東西填在原本的項目，這裡只填分期和利息，才不會算兩次", "life", 0, "debt"], ["tax", "所得稅、房屋稅", "", "life", 0, "debt", "y"], ["misc", "其他支出", "想不起來花在哪的錢", "life", 1, "debt"],
+        ["ins", "保險費", "勞健保已經從薪水扣掉，不用再填", "safe", 0, "safe", "y"], ["med", "看醫生、買藥", "", "safe", 0, "safe"],
+        ["save", "存進戶頭的錢", "包含緊急預備金", "grow", 0, "save"], ["invest", "投資", "股票、ETF、基金的定期定額", "grow", 0, "save"]
       ];
+      const EXP_GROUPS = [["live", "住", "房租、水電、手機網路"], ["eat", "吃和日用品", "三餐、聚餐、買菜"], ["go", "交通", "車票、油錢、停車"], ["home", "家人和寵物", "孝親費、小孩、寵物"], ["fun", "玩樂和購物", "購物、旅遊、訂閱"], ["debt", "還款、稅金、其他", "貸款、卡費分期、所得稅"], ["safe", "保險和醫療", "保險費、看醫生"], ["save", "存錢和投資", "你已經有在存的錢"]];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
       const blank = () => ({ per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
@@ -2898,13 +2919,16 @@
         const h = JSON.parse(localStorage.getItem(HABIT_KEY));
         if (h && typeof h === "object") for (const k in habit) if (h[k] && typeof h[k] === "object") habit[k] = h[k];
       } catch {}
-      const keep = () => { try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
+      let demo = null; // holds the person's own data while the example is showing
+      const keep = () => { if (demo) return; try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
       const used = (key) => Number(habit.n[key]) || 0;
       const bump = (key) => { habit.n[key] = used(key) + 1; keep(); };
       const amt = (o, id) => Math.max(0, Number(o?.[id]) || 0);
       const total = (o, ids) => ids.reduce((s, id) => s + amt(o, id), 0);
       // Yearly income counts as one twelfth per month
-      const monthly = (id) => amt(habit.inc, id) / (habit.per[id] === "y" ? 12 : 1);
+      const perKey = (kind, id) => (kind === "inc" ? id : "e_" + id);
+      const monthly = (kind, id) => amt(habit[kind], id) / (habit.per[perKey(kind, id)] === "y" ? 12 : 1);
+      const expM = () => Object.fromEntries(Object.keys(habit.exp).map((id) => [id, Math.round(monthly("exp", id))]));
       const ids = (group) => EXP.filter((e) => !group || e[3] === group).map((e) => e[0]);
       const now = new Date(), THIS_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       const past = () => Object.keys(habit.months).filter((m) => m < THIS_MONTH).sort();
@@ -2921,19 +2945,19 @@
         return Object.keys(count).filter((id) => count[id] >= 2);
       }
 
+      const LISTS = { inc: [INC, INC_GROUPS, 3], exp: [EXP, EXP_GROUPS, 5] };
       function drawList(kind) {
-        const box = $(kind + "List"), plan = kind === "exp" ? budgetNow() : {};
-        const list = (kind === "inc" ? INC : EXP).slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
+        const [all, groups, at] = LISTS[kind], plan = kind === "exp" ? budgetNow() : {};
+        const list = all.slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
         const item = ([id, label, hint]) => {
-          const on = id in habit[kind], tip = amt(plan, id) ? `這個月預算 ${fmt(amt(plan, id))}` : hint || "";
+          const on = id in habit[kind], tip = amt(plan, id) ? `這個月預算 ${fmt(amt(plan, id))}` : hint || "", year = habit.per[perKey(kind, id)] === "y";
           return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}><span>${label}<small>${tip}</small></span></label>
-            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label}金額" placeholder="${kind === "inc" ? "金額" : "每月金額"} (NT$)" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}>${kind === "inc" ? `<div class="per" ${on ? "" : "hidden"}><button data-per="m" aria-pressed="${habit.per[id] !== "y"}">每月</button><button data-per="y" aria-pressed="${habit.per[id] === "y"}">一整年</button></div>` : ""}<p class="over" role="status"></p></div>`;
+            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label}金額" placeholder="填金額，例如 3000" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}><div class="per" ${on ? "" : "hidden"}><button data-per="m" aria-pressed="${!year}">每個月</button><button data-per="y" aria-pressed="${year}">一整年</button></div><p class="over" role="status"></p></div>`;
         };
-        if (kind === "exp") { box.innerHTML = list.map(item).join(""); return; }
-        // Income: what this person uses comes first, the rest stays folded by group
-        const mine = list.filter((x) => used("inc" + x[0]) || x[0] in habit.inc);
-        const fold = (name, eg, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary><span><b>${name}</b><small>${eg}</small></span></summary>${items.map(item).join("")}</details>` : "";
-        box.innerHTML = fold("你常用的", "", mine, true) + INC_GROUPS.map(([g, name, eg]) => fold(name, eg, list.filter((x) => x[3] === g && !mine.includes(x)), g === "work" && !mine.length)).join("");
+        // What this person uses comes first, the rest stays folded by group
+        const mine = list.filter((x) => used(kind + x[0]) || x[0] in habit[kind]);
+        const fold = (name, eg, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary><span><b>${name}</b><small data-eg="${eg}">${eg}</small></span></summary>${items.map(item).join("")}</details>` : "";
+        $(kind + "List").innerHTML = fold("你常用的", "上次勾過的項目", mine, true) + groups.map(([g, name, eg], i) => fold(name, eg, list.filter((x) => x[at] === g && !mine.includes(x)), !i && !mine.length)).join("");
       }
       ["inc", "exp"].forEach((kind) => {
         $(kind + "List").addEventListener("change", (e) => {
@@ -2943,13 +2967,11 @@
             habit[kind][id] = amt(habit.last, kind + id);
             field.value = habit[kind][id] || "";
             field.hidden = false;
-            if (kind === "inc") {
-              habit.per[id] ||= INC.find((x) => x[0] === id)[4] || "m";
-              paintPer(id);
-            }
+            habit.per[perKey(kind, id)] ||= LISTS[kind][0].find((x) => x[0] === id)[kind === "inc" ? 4 : 6] || "m";
+            paintPer(kind, id);
             bump(kind + id);
             field.focus();
-          } else { delete habit[kind][id]; field.hidden = true; if (kind === "inc") paintPer(id); }
+          } else { delete habit[kind][id]; field.hidden = true; paintPer(kind, id); }
           keep(); renderCheck();
         });
         $(kind + "List").addEventListener("input", (e) => {
@@ -2960,43 +2982,44 @@
         });
       });
 
-      function paintPer(id) {
-        const box = $(`incAmt-${id}`).parentElement.querySelector(".per");
-        box.hidden = !(id in habit.inc);
-        box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.per === (habit.per[id] || "m")));
+      function paintPer(kind, id) {
+        const box = $(`${kind}Amt-${id}`).parentElement.querySelector(".per");
+        box.hidden = !(id in habit[kind]);
+        box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.per === (habit.per[perKey(kind, id)] || "m")));
       }
-      $("incList").addEventListener("click", (e) => {
+      ["inc", "exp"].forEach((kind) => $(kind + "List").addEventListener("click", (e) => {
         const b = e.target.closest("[data-per]");
         if (!b) return;
         const id = b.closest(".ck-item").dataset.id;
-        habit.per[id] = b.dataset.per;
-        paintPer(id); keep(); renderCheck();
-      });
+        habit.per[perKey(kind, id)] = b.dataset.per;
+        paintPer(kind, id); keep(); renderCheck();
+      }));
 
       function analyse() {
-        const inc = INC.reduce((s, x) => s + monthly(x[0]), 0);
-        const life = total(habit.exp, ids("life")), grow = total(habit.exp, ids("grow")), safe = total(habit.exp, ids("safe"));
+        const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
+        const life = total(ex, ids("life")), grow = total(ex, ids("grow")), safe = total(ex, ids("safe"));
         // Suggested trims: flexible items first, never more than 30% of each
         let excess = Math.max(0, life - inc * 0.6);
-        const cuts = EXP.filter((e) => e[4] && amt(habit.exp, e[0])).map((e) => [e[0], amt(habit.exp, e[0])]).sort((a, b) => b[1] - a[1])
+        const cuts = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((a, b) => b[1] - a[1])
           .map(([id, a]) => { const c = Math.min(excess, Math.round((a * 0.3) / 100) * 100); excess -= c; return [id, Math.round(c)]; }).filter((c) => c[1] > 0);
         const budget = {};
-        ids("life").forEach((id) => { if (amt(habit.exp, id)) budget[id] = amt(habit.exp, id); });
+        ids("life").forEach((id) => { if (amt(ex, id)) budget[id] = amt(ex, id); });
         cuts.forEach(([id, c]) => { budget[id] -= c; });
-        return { inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
+        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
       }
 
       function renderCheck() {
         const a = analyse(), out = a.life + a.grow + a.safe, plan = budgetNow();
         $("incTotal").textContent = `每月 ${fmt(a.inc)}`;
-        INC.forEach(([id]) => {
-          $(`incAmt-${id}`).parentElement.querySelector(".over").textContent = habit.per[id] === "y" && amt(habit.inc, id) ? `平均每個月 ${fmt(monthly(id))}` : "";
-        });
-        const uneven = INC.filter((x) => ["bonus", "trade", "refund", "stock", "interest", "insback", "school"].includes(x[0])).reduce((s, x) => s + monthly(x[0]), 0);
-        $("expTotal").textContent = fmt(out);
-        ids("life").forEach((id) => {
-          const over = amt(habit.exp, id) - amt(plan, id);
-          $(`expAmt-${id}`).parentElement.querySelector(".over").textContent = amt(plan, id) && over > 0 ? `比這個月預算多 ${fmt(over)}` : "";
+        const avg = (kind, id) => (habit.per[perKey(kind, id)] === "y" && amt(habit[kind], id) ? `平均每個月 ${fmt(monthly(kind, id))}` : "");
+        const line = (kind, id, text) => { $(`${kind}Amt-${id}`).parentElement.querySelector(".over").textContent = text; };
+        INC.forEach(([id]) => line("inc", id, avg("inc", id)));
+        guide(a, out);
+        const uneven = INC.filter((x) => ["bonus", "trade", "refund", "stock", "interest", "insback", "school"].includes(x[0])).reduce((s, x) => s + monthly("inc", x[0]), 0);
+        $("expTotal").textContent = `每月 ${fmt(out)}`;
+        ids().forEach((id) => {
+          const over = amt(a.ex, id) - amt(plan, id);
+          line("exp", id, [avg("exp", id), amt(plan, id) && over > 0 ? `比這個月預算多 ${fmt(over)}` : ""].filter(Boolean).join("，"));
         });
         $("ckEmpty").hidden = a.inc > 0;
         $("ckBody").hidden = !(a.inc > 0);
@@ -3013,11 +3036,11 @@
         $("nowPct").textContent = `生活 ${P.life}%、儲蓄投資 ${P.grow}%、保障 ${P.safe}%` + (a.left > 0 ? `、沒安排 ${Math.max(0, 100 - P.life - P.grow - P.safe)}%` : a.left < 0 ? `，超出 ${pc(-a.left)}%` : "");
         const base = Math.max(a.inc, out);
         $("nowBar").innerHTML = [[a.life, "teal"], [a.grow, "lime"], [a.safe, "gold"]].map(([x, c]) => `<i style="width:${(x / base) * 100}%;background:var(--${c})"></i>`).join("");
-        const row = (name, cur, goal, upIsGood) => {
+        const row = (color, name, what, cur, goal, upIsGood) => {
           const d = Math.round(goal - cur), ok = upIsGood ? d <= 0 : d >= 0;
-          return `<div class="ck-row"><b>${name}</b><em class="${ok ? "ok" : "warn"}">${ok ? "OK" : upIsGood ? "再多 " + fmt(d) : "少花 " + fmt(-d)}</em><span>現在 ${fmt(cur)} → 建議${upIsGood ? " " : "最多 "}${fmt(goal)}</span></div>`;
+          return `<div class="ck-row"><b><i class="legend-dot" style="background:var(--${color})"></i>${name}</b><em class="${ok ? "ok" : "warn"}">${ok ? "OK" : upIsGood ? "再多 " + fmt(d) : "少花 " + fmt(-d)}</em><span>現在 ${fmt(cur)} → 建議${upIsGood ? " " : "最多 "}${fmt(goal)}</span><small>${what}</small></div>`;
         };
-        $("ckRows").innerHTML = row("生活", a.life, a.inc * 0.6) + row("儲蓄投資", a.grow, a.inc * 0.3, true) + row("保障", a.safe, a.inc * 0.1, true);
+        $("ckRows").innerHTML = row("teal", "生活", "吃、住、交通、玩樂、還款，花掉就沒有的錢", a.life, a.inc * 0.6) + row("lime", "儲蓄投資", "存起來，或拿去投資的錢", a.grow, a.inc * 0.3, true) + row("gold", "保障", "保險費、看醫生，和為意外先留的錢", a.safe, a.inc * 0.1, true);
 
         const tips = a.cuts.slice(0, 3).map(([id, c]) => `「${NAME[id]}」少花 ${fmt(c)}，預算抓 ${fmt(a.budget[id])}。`);
         const freed = a.cuts.reduce((s, c) => s + c[1], 0);
@@ -3027,13 +3050,50 @@
         }
         const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
         if (a.grow < a.inc * 0.3 && room > 0) tips.push(`發薪日先轉 ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} 到另一個帳戶，再開始花。`);
-        if (amt(habit.exp, "loan")) tips.push("有循環利息或高利率的債，通常先還清，再增加投資。");
+        if (amt(a.ex, "loan")) tips.push("有循環利息或高利率的債，通常先還清，再增加投資。");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`收入裡約 ${Math.round((uneven / a.inc) * 100)}% 不是每個月都會進來（獎金、股利這類）。固定開銷盡量只用每月固定收入來付，這些錢入帳時再存起來。`);
         if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "可以少花的項目不多，先看看房租、貸款這類固定支出能不能調整，或增加收入。" : "維持現在的分法，每個月回來看一次就好。");
         if (!out) tips.push("先填支出，才能給你建議。");
         $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
         $("ckSave").textContent = habit.months[THIS_MONTH] ? `更新 ${now.getMonth() + 1} 月的紀錄` : `存成 ${now.getMonth() + 1} 月的紀錄`;
       }
+
+      // Plain-language status under each step, and what is still missing
+      function guide(a, out) {
+        if (a.inc > 0) $("incAsk").textContent = "";
+        const miss = (kind) => Object.keys(habit[kind]).filter((id) => !amt(habit[kind], id)).length;
+        $("demoOpen").hidden = !!demo || a.inc > 0;
+        const mi = miss("inc"), me = miss("exp");
+        $("incNow").textContent = a.inc > 0 ? `目前每月收入 ${fmt(a.inc)}。還有其他收入就繼續勾，沒有就接著填支出。` : "";
+        $("expNow").textContent = a.inc > 0 ? (a.inc >= out ? `收入 ${fmt(a.inc)}，已填 ${fmt(out)}，還有 ${fmt(a.inc - out)} 沒填到。` + (out ? "想想看有沒有漏掉的，沒有就看結果。" : "") : `收入 ${fmt(a.inc)}，已填 ${fmt(out)}，花的比賺的多 ${fmt(out - a.inc)}。`) : "";
+        $("ckMiss").textContent = mi + me ? `有 ${mi + me} 項勾了但沒填金額，先當成 0 來算。` : "";
+        $("ckBack").dataset.step = a.inc > 0 ? 2 : 1;
+        $("ckBack").textContent = a.inc > 0 ? "回去改支出" : "去填收入";
+        document.querySelectorAll("#ckSteps button").forEach((b) => b.classList.toggle("done", (b.dataset.step === "1" && a.inc > 0) || (b.dataset.step === "2" && out > 0)));
+        document.querySelectorAll("details.grp").forEach((d) => {
+          const n = d.querySelectorAll(".ck-pick input:checked").length, s = d.querySelector("small[data-eg]");
+          s.textContent = n ? `已勾 ${n} 項` : s.dataset.eg;
+          s.classList.toggle("has", n > 0);
+        });
+      }
+
+      // Example person, shown without touching the visitor's own data
+      function showDemo(on) {
+        if (on === !!demo) return;
+        if (on) {
+          demo = habit;
+          habit = { ...blank(), inc: { salary: 36000, bonus: 48000 }, per: { bonus: "y", e_ins: "y" }, exp: { home: 10000, bill: 1000, tele: 700, food: 8000, move: 1500, eat: 3500, shop: 3000, fun: 1500, ins: 18000, save: 3000 } };
+        } else { habit = demo; demo = null; }
+        $("demoBar").hidden = !on;
+        $("demoOpen").hidden = on;
+        document.querySelector(".ck-actions").hidden = on;
+        document.querySelector(".ck-privacy").hidden = on;
+        drawCheck();
+        setStep(on ? 3 : 1);
+        scrollTo(0, 0);
+      }
+      $("demoOpen").addEventListener("click", () => showDemo(true));
+      $("demoClose").addEventListener("click", () => showDemo(false));
 
       function renderHabitNote() {
         const often = oftenOver(), p = past(), el = $("habitNote");
@@ -3049,10 +3109,19 @@
       }
       $("check-view").addEventListener("click", (e) => {
         const b = e.target.closest("[data-step]");
-        if (b) { setStep(b.dataset.step); scrollTo(0, 0); }
+        if (!b) return;
+        // From income, ask for one amount before moving on
+        if (b.classList.contains("ck-next") && b.dataset.step === "2" && !analyse().inc) {
+          $("incAsk").textContent = Object.keys(habit.inc).length ? "勾好了，再把金額填上就可以下一步。" : "先勾一項收入，例如「薪水」，再填金額。";
+          const first = document.querySelector("#incList .ck-item input:checked");
+          if (first) first.closest(".ck-item").querySelector(".text-input").focus();
+          return;
+        }
+        setStep(b.dataset.step); scrollTo(0, 0);
       });
       $("ckSave").addEventListener("click", () => {
-        habit.months[THIS_MONTH] = { inc: { ...habit.inc }, exp: { ...habit.exp }, budget: analyse().budget };
+        const a0 = analyse();
+        habit.months[THIS_MONTH] = { inc: { ...habit.inc }, exp: a0.ex, budget: a0.budget };
         keep(); renderCheck();
         showToast("存好了！下個月會用這次的預算提醒你");
       });
@@ -3108,7 +3177,9 @@
           if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
         });
         if (name === "home") { fitMoney(); renderHome(); }
+        showDemo(false);
         if (name === "check") drawCheck();
+        $("quickShareTop").hidden = name !== "allocator" && name !== "compound";
         if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
         if (name === "tools") renderTool();
         if (first) return;
