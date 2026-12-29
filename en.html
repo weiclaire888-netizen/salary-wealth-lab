@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wealth Lab — split your pay, see it grow</title>
-  <meta name="claude:search" content="An income and spending check with a pay-splitting tool. Tick your monthly income and spending, see where the money goes, compare it with a 6/3/1 split, and try calculators for compounding, savings goals, emergency funds, debt payoff and a savings log. Black with neon green, made for beginners." />
+  <title>Leeway — keep a little room in every pay</title>
+  <link rel="icon" href="img/plant.webp" type="image/webp" />
+  <meta name="claude:search" content="An income and spending check with a pay-splitting tool. Tick your monthly income and spending, see where the money goes, compare it with a 6/3/1 split, and try calculators for compounding, savings goals, emergency funds, debt payoff and a savings log. Light background, deep green and friendly pictures, made for beginners." />
   <meta name="description" content="Split your pay, check your spending and see how regular saving grows. Practise 50/30/20, 6/3/1, 3/3/3 or your own split." />
   <link rel="alternate" hreflang="en" href="en.html" />
   <link rel="alternate" hreflang="zh-Hant" href="index.html" />
@@ -12,22 +13,22 @@
     .hero-title { letter-spacing: -0.02em; }
     body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "PingFang TC", "Noto Sans TC", sans-serif; overflow-wrap: break-word; }
     :root {
-      color-scheme: dark;
-      --bg: #050605;
-      --bg-elevated: #0c0f0c;
-      --bg-panel: #101410;
-      --bg-panel-2: #151a14;
-      --text: #f4f2ea;
-      --muted: #9aa195;
-      --line: rgba(244, 242, 234, 0.13);
-      --line-strong: rgba(244, 242, 234, 0.28);
-      --lime: #c8ff3e;
-      --lime-dim: rgba(200, 255, 62, 0.14);
-      --gold: #f5c84c;
-      --gold-dim: rgba(245, 200, 76, 0.14);
-      --teal: #4be3b5;
-      --coral: #ff6b57;
-      --coral-dim: rgba(255, 107, 87, 0.14);
+      color-scheme: light;
+      --bg: #f3f5f1;
+      --bg-elevated: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-panel-2: #eaeee7;
+      --text: #17332d;
+      --muted: #5a6a64;
+      --line: rgba(23, 51, 45, 0.13);
+      --line-strong: rgba(23, 51, 45, 0.28);
+      --lime: #1f5a4b;
+      --lime-dim: rgba(31, 90, 75, 0.14);
+      --gold: #946520;
+      --gold-dim: rgba(148, 101, 32, 0.14);
+      --teal: #4a7196;
+      --coral: #b5452f;
+      --coral-dim: rgba(181, 69, 47, 0.14);
       --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
@@ -57,7 +58,7 @@
       left: 0;
       right: 0;
       z-index: 100;
-      background: rgba(5, 6, 5, 0.68);
+      background: rgba(255, 255, 255, 0.68);
       border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
@@ -113,7 +114,7 @@
     }
     .nav-cta:hover {
       border-color: var(--lime);
-      color: #050605;
+      color: #ffffff;
       background: var(--lime);
     }
 
@@ -142,8 +143,8 @@
       z-index: 2;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(5,6,5,0.82) 0%, rgba(5,6,5,0.48) 55%, rgba(5,6,5,0.86) 100%),
-        linear-gradient(180deg, rgba(5,6,5,0.6) 0%, transparent 25%, transparent 72%, #050605 100%);
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 255, 255,0.82) 0%, rgba(255, 255, 255,0.48) 55%, rgba(255, 255, 255,0.86) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255,0.6) 0%, transparent 25%, transparent 72%, #ffffff 100%);
     }
     .hero-content {
       position: relative;
@@ -156,8 +157,8 @@
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      border: 1px solid rgba(200,255,62,0.38);
-      background: rgba(12, 16, 11, 0.78);
+      border: 1px solid rgba(31, 90, 75,0.38);
+      background: rgba(255, 255, 255, 0.78);
       padding: 0.42rem 0.95rem;
       font-family: var(--font-mono);
       font-size: 0.8125rem;
@@ -180,23 +181,23 @@
       line-height: 1.08;
       letter-spacing: -0.025em;
       margin-bottom: 1.4rem;
-      text-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      text-shadow: 0 10px 40px rgba(0, 0, 0,0.8);
       animation: fadeUp 0.8s 0.08s ease both;
     }
     .hero-title .accent {
       color: var(--lime);
-      text-shadow: 0 0 28px rgba(200,255,62,0.34);
+      text-shadow: 0 0 28px rgba(31, 90, 75,0.34);
     }
     .hero-quote {
       font-size: clamp(1.1rem, 2.3vw, 1.45rem);
       font-weight: 500;
       line-height: 1.7;
-      color: #e8e6dc;
+      color: #2b423b;
       max-width: 720px;
       margin: 0 auto 1rem;
       padding: 1.15rem 1.4rem;
       border-left: 3px solid var(--gold);
-      background: rgba(8, 10, 8, 0.62);
+      background: rgba(255, 255, 255, 0.62);
       text-align: left;
       animation: fadeUp 0.85s 0.18s ease both;
     }
@@ -217,7 +218,7 @@
     }
     .btn-primary {
       background: var(--lime);
-      color: #050605;
+      color: #ffffff;
       border: 1px solid var(--lime);
       padding: 0.92rem 1.75rem;
       font-weight: 800;
@@ -230,10 +231,10 @@
     }
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(200,255,62,0.32);
+      box-shadow: 0 10px 30px rgba(31, 90, 75,0.32);
     }
     .btn-ghost {
-      background: rgba(12, 15, 12, 0.72);
+      background: rgba(255, 255, 255, 0.72);
       color: var(--text);
       border: 1px solid var(--line-strong);
       padding: 0.92rem 1.55rem;
@@ -262,7 +263,7 @@
     }
     .ctrl-chip {
       border: 1px solid var(--line-strong);
-      background: rgba(5, 6, 5, 0.78);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--text);
       font-size: 0.8125rem;
       font-family: var(--font-mono);
@@ -290,7 +291,7 @@
       overflow: hidden;
       border-bottom: 1px solid var(--line);
       background: var(--lime);
-      color: #050605;
+      color: #ffffff;
       padding: 0.72rem 0;
       font-weight: 900;
       font-size: 0.92rem;
@@ -373,7 +374,7 @@
     }
     .salary-input-wrap:focus-within {
       border-color: var(--lime);
-      box-shadow: 0 0 0 3px rgba(200,255,62,0.14);
+      box-shadow: 0 0 0 3px rgba(31, 90, 75,0.14);
     }
     .currency-prefix {
       font-family: var(--font-mono);
@@ -419,7 +420,7 @@
       appearance: none;
       width: 100%;
       height: 5px;
-      background: #232a21;
+      background: #cdd5ca;
       outline: none;
       cursor: pointer;
       margin: 0.65rem 0;
@@ -430,21 +431,21 @@
       width: 18px;
       height: 18px;
       background: var(--lime);
-      border: 2px solid #050605;
+      border: 2px solid #ffffff;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(200,255,62,0.5);
+      box-shadow: 0 0 12px rgba(31, 90, 75,0.5);
     }
     input[type="range"]::-moz-range-thumb {
       width: 18px;
       height: 18px;
       background: var(--lime);
-      border: 2px solid #050605;
+      border: 2px solid #ffffff;
       border-radius: 0;
       cursor: pointer;
     }
-    input[type="range"].gold::-webkit-slider-thumb { background: var(--gold); box-shadow: 0 0 12px rgba(245,200,76,0.45); }
-    input[type="range"].teal::-webkit-slider-thumb { background: var(--teal); box-shadow: 0 0 12px rgba(75,227,181,0.45); }
-    input[type="range"].coral::-webkit-slider-thumb { background: var(--coral); box-shadow: 0 0 12px rgba(255,107,87,0.45); }
+    input[type="range"].gold::-webkit-slider-thumb { background: var(--gold); box-shadow: 0 0 12px rgba(148, 101, 32,0.45); }
+    input[type="range"].teal::-webkit-slider-thumb { background: var(--teal); box-shadow: 0 0 12px rgba(74, 113, 150,0.45); }
+    input[type="range"].coral::-webkit-slider-thumb { background: var(--coral); box-shadow: 0 0 12px rgba(181, 69, 47,0.45); }
 
     /* Rule Selector */
     .rule-grid {
@@ -497,7 +498,7 @@
       height: 18px;
       display: flex;
       overflow: hidden;
-      background: #1a2019;
+      background: #dfe4dc;
       margin: 1.15rem 0 1.4rem;
       border: 1px solid var(--line);
     }
@@ -596,7 +597,7 @@
     }
     .meter-track {
       height: 10px;
-      background: #1c221b;
+      background: #dfe4dc;
       margin: 0.8rem 0;
       overflow: hidden;
     }
@@ -668,7 +669,7 @@
     .chart-tooltip {
       position: absolute;
       pointer-events: none;
-      background: rgba(12, 16, 11, 0.95);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--lime);
       padding: 0.6rem 0.8rem;
       font-size: 0.8125rem;
@@ -694,7 +695,7 @@
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.65rem 0.85rem;
-      border: 1px solid rgba(200,255,62,0.28);
+      border: 1px solid rgba(31, 90, 75,0.28);
       background: var(--lime-dim);
       font-size: 0.875rem;
       margin-bottom: 1.15rem;
@@ -781,7 +782,7 @@
     }
     .engine-meta {
       font-size: 0.875rem;
-      color: #d8d6cc;
+      color: #40524c;
       border-top: 1px dashed var(--line);
       padding-top: 0.75rem;
       margin-bottom: 1.2rem;
@@ -801,7 +802,7 @@
     }
     .google-link:hover {
       background: var(--lime);
-      color: #050605;
+      color: #ffffff;
       border-color: var(--lime);
     }
 
@@ -862,7 +863,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--lime);
-      color: #050605;
+      color: #ffffff;
       font-weight: 800;
       font-size: 0.875rem;
       padding: 0.7rem 1.3rem;
@@ -901,7 +902,7 @@
 
     /* ===== UX layer: focus, touch, small screens, reduced motion ===== */
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-    .skip { position: fixed; left: 1rem; top: -80px; z-index: 300; background: var(--lime); color: #050605; padding: 0.75rem 1rem; font-weight: 800; }
+    .skip { position: fixed; left: 1rem; top: -80px; z-index: 300; background: var(--lime); color: #ffffff; padding: 0.75rem 1rem; font-weight: 800; }
     .skip:focus { top: 10px; }
     .tool { scroll-margin-top: 76px; }
     .grid-2 > *, .practice-grid > * { min-width: 0; }
@@ -917,8 +918,8 @@
 
     /* 44px hit area, 6px visible track */
     input[type="range"] { height: 44px; margin: 0; background: transparent; touch-action: pan-y; }
-    input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: #3a4437; }
-    input[type="range"]::-moz-range-track { height: 6px; background: #3a4437; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: #cdd5ca; }
+    input[type="range"]::-moz-range-track { height: 6px; background: #cdd5ca; }
     input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
     input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
     input[type="range"].gold::-moz-range-thumb { background: var(--gold); }
@@ -955,10 +956,10 @@
       .bottom-nav {
         display: grid; grid-template-columns: repeat(4, 1fr);
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
-        background: rgba(5, 6, 5, 0.95); border-top: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.95); border-top: 1px solid var(--line-strong);
         padding-bottom: env(safe-area-inset-bottom);
       }
-      .bottom-nav a { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.8125rem; color: #c4c9bf; }
+      .bottom-nav a { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.8125rem; color: #40524c; }
       .bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
       .bottom-nav a[aria-current] { color: var(--lime); font-weight: 800; box-shadow: inset 0 3px 0 var(--lime); }
       .toast { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 2rem); }
@@ -994,7 +995,7 @@
     .tool-in .field { flex: none; }
     .tool-in b { color: var(--lime); font-family: var(--font-mono); }
     .tool-out { background: var(--bg); border: 1px solid var(--line); padding: 1.25rem; align-self: start; }
-    .tool-out p { color: #c4c9bf; }
+    .tool-out p { color: #40524c; }
     .tool-out .big { font: 900 clamp(1.7rem, 4vw, 2.4rem)/1.2 var(--font-mono); color: var(--lime); margin: 0.2rem 0 0.7rem; overflow-wrap: anywhere; }
     .tool-out .verdict { color: var(--teal); }
     .tool-out .verdict.warn { color: var(--gold); }
@@ -1004,8 +1005,8 @@
     .months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
     .months button { min-height: 62px; border: 1px solid var(--line-strong); background: var(--bg-panel); color: var(--text); font-size: 0.95rem; cursor: pointer; }
     .months button span { display: block; font-size: 0.8125rem; color: var(--muted); }
-    .months button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: #050605; font-weight: 800; }
-    .months button[aria-pressed="true"] span { color: #24300a; }
+    .months button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: #ffffff; font-weight: 800; }
+    .months button[aria-pressed="true"] span { color: #dcebe5; }
     .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.75rem; margin-bottom: 1rem; }
     .bar-row b { font-family: var(--font-mono); white-space: nowrap; }
     .bar-row i { grid-column: 1 / -1; height: 14px; }
@@ -1030,13 +1031,13 @@
     .hero-title { font-size: clamp(1.75rem, 5.2vw, 4rem); line-height: 1.25; }
     .hero-title .accent { white-space: normal; }
     .hero .ctrl-chip { margin-top: 1.25rem; }
-    .topbar { background: #080a08; }
+    .topbar { background: #ffffff; }
     .nav-links a[aria-current] { color: var(--lime); font-weight: 800; }
     .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--lime); margin-bottom: 0.75rem; }
 
     .ba { display: grid; grid-template-columns: 1fr 1.15fr; margin: 1.5rem 0; }
     .ba-col { padding: 1.4rem; background: var(--bg-panel); color: var(--muted); }
-    .ba-col.after { background: var(--lime); color: #050605; }
+    .ba-col.after { background: var(--lime); color: #ffffff; }
     .ba-col h3 { font-size: 1.15rem; margin-bottom: 0.7rem; }
     .ba-col ul { list-style: none; }
     .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
@@ -1061,27 +1062,47 @@
     .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
     .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
     .ck-steps { display: none; }
+    .pic { display: block; width: 44px; height: 44px; flex: none; object-fit: contain; }
+    .hero-pics { display: flex; justify-content: center; gap: 0.6rem; margin: 0.4rem 0 1.4rem; } .hero-pics .pic { width: clamp(56px, 15vw, 92px); height: auto; }
+    .ba-col li { display: flex; align-items: center; gap: 0.8rem; font-size: 1.0625rem; } .ba-col li .pic { width: 52px; height: 52px; }
+    .path li { display: flex; align-items: center; gap: 1.1rem; min-height: 112px; } .path li .pic { width: 84px; height: 84px; }
+    .mood { display: flex; align-items: center; gap: 1rem; } .mood .pic { width: 84px; height: 84px; }
+    .ck-pick .pic { width: 40px; height: 40px; } .ck-pick { min-height: 56px; font-size: 1.0625rem; } .ck-pick small:empty { display: none; }
+    details.grp > summary { min-height: 72px; justify-content: flex-start; } details.grp > summary::after { margin-left: auto; } details.grp > summary > .pic { width: 48px; height: 48px; }
+    details.grp > summary b { font-size: 1.125rem; } details.grp > summary small:empty { display: none; }
+    .minis { display: flex; gap: 3px; margin-top: 2px; } .minis .pic { width: 22px; height: 22px; opacity: 0.85; } details.grp[open] .minis { display: none; }
+    .adv { grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.8rem; } .adv > .pic { grid-row: 1 / 3; } .adv.sub > .pic { width: 34px; height: 34px; }
+    .adv > span { grid-column: 2 / -1; } .adv em { grid-column: 3; }
+    .plan li { align-items: center; justify-content: flex-start; } .plan li b { margin-left: auto; }
+    .alloc-left .pic { width: 46px; height: 46px; margin-right: 0.2rem; } .alloc-left { align-items: center; } .alloc-hint { display: none; }
+    .tool-tabs .rule-btn { display: flex; align-items: center; gap: 0.6rem; min-height: 68px; } .tool-tabs .pic { width: 42px; height: 42px; }
+    .tool-tabs .rule-btn > div { min-width: 0; }
+    details.engine-card > summary { justify-content: flex-start; } details.engine-card > summary::after { margin-left: auto; } .engine-card summary .pic { width: 60px; height: 60px; }
+    .step-card .pic { width: 64px; height: 64px; margin-bottom: 0.6rem; }
+    .last .pic { width: 96px; height: 96px; margin: 0 auto 0.6rem; }
+    .next .pic { width: 64px; height: 64px; }
+    #advHow { margin: 1rem 0 0; } #advHow ol { padding-top: 0.6rem; }
     .vs { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem 0.8rem; align-items: center; margin: 1.1rem 0; } .vs i { height: 20px; background: var(--lime); } .vs b { font-family: var(--font-mono); text-align: right; }
     .ck-advice > h4 { text-wrap: balance; font-size: 1.35rem !important; color: var(--lime); line-height: 1.35; } .ck details.fold { margin-bottom: 0.9rem; } .ck-advice h5 { font-size: 1.05rem; margin: 1.2rem 0 0.2rem; } .ck-advice ol { padding-left: 1.4rem; }
     #advRows { margin-top: 0.8rem; }
     .adv { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line-strong); }
-    .adv > b { font-size: 1.0625rem; } .adv > span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.9375rem; color: #c4c9bf; } .adv strong { color: var(--text); font-size: 1.1rem; }
+    .adv > b { font-size: 1.0625rem; } .adv > span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.9375rem; color: #40524c; } .adv strong { color: var(--text); font-size: 1.1rem; }
     .adv em { grid-column: 2; grid-row: 1; font-style: normal; font-weight: 800; color: var(--muted); white-space: nowrap; } .adv em.less { color: var(--gold); } .adv em.more { color: var(--teal); }
     .adv.sub { padding: 0.5rem 0 0.5rem 1rem; border-top: 1px dashed var(--line); } .adv.sub > b { font-weight: 500; font-size: 1rem; } .adv.sub strong { font-size: 1rem; }
     #planAdvice { background: var(--bg-panel); padding: 1.2rem 1.4rem; margin-bottom: 1rem; } #planAdvice[hidden], .rule-btn[hidden] { display: none; } #planAdvice ul { padding-left: 1.2rem; margin-top: 0.4rem; } #planAdvice li { padding: 0.25rem 0; }
     #trail { padding: 84px 0 0; } #trail[hidden] { display: none; }
-    #trail p { color: #c4c9bf; } #trail b { color: var(--lime); }
-    .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #2b332a; } .trail-bar i.did { background: var(--lime); }
+    #trail p { color: #40524c; } #trail b { color: var(--lime); }
+    .trail-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.5rem; } .trail-bar i { height: 6px; background: #d5dbd2; } .trail-bar i.did { background: var(--lime); }
     main > section.block.step-page { padding-top: 28px; }
-    .next { background: var(--lime); color: #050605; margin-top: 2rem; padding: 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
-    .next p { font-size: 1.125rem; font-weight: 700; flex: 1 1 260px; } .next .btn-primary { background: #050605; color: var(--lime); border-color: #050605; }
+    .next { background: var(--lime); color: #ffffff; margin-top: 2rem; padding: 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+    .next p { font-size: 1.125rem; font-weight: 700; flex: 1 1 260px; } .next .btn-primary { background: #ffffff; color: var(--lime); border-color: #ffffff; }
     .carry { background: var(--lime-dim); padding: 0.75rem 1rem; margin-bottom: 1rem; } .carry[hidden] { display: none; }
-    .path-lead { color: #c4c9bf; max-width: 42rem; margin-top: 0.6rem; }
+    .path-lead { color: #40524c; max-width: 42rem; margin-top: 0.6rem; }
     .path { list-style: none; counter-reset: p; margin-top: 1.8rem; }
     .path li { counter-increment: p; position: relative; padding: 0 0 2.4rem 4.2rem; }
-    .path li::before { content: counter(p); position: absolute; left: 0; top: -0.2rem; width: 46px; height: 46px; background: var(--lime); color: #050605; display: grid; place-items: center; font: 900 1.4rem/1 var(--font-mono); }
+    .path li::before { content: counter(p); position: absolute; left: 0; top: -0.2rem; width: 46px; height: 46px; background: var(--lime); color: #ffffff; display: grid; place-items: center; font: 900 1.4rem/1 var(--font-mono); }
     .path li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 46px; bottom: 0; width: 4px; background: var(--lime); }
-    .path h3 { font-size: 1.35rem; margin-bottom: 0.35rem; } .path p { max-width: 40rem; color: #d8dbd2; } .path b { color: var(--lime); }
+    .path h3 { font-size: 1.35rem; margin-bottom: 0.35rem; } .path p { max-width: 40rem; color: #2b423b; } .path b { color: var(--lime); }
     .path .stacked-bar { height: 20px; max-width: 40rem; margin: 0.8rem 0 0.2rem; } .path .stacked-bar i { display: block; height: 100%; }
     .plan { list-style: none; background: var(--bg-panel); padding: 0.4rem 1.4rem; margin-bottom: 1rem; }
     .plan li { display: flex; justify-content: space-between; gap: 0.2rem 1.5rem; flex-wrap: wrap; padding: 0.9rem 0; border-bottom: 1px solid var(--line); } .plan li:last-child { border: 0; }
@@ -1090,22 +1111,22 @@
     .how { list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.4rem; }
     .how li { counter-increment: n; display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.9rem; }
     .how li::before { content: counter(n); grid-row: span 2; font: 900 2.6rem/1 var(--font-mono); color: var(--lime); }
-    .how b { font-size: 1.15rem; } .how span { color: #c4c9bf; }
+    .how b { font-size: 1.15rem; } .how span { color: #40524c; }
     .peek { display: grid; grid-template-columns: 1.3fr 1fr; background: var(--bg-panel); margin-top: 1.4rem; }
     .peek > div { padding: 1.5rem; } .peek-who { color: var(--muted); }
     .peek-big { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 900; color: var(--gold); line-height: 1.35; text-wrap: balance; }
     .peek-do { background: var(--bg-panel-2); } .peek-do h3 { margin-bottom: 0.5rem; } .peek-do ul { padding-left: 1.2rem; margin-bottom: 0.8rem; } .peek-do li { padding: 0.2rem 0; }
     .peek-do b { color: var(--lime); font-family: var(--font-mono); font-size: 1.2rem; } .peek-do button { margin-top: 1rem; }
     .can { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; margin: 1rem 0 1.5rem; }
-    .can div { border-top: 1px solid var(--line-strong); padding: 1.1rem 0; } .can dt { font-weight: 800; font-size: 1.0625rem; } .can dd { color: #c4c9bf; }
-    .faq { margin-top: 1rem; } .faq details.fold { margin-top: 0.5rem; } .faq p { padding: 0.9rem 1.1rem; color: #c4c9bf; max-width: 42rem; }
-    .last { background: var(--lime); color: #050605; padding: 2.4rem 1.5rem; margin-top: 3.5rem; text-align: center; } .last .btn-primary { background: #050605; color: var(--lime); border-color: #050605; margin-top: 1.2rem; }
+    .can div { border-top: 1px solid var(--line-strong); padding: 1.1rem 0; } .can dt { font-weight: 800; font-size: 1.0625rem; } .can dd { color: #40524c; }
+    .faq { margin-top: 1rem; } .faq details.fold { margin-top: 0.5rem; } .faq p { padding: 0.9rem 1.1rem; color: #40524c; max-width: 42rem; }
+    .last { background: var(--lime); color: #ffffff; padding: 2.4rem 1.5rem; margin-top: 3.5rem; text-align: center; } .last .btn-primary { background: #ffffff; color: var(--lime); border-color: #ffffff; margin-top: 1.2rem; }
     @media (max-width: 960px) { .how, .peek { grid-template-columns: minmax(0, 1fr); } .can { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .can { grid-template-columns: minmax(0, 1fr); } .can div { padding: 0.9rem 0; } .peek > div { padding: 1.1rem; } }
     .ck .text-input:focus-visible { outline-offset: 0; }
     .ck-verdict { text-wrap: balance; }
     @media (min-width: 961px) { .ck-backrow { display: none; } }
-    .ck-how { color: #c4c9bf; margin-bottom: 0.6rem; }
+    .ck-how { color: #40524c; margin-bottom: 0.6rem; }
     .ck-now { color: var(--teal); margin-top: 0.8rem; } .ck-now:empty { display: none; }
     .ck-row small { grid-column: 1 / -1; color: var(--muted); font-size: 0.875rem; }
     details.grp > summary small.has { color: var(--lime); }
@@ -1128,11 +1149,11 @@
     .ck-verdict.warn { color: var(--gold); } .ck-verdict.bad { color: var(--coral); }
     .ck-bars { margin: 1.4rem 0 0.5rem; }
     .ck-bars p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; }
-    .ck-bars p span { color: #c4c9bf; font-size: 0.9375rem; }
+    .ck-bars p span { color: #40524c; font-size: 0.9375rem; }
     .ck-bars .stacked-bar { height: 26px; margin: 0.4rem 0 1.1rem; }
     .ck-bars i { display: block; height: 100%; }
     .ck-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
-    .ck-row b { font-size: 1rem; } .ck-row span { color: #c4c9bf; font-family: var(--font-mono); font-size: 0.9375rem; }
+    .ck-row b { font-size: 1rem; } .ck-row span { color: #40524c; font-family: var(--font-mono); font-size: 0.9375rem; }
     .ck-row em { font-style: normal; font-weight: 800; text-align: right; } .ck-row em.warn { color: var(--gold); } .ck-row em.ok { color: var(--teal); }
     .ck-advice { background: var(--bg); padding: 1.2rem; margin: 0.8rem 0 1.2rem; }
     .ck-advice h4 { font-size: 1.05rem; margin-bottom: 0.4rem; } .ck-advice ul { padding-left: 1.2rem; } .ck-advice li { padding: 0.25rem 0; }
@@ -1165,7 +1186,7 @@
       .ck-steps button { min-height: 48px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 1rem; }
       .ck-steps button.done::after { content: " ✓"; color: var(--lime); }
       .ck-steps button.done[aria-pressed="true"]::after { color: inherit; }
-      .ck-steps button[aria-pressed="true"] { background: var(--lime); color: #050605; font-weight: 800; border-color: var(--lime); }
+      .ck-steps button[aria-pressed="true"] { background: var(--lime); color: #ffffff; font-weight: 800; border-color: var(--lime); }
       .ck-actions > * { width: 100%; }
     }
     @media (max-width: 560px) {
@@ -1180,6 +1201,37 @@
     .nav-cta, .brand { white-space: nowrap; }
     @media (max-width: 560px) { .topbar-inner { gap: 0.5rem; } .nav-cta { padding: 0.42rem 0.65rem; } }
     @media (max-width: 560px) { #trail { padding-top: 76px; } .next .btn-primary { width: 100%; } .path li { padding-left: 3.6rem; } }
+    @media (min-width: 961px) { .tool-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .path li { padding-left: 3.4rem; gap: 0.8rem; } .path li .pic { width: 68px; height: 68px; } .mood .pic { width: 68px; height: 68px; } .ba-col li { flex-direction: column; text-align: center; gap: 0.2rem; } .ba-col h3 { text-align: center; } .tool-tabs span { display: none; } .tool-tabs .rule-btn { padding: 0.5rem; } .next { justify-content: center; } .next p { flex-basis: 150px; } }
+
+    /* ===== Finish: soft corners, quiet type, no glow ===== */
+    :root { --font-mono: var(--font-sans); }
+    .mono, .num, .big, .alloc-val, .buffer-big, input { font-variant-numeric: tabular-nums; }
+    h1, h2, h3, .hero-title, .brand, .btn-primary, .btn-ghost { font-weight: 700 !important; letter-spacing: 0 !important; text-shadow: none !important; }
+    .hero-title { line-height: 1.3; font-size: clamp(1.8rem, 4.2vw, 3.2rem); } .hero-title .accent { text-shadow: none; }
+    main > section.hero.on { border-bottom: 0; background: #dfe8e0; }
+    .topbar { border-bottom-color: rgba(23, 51, 45, 0.1); }
+    .brand-mark { border: 0; background: none; width: 34px; height: 34px; } .brand-mark img { width: 34px; height: 34px; display: block; } .brand { font-size: 1.2rem; }
+    .panel, .panel.tool, .practice-box, .ba-calc, .step-card, .engine-card, .search-box, .habit-note, .carry, .plan, #planAdvice, .next, .last, .terms, .ck-advice, .tool-out, .kpi-card, .chart-shell, .buffer-meter, .real-line, details.fold > summary { border-radius: 16px; }
+    .panel, .practice-box, .step-card, .engine-card, .plan, .ba-calc, #planAdvice, .terms { border-color: transparent; box-shadow: 0 1px 2px rgba(23, 51, 45, 0.05), 0 8px 24px rgba(23, 51, 45, 0.06); }
+    .btn-primary, .btn-ghost, .nav-cta, .ctrl-chip, .chip, .rule-btn, .exp-btn, .text-input, .salary-input-wrap, .sync-row, .table-toggle, .google-link, .months button, .per button, .ck-steps button { border-radius: 12px; }
+    .btn-primary:hover, .btn-ghost:hover { box-shadow: 0 6px 18px rgba(31, 90, 75, 0.2); }
+    .panel-title, .step-card .tag, .risk-badge { letter-spacing: 0; text-transform: none; font-size: 0.9375rem; } .risk-badge { border-radius: 8px; font-size: 0.8125rem; }
+    .ba { gap: 0; border-radius: 16px; overflow: hidden; } .stacked-bar { border: 0; border-radius: 99px; } .vs i { border-radius: 99px; } .trail-bar i, .meter-track { border-radius: 99px; }
+    .path li::before { border-radius: 50%; } .path li:not(:last-child)::after { width: 2px; left: 22px; opacity: 0.35; }
+    .ck-advice { background: #eef3ee; } .ck-steps button { background: #fff; }
+    .bottom-nav { background: #fff; } .toast { border-radius: 12px; }
+    input[type="range"]::-webkit-slider-thumb { border-radius: 50%; box-shadow: 0 1px 4px rgba(23, 51, 45, 0.35) !important; } input[type="range"]::-moz-range-thumb { border-radius: 50%; }
+    input[type="range"]::-webkit-slider-runnable-track { border-radius: 99px; }
+    .search-box, .engine-card:hover { border-color: transparent; background: #fff; }
+    .topbar .lang { min-width: 44px; }
+    h2, .ck-advice > h4, .ck-verdict { word-break: keep-all; overflow-wrap: anywhere; }
+    .adv > .pic { grid-column: 1; grid-row: 1 / 3; } .adv > b { grid-column: 2; grid-row: 1; } .adv > em { grid-column: 3 !important; grid-row: 1 !important; } .adv > span { grid-column: 2 / -1 !important; grid-row: 2; }
+    .plan li { display: grid; grid-template-columns: auto 1fr auto; gap: 0 0.9rem; } .plan li b { text-align: right; }
+    @media (max-width: 560px) { .plan li b { grid-column: 2 / -1; text-align: left; margin: 0; } .plan li .pic { grid-row: 1 / 3; } }
+    .adv { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 0.7rem !important; } .risk-badge { display: inline-block; }
+    .adv b { overflow-wrap: normal; } .adv strong { white-space: nowrap; }
+    @media (max-width: 560px) { .panel.ck { padding: 1rem 0.85rem; } .ck .ck-advice { padding: 1rem 0.8rem; } .adv { grid-template-columns: auto minmax(min-content, 1fr) auto !important; column-gap: 0.55rem !important; } .adv > .pic { width: 38px; height: 38px; } .adv.sub { padding-left: 0.3rem; } .adv > em { font-size: 0.9375rem; white-space: normal !important; text-align: right; max-width: 8.2em; } .adv strong { font-size: 1rem; } }
     @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1195,8 +1247,8 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#home" class="brand">
-        <span class="brand-mark">$</span>
-        <span>Wealth Lab</span>
+        <span class="brand-mark"><img src="img/plant.webp" alt="" width="256" height="256" /></span>
+        <span>Leeway</span>
       </a>
       <nav class="nav-links" aria-label="Main menu">
         <a href="#home">Home</a>
@@ -1215,16 +1267,14 @@
 
   <!-- Home -->
   <section class="hero" id="top" data-view="home">
-    <canvas id="moneyCanvas" aria-hidden="true"></canvas>
-    <div class="hero-vignette"></div>
     <div class="hero-content">
       <h1 class="hero-title">Before: checking what's left.<br /><span class="accent"><span>Now: knowing</span> <span>what you can save.</span></span></h1>
-      <p class="hero-sub">Tick your income and spending. See where the money goes and what to change next month.<br />No sign-up. Rough numbers are fine.</p>
+      <p class="hero-sub">Tick your income and spending, and know how to split next month.</p>
+      <div class="hero-pics" aria-hidden="true"><img class="pic" src="img/cash.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/pig.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /></div>
       <div class="hero-actions">
         <a href="#check" class="btn-primary" id="heroGo">Start with step 1</a>
         <a href="#allocator" class="btn-ghost">Just split my pay</a>
       </div>
-      <button class="ctrl-chip" id="toggleAnimBtn">Pause background</button>
     </div>
   </section>
 
@@ -1234,11 +1284,11 @@
       <div class="ba">
         <div class="ba-col">
           <h3>Before</h3>
-          <ul><li>The money's gone and you only notice at month end</li><li>You want to save but don't know how much</li><li>Spending always feels a bit guilty</li><li>Goals stay at “someday”</li></ul>
+          <ul><li><img class="pic" src="img/gone.webp" alt="" width="256" height="256" loading="lazy" /><span>Money gone by month end</span></li><li><img class="pic" src="img/shrug.webp" alt="" width="256" height="256" loading="lazy" /><span>No idea how much to save</span></li><li><img class="pic" src="img/guilty.webp" alt="" width="256" height="256" loading="lazy" /><span>Guilty about spending</span></li><li><img class="pic" src="img/later.webp" alt="" width="256" height="256" loading="lazy" /><span>Goals keep slipping</span></li></ul>
         </div>
         <div class="ba-col after">
           <h3>After</h3>
-          <ul><li>Your pay is split on payday</li><li>You know how much to save each month</li><li>You know what's safe to spend</li><li>You can work out when you'll reach a goal</li></ul>
+          <ul><li><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><span>Split on payday</span></li><li><img class="pic" src="img/target.webp" alt="" width="256" height="256" loading="lazy" /><span>Know how much to save</span></li><li><img class="pic" src="img/calm.webp" alt="" width="256" height="256" loading="lazy" /><span>Spend without worry</span></li><li><img class="pic" src="img/flag.webp" alt="" width="256" height="256" loading="lazy" /><span>Goals in sight</span></li></ul>
         </div>
       </div>
       <div class="ba-calc">
@@ -1248,27 +1298,11 @@
       </div>
 
       <h2 class="cat-title">From seeing it to saving it, one step at a time</h2>
-      <p class="path-lead">Follow an example person who earns NT$ 36,000 a month plus a NT$ 48,000 yearly bonus. Your own numbers carry forward the same way, so you never type them twice.</p>
       <ol class="path">
-        <li>
-          <h3>See where the money goes</h3>
-          <p>They tick income and spending, and find that NT$73 of every NT$100 goes on living. Only NT$8 is saved.</p>
-          <div class="stacked-bar" aria-hidden="true"><i style="width:73%;background:var(--teal)"></i><i style="width:8%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
-          <button class="link-btn" id="homeDemo">See the full example</button>
-        </li>
-        <li>
-          <h3>Get advice, then split the money</h3>
-          <p>The site suggests this for next month: 26,700 for living, 11,800 to save, 1,500 for protection. Spending a little less on eating out, shopping and fun makes it work.</p>
-          <div class="stacked-bar" aria-hidden="true"><i style="width:67%;background:var(--teal)"></i><i style="width:29%;background:var(--lime)"></i><i style="width:4%;background:var(--gold)"></i></div>
-        </li>
-        <li>
-          <h3>Set a goal and reach it</h3>
-          <p>They want NT$ 60,000 for a trip. At 10,000 a month, it takes <b>6 months</b>. Each time they save, they log it and see progress.</p>
-        </li>
-        <li>
-          <h3>Let the money slowly grow</h3>
-          <p>Learn 5 places to put money and their risks, then leave with <b>your own payday plan</b>. Follow it next month, then come back and update.</p>
-        </li>
+        <li><img class="pic" src="img/look.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>See where the money goes</h3><p>Just tick your income and spending.</p><button class="link-btn" id="homeDemo">See an example first</button></div></li>
+        <li><img class="pic" src="img/cake.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Get advice, then split the money</h3><p>Get an amount for each item next month.</p></div></li>
+        <li><img class="pic" src="img/island.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Set a goal and reach it</h3><p>Where to go, what to buy: see how many months it takes.</p></div></li>
+        <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3>Let the money slowly grow</h3><p>Leave with your own payday plan.</p></div></li>
       </ol>
 
       <h2 class="cat-title">Common questions</h2>
@@ -1280,7 +1314,7 @@
         <details class="fold"><summary>Is this investment advice?</summary><p>No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions.</p></details>
       </div>
 
-      <div class="last">
+      <div class="last"><img class="pic" src="img/bag.webp" alt="" width="256" height="256" loading="lazy" />
         <h2>Before your next payday, understand this month</h2>
         <a href="#check" class="btn-primary">Start with step 1</a>
       </div>
@@ -1292,7 +1326,7 @@
     <div class="container">
       <div class="section-head">
         <h2>Money check</h2>
-        <p class="section-desc">Three steps: tick income, tick spending, get advice. Only tick what applies, and rough numbers are fine.</p>
+        <p class="section-desc">Only tick what applies. Rough numbers are fine.</p>
       </div>
       <button class="btn-ghost" id="demoOpen">First time here? See an example</button>
       <div class="habit-note" id="demoBar" hidden><span><b>This is an example, not your data.</b> What someone earning NT$ 36,000 a month would see after the check.</span><button class="btn-primary" id="demoClose">Fill in mine</button></div>
@@ -1303,14 +1337,14 @@
       <div class="ck-grid">
         <div class="panel ck" data-ck="1">
           <h3>Total income <b id="incTotal"></b></h3>
-          <p class="ck-how">Tick an item, then type the amount. “Salary” alone is enough to start. Borrowed money isn't income.</p>
+          <p class="ck-how">Tick, then type the amount. Borrowed money doesn't count.</p>
           <div class="ck-list" id="incList"></div>
           <p class="ck-now" id="incNow" role="status"></p><p class="field-err" id="incAsk" role="alert"></p>
           <button class="btn-primary ck-next" data-step="2">Next: tick spending</button>
         </div>
         <div class="panel ck" data-ck="2">
           <h3>Total spending <b id="expTotal"></b></h3>
-          <p class="ck-how">Tap “+” to open a group and tick what you spend on. Can't remember the amount? Look at last month in your bank or card app, or just guess and fix it later.</p>
+          <p class="ck-how">Open a group and tick what you spend on. Can't remember? Check last month in your bank or card app.</p>
           <div class="ck-list" id="expList"></div>
           <p class="ck-now" id="expNow" role="status"></p>
           <button class="btn-primary ck-next" data-step="3">See my result</button>
@@ -1320,8 +1354,7 @@
         <p id="ckEmpty">There's no income yet, so nothing to work out. Go back to step 1, tick “Salary” and type an amount.</p>
         <p class="ck-now" id="ckMiss"></p>
         <div id="ckBody" hidden>
-          <h3 class="ck-verdict" id="ckVerdict"></h3>
-          <p id="ckWhy"></p>
+          <div class="mood"><img id="ckMood" class="pic" src="img/shrug.webp" alt="" width="256" height="256" /><div><h3 class="ck-verdict" id="ckVerdict"></h3><p id="ckWhy"></p></div></div>
           <div class="vs">
             <span>Earned</span><i id="vsInc"></i><b id="vsIncN"></b>
             <span>Spent</span><i id="vsOut"></i><b id="vsOutN"></b>
@@ -1330,8 +1363,7 @@
             <h4>Our advice: split next month like this</h4>
             <p id="advLead"></p>
             <div id="advRows"></div>
-            <h5>Do it in this order</h5>
-            <ol id="ckAdvice"></ol>
+            <details class="fold" id="advHow"><summary>How? See the steps in order</summary><ol id="ckAdvice"></ol></details>
           </div>
           <div class="ck-actions">
             <button class="btn-primary" id="ckApply">Next: use this split</button>
@@ -1341,16 +1373,16 @@
           <div class="ck-bars">
             <p><b>You now</b><span id="nowPct"></span></p><div class="stacked-bar" id="nowBar"></div>
             <p><b>Suggested split</b><span>Living 60%, saving and investing 30%, protection 10%</span></p>
-            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:#cda352"></i></div>
           </div>
           <div id="ckRows"></div>
-          </details>
-          <p class="hint"><b>Save record:</b> next month, this budget is used to tell you if you overspend.</p>
           <p class="hint">6 / 3 / 1 is a common starting point and won't suit everyone. The 10% for protection includes money kept for medical bills and accidents. It doesn't mean you must buy more insurance.</p>
+          </details>
+
         </div>
       </div>
       <p class="ck ck-backrow" data-ck="3"><button class="link-btn" id="ckBack" data-step="2">Back to spending</button></p>
-      <p class="hint ck-privacy">What you enter stays in this browser and is never uploaded. On a shared device, clear it when you finish. <button class="link-btn" id="habitClear">Clear my records</button></p>
+      <p class="hint ck-privacy">Your data stays in this browser and is never uploaded. <button class="link-btn" id="habitClear">Clear my records</button></p>
     </div>
   </section>
 
@@ -1361,7 +1393,7 @@
         <div>
           <h2>Split my pay</h2>
         </div>
-        <p class="section-desc">Type your monthly pay, then pick a split to see how much goes where. Not sure which? Start with 50 / 30 / 20.</p>
+        <p class="section-desc">Pick a split and see how much goes where.</p>
       </div>
 
       <p class="carry" id="carry" hidden><span id="carryText"></span> <button class="link-btn" id="carryBack">Use that income again</button></p>
@@ -1462,7 +1494,7 @@
           <div>
             <div class="alloc-row">
               <div class="alloc-left">
-                <span class="swatch" style="background:var(--teal)"></span>
+                <span class="swatch" style="background:var(--teal)"></span><img class="pic" src="img/bento.webp" alt="" width="256" height="256" loading="lazy" />
                 <div>
                   <div class="alloc-name" id="nameNeeds">Needs</div>
                   <div class="alloc-hint" id="hintNeeds">Rent, utilities, meals, transport, phone</div>
@@ -1476,7 +1508,7 @@
 
             <div class="alloc-row">
               <div class="alloc-left">
-                <span class="swatch" style="background:var(--gold)"></span>
+                <span class="swatch" style="background:#cda352"></span><img class="pic" src="img/umbrella.webp" alt="" width="256" height="256" loading="lazy" />
                 <div>
                   <div class="alloc-name" id="nameWants">Wants / protection</div>
                   <div class="alloc-hint" id="hintWants">Eating out, subscriptions, fun, learning</div>
@@ -1490,7 +1522,7 @@
 
             <div class="alloc-row">
               <div class="alloc-left">
-                <span class="swatch" style="background:var(--lime)"></span>
+                <span class="swatch" style="background:var(--lime)"></span><img class="pic" src="img/pig.webp" alt="" width="256" height="256" loading="lazy" />
                 <div>
                   <div class="alloc-name" id="nameInvest">Saving and monthly investing</div>
                   <div class="alloc-hint" id="hintInvest">Emergency fund, ETFs, long-term money</div>
@@ -1560,7 +1592,7 @@
         </div>
       </div>
       </details>
-      <div class="next"><p id="nextSplit"></p><button class="btn-primary" data-next="allocator>tools">Next: set a goal</button></div>
+      <div class="next"><img class="pic" src="img/target.webp" alt="" width="256" height="256" loading="lazy" /><p id="nextSplit"></p><button class="btn-primary" data-next="allocator>tools">Next: set a goal</button></div>
     </div>
   </section>
 
@@ -1572,7 +1604,7 @@
         <div>
           <h2>Compound calculator</h2>
         </div>
-        <p class="section-desc">Save a little every month. How much could it be in a few years? Move a slider to recalculate.</p>
+        <p class="section-desc">Move the sliders to see a few years ahead.</p>
       </div>
 
       <dl class="terms"><dt>Monthly investing</dt><dd>Putting in a fixed amount every month.</dd><dt>Compound interest</dt><dd>Leaving what you earn in, so it earns more for you.</dd><dt>Yearly return</dt><dd>Roughly what you make in an average year, in %. Investments can lose money. The numbers here are only assumptions.</dd></dl>
@@ -1636,7 +1668,7 @@
               <label>Growth on top</label>
               <div class="num" id="kpiGain" style="color:var(--gold)">+NT$ 886,550</div>
             </div>
-            <div class="kpi-card" style="border-color:rgba(200,255,62,0.45);">
+            <div class="kpi-card" style="border-color:rgba(31, 90, 75,0.45);">
               <label>Estimated total</label>
               <div class="num" id="kpiTotal" style="color:var(--lime)">NT$ 2,326,550</div>
             </div>
@@ -1686,17 +1718,17 @@
         <div>
           <h2>Saving tools</h2>
         </div>
-        <p class="section-desc">Tap to open a tool, tap again to close it. Your monthly savings amount is filled in from your pay split.</p>
+        <p class="section-desc">Tap one to open it.</p>
       </div>
 
       <div class="tool-tabs" id="toolTabs" role="group" aria-label="Choose a tool">
-        <a class="rule-btn" data-tool="compound" href="#compound"><b>Compound calculator</b><span>What monthly investing could become</span></a>
-        <button class="rule-btn" data-tool="goal"><b>Savings goal</b><span>How much a month</span></button>
-        <button class="rule-btn" data-tool="fund"><b>Emergency fund</b><span>How much to go</span></button>
-        <button class="rule-btn" data-tool="track"><b>Savings log</b><span>Track 12 months</span></button>
-        <button class="rule-btn" data-tool="late"><b>Start early</b><span>What waiting costs</span></button>
-        <button class="rule-btn" data-tool="debt"><b>Pay off debt</b><span>How long it takes</span></button>
-        <button class="rule-btn" data-tool="card"><b>Share card</b><span>Save an image to send</span></button>
+        <a class="rule-btn" data-tool="compound" href="#compound"><img class="pic" src="img/snow.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Compound calculator</b><span>What monthly investing could become</span></div></a>
+        <button class="rule-btn" data-tool="goal"><img class="pic" src="img/target.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Savings goal</b><span>How much a month</span></div></button>
+        <button class="rule-btn" data-tool="fund"><img class="pic" src="img/ring.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Emergency fund</b><span>How much to go</span></div></button>
+        <button class="rule-btn" data-tool="track"><img class="pic" src="img/calendar.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Savings log</b><span>Track 12 months</span></div></button>
+        <button class="rule-btn" data-tool="late"><img class="pic" src="img/clock.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Start early</b><span>What waiting costs</span></div></button>
+        <button class="rule-btn" data-tool="debt"><img class="pic" src="img/chain.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Pay off debt</b><span>How long it takes</span></div></button>
+        <button class="rule-btn" data-tool="card"><img class="pic" src="img/letter.webp" alt="" width="256" height="256" loading="lazy" /><div><b>Share card</b><span>Save an image to send</span></div></button>
       </div>
 
       <div class="panel tool" id="tool-goal">
@@ -1772,7 +1804,7 @@
         </div>
         <div class="tool-out"><img id="cardImg" alt="My pay split card" width="1080" height="1350" /></div>
       </div>
-      <div class="next"><p id="nextGoal"></p><button class="btn-primary" data-next="tools>learn">Next: where to put the money</button></div>
+      <div class="next"><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><p id="nextGoal"></p><button class="btn-primary" data-next="tools>learn">Next: where to put the money</button></div>
     </div>
   </section>
 
@@ -1783,12 +1815,12 @@
         <div>
           <h2>5 ways to slowly grow your money</h2>
         </div>
-        <p class="section-desc">Tap one to read more. Each carries different risk. If you have no emergency fund yet, start with the savings account one.</p>
+        <p class="section-desc">Tap to read more. No emergency fund yet? Start with the savings one.</p>
       </div>
 
       <div class="engine-grid">
         <details class="engine-card" data-kind="etf">
-          <summary><span><span class="risk-badge">Medium to high swings · long-term core</span><h3>Monthly ETF investing (index funds)</h3></span></summary>
+          <summary><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Medium to high swings · long-term core</span><h3>Monthly ETF investing (index funds)</h3></span></summary>
           <p>
               No guessing which stock will rise. Buy a basket of companies with a fixed amount every month, follow the whole market over the long run, and leave the gains in.
             </p>
@@ -1803,7 +1835,7 @@
         </details>
 
         <details class="engine-card" data-kind="dividend">
-          <summary><span><span class="risk-badge">Cash flow · steady reinvesting</span><h3>Reinvesting dividends (DRIP)</h3></span></summary>
+          <summary><img class="pic" src="img/tree.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Cash flow · steady reinvesting</span><h3>Reinvesting dividends (DRIP)</h3></span></summary>
           <p>
               When dividends arrive, don't spend them. Set them to buy more of the same investment, so the next payout is based on more shares, like a growing snowball.
             </p>
@@ -1818,7 +1850,7 @@
         </details>
 
         <details class="engine-card" data-kind="deposit">
-          <summary><span><span class="risk-badge">Low swings · good first step</span><h3>High-interest savings / time deposits</h3></span></summary>
+          <summary><img class="pic" src="img/bank.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Low swings · good first step</span><h3>High-interest savings / time deposits</h3></span></summary>
           <p>
               Best for your emergency fund and money you'll need soon. Leave each month's interest in the account so next month's interest is worked out on a bigger balance.
             </p>
@@ -1833,7 +1865,7 @@
         </details>
 
         <details class="engine-card" data-kind="bond">
-          <summary><span><span class="risk-badge">Low to medium swings · spreading risk</span><h3>Reinvesting bond interest / money market funds</h3></span></summary>
+          <summary><img class="pic" src="img/scroll.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Low to medium swings · spreading risk</span><h3>Reinvesting bond interest / money market funds</h3></span></summary>
           <p>
               When stocks swing wildly, investment-grade or short-term government bonds can steady things. Reinvesting the fixed interest helps your money grow more smoothly.
             </p>
@@ -1848,7 +1880,7 @@
         </details>
 
         <details class="engine-card" data-kind="skill">
-          <summary><span><span class="risk-badge">Invest in yourself · earn more</span><h3>Growing your skills and career income</h3></span></summary>
+          <summary><img class="pic" src="img/rocket.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Invest in yourself · earn more</span><h3>Growing your skills and career income</h3></span></summary>
           <p>
               With only NT$ 10,000 invested, even a great return is a few hundred a year. Spending part of your pay on skills that raise your income can help most early on.
             </p>
@@ -1893,31 +1925,31 @@
       <button class="btn-ghost" id="planCopy">Copy my plan</button>
       <h3 style="margin-bottom:1rem">Do these three things</h3>
       <div class="steps-grid" style="margin-bottom:2.2rem;">
-        <div class="step-card">
+        <div class="step-card"><img class="pic" src="img/bag.webp" alt="" width="256" height="256" loading="lazy" />
           <span class="tag">First · on payday</span>
           <h3>Save first, then spend (separate accounts)</h3>
           <p>Set up automatic transfers so savings and fixed bills leave your account the day after payday. Whatever is left is what you can really spend this month.</p>
         </div>
-        <div class="step-card">
+        <div class="step-card"><img class="pic" src="img/ring.webp" alt="" width="256" height="256" loading="lazy" />
           <span class="tag">Second · safety net</span>
           <h3>Build 3–6 months of emergency money</h3>
           <p>Before putting most of your savings into investments that swing, keep enough cash within easy reach for surprises, so you're never forced to sell at a low.</p>
         </div>
-        <div class="step-card">
+        <div class="step-card"><img class="pic" src="img/look.webp" alt="" width="256" height="256" loading="lazy" />
           <span class="tag">Third · month end</span>
           <h3>Look back, then top up</h3>
           <p>Take 10 minutes a month to spot flexible spending that didn't make you happy, and cut it next month. If there's cash left, add it to your next monthly investment.</p>
         </div>
       </div>
 
-      <div class="next"><p>This month's plan is done! Before next payday, come back, update your numbers and see your progress.</p><button class="btn-primary" data-next="learn>check">Back to step 1 to update</button></div>
+      <div class="next"><img class="pic" src="img/party.webp" alt="" width="256" height="256" loading="lazy" /><p>This month's plan is done! Before next payday, come back, update your numbers and see your progress.</p><button class="btn-primary" data-next="learn>check">Back to step 1 to update</button></div>
     </div>
   </section>
 
   </main>
   <div class="container">
       <footer>
-        <div>Wealth Lab — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
+        <div>Leeway — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
       </footer>
   </div>
@@ -1950,245 +1982,6 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3500);
       }
-
-      /* ==========================================================
-         1. RISING MONEY STREAM CANVAS (Hero Background)
-         ========================================================== */
-      const moneyCanvas = document.getElementById("moneyCanvas");
-      const mCtx = moneyCanvas.getContext("2d");
-      let mW = 0, mH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let rafId = 0, heroVisible = true, gridShift = 0;
-      let animRunning = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let boostFactor = 1;
-      let targetBoost = 1;
-      let pointerX = 0.5;
-      const MONO_FONT = 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
-
-      const BILL_LABELS = ["1000", "5000", "1000", "$", "10K", "1000"];
-      const FLOAT_TAGS = ["+NT$ 1,000", "+NT$ 5,000", "+NT$ 8,000", "▲ +6.0%", "+NT$ 12,000", "▲ compounding", "+NT$ 3,000"];
-
-      function createBill(randomY = true) {
-        const layer = Math.random(); // 0 = far, 1 = close
-        const w = 48 + layer * 68;
-        const h = w * 0.48;
-        return {
-          x: Math.random() * mW,
-          y: randomY ? Math.random() * mH : mH + h + Math.random() * 140,
-          w,
-          h,
-          layer,
-          speed: 0.75 + layer * 2.55,
-          swayAmp: 0.5 + layer * 1.4,
-          swayFreq: 0.008 + Math.random() * 0.015,
-          phase: Math.random() * Math.PI * 2,
-          rot: (Math.random() - 0.5) * 0.7,
-          rotSpeed: (Math.random() - 0.5) * 0.012,
-          flip: Math.random() * Math.PI * 2,
-          flipSpeed: 0.018 + Math.random() * 0.028,
-          isGold: Math.random() > 0.72,
-          label: BILL_LABELS[Math.floor(Math.random() * BILL_LABELS.length)]
-        };
-      }
-
-      function createCoin(randomY = true) {
-        const layer = Math.random();
-        return {
-          x: Math.random() * mW,
-          y: randomY ? Math.random() * mH : mH + 40 + Math.random() * 120,
-          r: 4 + layer * 11,
-          speed: 1.2 + layer * 3.1,
-          alpha: 0.25 + layer * 0.55,
-          wobble: Math.random() * Math.PI * 2,
-          isLime: Math.random() > 0.48
-        };
-      }
-
-      function createTag(randomY = true) {
-        return {
-          x: Math.random() * mW,
-          y: randomY ? Math.random() * mH : mH + 30 + Math.random() * 100,
-          speed: 0.65 + Math.random() * 1.4,
-          text: FLOAT_TAGS[Math.floor(Math.random() * FLOAT_TAGS.length)],
-          alpha: 0.14 + Math.random() * 0.28,
-          size: 11 + Math.random() * 4
-        };
-      }
-
-      let bills = [], coins = [], tags = [];
-
-      function resizeMoney() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        mW = moneyCanvas.clientWidth;
-        mH = moneyCanvas.clientHeight;
-        moneyCanvas.width = mW * dpr;
-        moneyCanvas.height = mH * dpr;
-        mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const countScale = Math.max(0.65, Math.min(1.3, mW / 1100));
-        bills = Array.from({ length: Math.round(16 * countScale) }, () => createBill(true));
-        coins = Array.from({ length: Math.round(18 * countScale) }, () => createCoin(true));
-        tags = Array.from({ length: Math.round(6 * countScale) }, () => createTag(true));
-      }
-
-      function drawBill(b) {
-        const sx = 0.28 + Math.abs(Math.cos(b.flip)) * 0.72;
-        mCtx.save();
-        mCtx.translate(b.x, b.y);
-        mCtx.rotate(b.rot);
-        mCtx.scale(sx, 1);
-
-        const alpha = 0.22 + b.layer * 0.56;
-        const primary = b.isGold ? `rgba(245, 200, 76, ${alpha})` : `rgba(200, 255, 62, ${alpha})`;
-        const fillBg = b.isGold ? `rgba(48, 38, 12, ${alpha * 0.85})` : `rgba(19, 34, 14, ${alpha * 0.88})`;
-
-        // Outer bill body
-        mCtx.fillStyle = fillBg;
-        mCtx.strokeStyle = primary;
-        mCtx.lineWidth = b.layer > 0.6 ? 1.6 : 1.0;
-        mCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
-        mCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
-
-        // Inner security frame
-        mCtx.strokeStyle = b.isGold ? `rgba(245,200,76,${alpha * 0.42})` : `rgba(200,255,62,${alpha * 0.36})`;
-        mCtx.lineWidth = 0.8;
-        mCtx.strokeRect(-b.w / 2 + 5, -b.h / 2 + 4, b.w - 10, b.h - 8);
-
-        // Center seal circle
-        mCtx.beginPath();
-        mCtx.arc(0, 0, b.h * 0.26, 0, Math.PI * 2);
-        mCtx.stroke();
-
-        // Denomination text
-        mCtx.fillStyle = primary;
-        mCtx.font = `800 ${Math.round(b.h * 0.32)}px ${MONO_FONT}`;
-        mCtx.textAlign = "center";
-        mCtx.textBaseline = "middle";
-        mCtx.fillText(b.label, 0, 1);
-
-        // Corner ticks
-        mCtx.font = `700 ${Math.round(b.h * 0.17)}px monospace`;
-        mCtx.fillText("$", -b.w / 2 + 11, -b.h / 2 + 10);
-        mCtx.fillText("$", b.w / 2 - 11, b.h / 2 - 9);
-
-        mCtx.restore();
-      }
-
-      let lastFrame = 0;
-      function renderMoneyFrame(t = 0) {
-        // 30 frames a second is enough for a background
-        if (t && t - lastFrame < 30) { rafId = 0; return startLoop(); }
-        lastFrame = t;
-        mCtx.clearRect(0, 0, mW, mH);
-
-        // Faint perspective grid rising vibe
-        mCtx.save();
-        mCtx.strokeStyle = "rgba(200, 255, 62, 0.045)";
-        mCtx.lineWidth = 1;
-        const step = 64;
-        if (animRunning) gridShift = (gridShift + 0.67 * boostFactor) % step;
-        const offset = gridShift;
-        for (let y = mH + step - offset; y > -step; y -= step) {
-          mCtx.beginPath();
-          mCtx.moveTo(0, y);
-          mCtx.lineTo(mW, y);
-          mCtx.stroke();
-        }
-        mCtx.restore();
-
-        boostFactor += (targetBoost - boostFactor) * 0.08;
-        if (targetBoost > 1) targetBoost = Math.max(1, targetBoost - 0.04);
-
-        const wind = (pointerX - 0.5) * 1.1;
-
-        // Floating numeric tags
-        mCtx.save();
-        mCtx.font = "700 12px monospace";
-        tags.forEach((t) => {
-          if (animRunning) {
-            t.y -= t.speed * boostFactor;
-            t.x += wind * 0.25;
-            if (t.y < -30) Object.assign(t, createTag(false));
-          }
-          mCtx.fillStyle = t.text.startsWith("▲")
-            ? `rgba(245, 200, 76, ${t.alpha})`
-            : `rgba(200, 255, 62, ${t.alpha})`;
-          mCtx.fillText(t.text, t.x, t.y);
-        });
-        mCtx.restore();
-
-        // Speed streaks & rising coins
-        coins.forEach((c) => {
-          if (animRunning) {
-            c.y -= c.speed * boostFactor;
-            c.wobble += 0.03;
-            c.x += Math.sin(c.wobble) * 0.35 + wind * (0.4 + c.alpha);
-            if (c.y < -30) Object.assign(c, createCoin(false));
-            if (c.x < -20) c.x = mW + 10;
-            if (c.x > mW + 20) c.x = -10;
-          }
-          mCtx.save();
-          // Vertical trail
-          const rgb = c.isLime ? "200, 255, 62" : "245, 200, 76";
-          mCtx.strokeStyle = `rgba(${rgb}, ${c.alpha * 0.25})`;
-          mCtx.lineWidth = Math.max(1.2, c.r * 0.35);
-          mCtx.beginPath();
-          mCtx.moveTo(c.x, c.y);
-          mCtx.lineTo(c.x, c.y + c.r * 5.5 * Math.min(boostFactor, 2.6));
-          mCtx.stroke();
-
-          // Coin disc
-          mCtx.fillStyle = `rgba(${rgb}, ${c.alpha})`;
-          mCtx.beginPath();
-          mCtx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
-          mCtx.fill();
-          mCtx.restore();
-        });
-
-        // Banknotes sorted by depth
-        bills.sort((a, b) => a.layer - b.layer);
-        bills.forEach((b) => {
-          if (animRunning) {
-            b.y -= b.speed * boostFactor;
-            b.phase += b.swayFreq;
-            b.x += Math.sin(b.phase) * b.swayAmp + wind * (0.6 + b.layer * 1.2);
-            b.rot += b.rotSpeed;
-            b.flip += b.flipSpeed;
-            if (b.y < -b.h - 40) Object.assign(b, createBill(false));
-            if (b.x < -100) b.x = mW + 80;
-            if (b.x > mW + 100) b.x = -80;
-          }
-          drawBill(b);
-        });
-
-        rafId = 0;
-        startLoop();
-      }
-      // Only burn frames while the animation is on and the hero is on screen
-      function startLoop() {
-        if (!rafId && animRunning && heroVisible) rafId = requestAnimationFrame(renderMoneyFrame);
-      }
-
-      // Phones fire resize when the address bar collapses: only react to a real size change
-      function fitMoney() {
-        if (!moneyCanvas.clientWidth) return;
-        if (moneyCanvas.clientWidth === mW && moneyCanvas.clientHeight === mH) return;
-        resizeMoney();
-        if (!rafId) renderMoneyFrame();
-      }
-      window.addEventListener("resize", fitMoney);
-      new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; startLoop(); }).observe(moneyCanvas);
-      document.addEventListener("mousemove", (e) => {
-        pointerX = e.clientX / window.innerWidth;
-      });
-      document.getElementById("toggleAnimBtn").addEventListener("click", (e) => {
-        animRunning = !animRunning;
-        e.target.textContent = animRunning ? "Pause background" : "Play background";
-        startLoop();
-      });
-
-      document.getElementById("toggleAnimBtn").textContent = animRunning ? "Pause background" : "Play background";
-      resizeMoney();
-      renderMoneyFrame();
 
       /* ==========================================================
          2. SALARY ALLOCATION STATE & DONUT CHART
@@ -2263,15 +2056,15 @@
         // Background ring
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = "#1c221b";
+        ctx.strokeStyle = "#dfe4dc";
         ctx.lineWidth = thick;
         ctx.stroke();
 
         const sum = Math.max(1, needsAmt + wantsAmt + investAmt);
         const slices = [
-          { val: needsAmt, color: "#4be3b5" },
-          { val: wantsAmt, color: "#f5c84c" },
-          { val: investAmt, color: "#c8ff3e" }
+          { val: needsAmt, color: "#4a7196" },
+          { val: wantsAmt, color: "#cda352" },
+          { val: investAmt, color: "#1f5a4b" }
         ];
         let start = -Math.PI / 2;
         slices.forEach((s) => {
@@ -2288,13 +2081,13 @@
 
         // Center text
         ctx.textAlign = "center";
-        ctx.fillStyle = "#9aa195";
+        ctx.fillStyle = "#5a6a64";
         ctx.font = "600 22px monospace";
         ctx.fillText("MONTHLY", cx, cy - 28);
-        ctx.fillStyle = "#f4f2ea";
+        ctx.fillStyle = "#17332d";
         ctx.font = "900 42px monospace";
         ctx.fillText(fmtShort(total), cx, cy + 16);
-        ctx.fillStyle = "#c8ff3e";
+        ctx.fillStyle = "#1f5a4b";
         ctx.font = "700 21px sans-serif";
         const invPct = total > 0 ? Math.round((investAmt / total) * 100) : 0;
         ctx.fillText(`Saving ${invPct}%`, cx, cy + 56);
@@ -2322,6 +2115,7 @@
         document.getElementById("hintNeeds").textContent = r.hints[0];
         document.getElementById("hintWants").textContent = r.hints[1];
         document.getElementById("hintInvest").textContent = r.hints[2];
+        document.querySelector(".alloc-row:nth-child(2) .pic").src = `img/${{ 631: "umbrella", mine: "umbrella", 333: "plane" }[state.rule] || "game"}.webp`;
 
         document.getElementById("valNeeds").textContent = fmt(needsAmt);
         document.getElementById("valWants").textContent = fmt(wantsAmt);
@@ -2552,13 +2346,13 @@
         for (let t = 0; t <= ticks; t++) {
           const val = (maxY / ticks) * t;
           const y = padT + plotH - (val / maxY) * plotH;
-          gCtx.strokeStyle = "rgba(244,242,234,0.08)";
+          gCtx.strokeStyle = "rgba(23, 51, 45,0.08)";
           gCtx.lineWidth = 1;
           gCtx.beginPath();
           gCtx.moveTo(padL, y);
           gCtx.lineTo(W - padR, y);
           gCtx.stroke();
-          gCtx.fillStyle = "#9aa195";
+          gCtx.fillStyle = "#5a6a64";
           gCtx.fillText(fmtShort(val), padL - 8, y);
         }
 
@@ -2571,15 +2365,15 @@
         const step = Math.max(1, Math.ceil((growthData.length - 1) / 6));
         growthData.forEach((d, idx) => {
           if (idx === 0 || idx === growthData.length - 1 || idx % step === 0) {
-            gCtx.fillStyle = "#9aa195";
+            gCtx.fillStyle = "#5a6a64";
             gCtx.fillText(`Y${d.year}`, xAt(idx), padT + plotH + 10);
           }
         });
 
         // Total assets area fill
         const grad = gCtx.createLinearGradient(0, padT, 0, padT + plotH);
-        grad.addColorStop(0, "rgba(200, 255, 62, 0.34)");
-        grad.addColorStop(1, "rgba(200, 255, 62, 0.01)");
+        grad.addColorStop(0, "rgba(31, 90, 75, 0.34)");
+        grad.addColorStop(1, "rgba(31, 90, 75, 0.01)");
         gCtx.beginPath();
         gCtx.moveTo(xAt(0), padT + plotH);
         growthData.forEach((d, idx) => gCtx.lineTo(xAt(idx), yAt(d.total)));
@@ -2591,7 +2385,7 @@
         // Principal dashed line
         gCtx.save();
         gCtx.setLineDash([6, 5]);
-        gCtx.strokeStyle = "#9aa195";
+        gCtx.strokeStyle = "#5a6a64";
         gCtx.lineWidth = 2;
         gCtx.beginPath();
         growthData.forEach((d, idx) => {
@@ -2603,10 +2397,8 @@
 
         // Total assets solid glowing line
         gCtx.save();
-        gCtx.strokeStyle = "#c8ff3e";
+        gCtx.strokeStyle = "#1f5a4b";
         gCtx.lineWidth = 2.8;
-        gCtx.shadowColor = "rgba(200,255,62,0.5)";
-        gCtx.shadowBlur = 10;
         gCtx.beginPath();
         growthData.forEach((d, idx) => {
           if (idx === 0) gCtx.moveTo(xAt(idx), yAt(d.total));
@@ -2619,19 +2411,19 @@
         if (hoverIdx !== null && growthData[hoverIdx]) {
           const d = growthData[hoverIdx];
           const hx = xAt(hoverIdx);
-          gCtx.strokeStyle = "rgba(245, 200, 76, 0.65)";
+          gCtx.strokeStyle = "rgba(148, 101, 32, 0.65)";
           gCtx.lineWidth = 1.2;
           gCtx.beginPath();
           gCtx.moveTo(hx, padT);
           gCtx.lineTo(hx, padT + plotH);
           gCtx.stroke();
 
-          gCtx.fillStyle = "#c8ff3e";
+          gCtx.fillStyle = "#1f5a4b";
           gCtx.beginPath();
           gCtx.arc(hx, yAt(d.total), 5.5, 0, Math.PI * 2);
           gCtx.fill();
 
-          gCtx.fillStyle = "#f4f2ea";
+          gCtx.fillStyle = "#17332d";
           gCtx.beginPath();
           gCtx.arc(hx, yAt(d.principal), 4, 0, Math.PI * 2);
           gCtx.fill();
@@ -2777,7 +2569,7 @@
         const inv = Math.round(state.salary * (state.pct[2] / sumPct));
         const last = growthData[growthData.length - 1];
         return [
-          `[Wealth Lab — my pay split]`,
+          `[Leeway — my pay split]`,
           `Monthly pay: ${fmt(state.salary)} | Split: ${r.label}`,
           `• ${r.names[0]}: ${fmt(n)}`,
           `• ${r.names[1]}: ${fmt(w)}`,
@@ -2931,11 +2723,11 @@
         c.width = 1080; c.height = 1350;
         const font = (w, s) => { x.font = `${w} ${s}px "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif`; };
         const rule = RULES[state.rule], sum = (state.pct[0] + state.pct[1] + state.pct[2]) || 100, money = $("cardMoney").checked;
-        const cols = ["#4be3b5", "#f5c84c", "#c8ff3e"];
-        x.fillStyle = "#050605"; x.fillRect(0, 0, 1080, 1350);
-        x.fillStyle = "#c8ff3e"; x.fillRect(0, 0, 1080, 18);
-        x.fillStyle = "#f4f2ea"; font(900, 84); x.fillText("My pay split", 80, 170);
-        x.fillStyle = "#9aa195"; font(500, 40); x.fillText(`${rule.label} split` + (money ? ` | ${fmt(state.salary)} a month` : ""), 80, 240);
+        const cols = ["#4a7196", "#cda352", "#1f5a4b"];
+        x.fillStyle = "#ffffff"; x.fillRect(0, 0, 1080, 1350);
+        x.fillStyle = "#1f5a4b"; x.fillRect(0, 0, 1080, 18);
+        x.fillStyle = "#17332d"; font(900, 84); x.fillText("My pay split", 80, 170);
+        x.fillStyle = "#5a6a64"; font(500, 40); x.fillText(`${rule.label} split` + (money ? ` | ${fmt(state.salary)} a month` : ""), 80, 240);
         let start = -Math.PI / 2;
         state.pct.forEach((p, i) => {
           if (!p) return;
@@ -2943,17 +2735,17 @@
           x.beginPath(); x.arc(540, 540, 200, start + 0.02, start + ang - 0.02);
           x.strokeStyle = cols[i]; x.lineWidth = 76; x.stroke(); start += ang;
         });
-        x.textAlign = "center"; x.fillStyle = "#c8ff3e"; font(900, 92); x.fillText(Math.round((state.pct[2] / sum) * 100) + "%", 540, 556);
-        x.fillStyle = "#c4c9bf"; font(500, 34); x.fillText("saved", 540, 612);
+        x.textAlign = "center"; x.fillStyle = "#1f5a4b"; font(900, 92); x.fillText(Math.round((state.pct[2] / sum) * 100) + "%", 540, 556);
+        x.fillStyle = "#40524c"; font(500, 34); x.fillText("saved", 540, 612);
         rule.names.forEach((name, i) => {
           const y = 890 + i * 110;
           x.fillStyle = cols[i]; x.fillRect(80, y - 34, 40, 40);
-          x.textAlign = "left"; x.fillStyle = "#f4f2ea"; font(700, 44); x.fillText(name, 146, y);
+          x.textAlign = "left"; x.fillStyle = "#17332d"; font(700, 44); x.fillText(name, 146, y);
           x.textAlign = "right"; x.fillStyle = cols[i]; font(900, 48);
           x.fillText(money ? fmt(share(i)) : Math.round((state.pct[i] / sum) * 100) + "%", 1000, y);
         });
-        x.textAlign = "left"; x.fillStyle = "#9aa195"; font(500, 34);
-        x.fillText("Wealth Lab", 80, 1240);
+        x.textAlign = "left"; x.fillStyle = "#5a6a64"; font(500, 34);
+        x.fillText("Leeway", 80, 1240);
         font(500, 28); x.fillText("weiclaire888-netizen.github.io/salary-wealth-lab", 80, 1290);
         $("cardImg").src = c.toDataURL("image/png");
         $("cardImg").alt = "My pay split card: " + rule.names.map((n, i) => `${n} ${Math.round((state.pct[i] / sum) * 100)}%`).join(", ");
@@ -3029,6 +2821,14 @@
         ["save", "Money put into savings", "Including your emergency fund", "grow", 0, "save"], ["invest", "Investing", "Monthly buys of stocks, ETFs, funds", "grow", 0, "save"]
       ];
       const EXP_GROUPS = [["live", "Home", "Rent, utilities, phone and internet"], ["eat", "Food and household", "Meals, eating out, groceries"], ["go", "Transport", "Tickets, fuel, parking"], ["home", "Family and pets", "Parents, children, pets"], ["fun", "Fun and shopping", "Shopping, travel, subscriptions"], ["debt", "Repayments, taxes, other", "Loans, instalments, income tax"], ["safe", "Insurance and medical", "Premiums, doctor visits"], ["save", "Saving and investing", "What you already put aside"]];
+      const pic = (name, cls = "") => `<img class="pic ${cls}" src="img/${name}.webp" alt="" width="256" height="256" loading="lazy">`;
+      const PIC = {
+        inc: { salary: "cash", overtime: "moon", perf: "trophy", bonus: "redpack", parttime: "coffee", side: "paint", shop: "store", media: "selfie", stock: "bag", trade: "chart", fund: "basket", interest: "bank", insback: "scroll", rent: "key", parking: "parking", aid: "palms", pension: "granny", school: "grad", family: "heart", refund: "party", other: "spark" },
+        exp: { home: "house", bill: "bulb", tele: "phone", mgmt: "wrench", food: "bento", grocery: "tissue", eat: "boba", move: "metro", car: "car", cartax: "receipt", family: "family", kid: "teddy", pet: "dog", shop: "bags", fun: "game", travel: "plane", sub: "headphone", beauty: "barber", learn: "books", gift: "gift", loan: "card", tax: "office", misc: "jar", ins: "umbrella", med: "pill", save: "pig", invest: "seed" }
+      };
+      const GROUP_PIC = { work: "work", own: "own", invest: "chart", house: "house", aid: "hands", else: "gift", live: "house", eat: "noodle", go: "bus", home: "dog", fun: "bags", debt: "card", safe: "umbrella", save: "pig" };
+      // Pictures explain most items; keep a hint only where a wrong amount is easy to enter
+      const HINTED = ["salary", "bonus", "stock", "trade", "bill", "loan", "ins", "refund"];
       const NAME = Object.fromEntries([...INC, ...EXP]);
       const HABIT_KEY = "wealth-lab-habit";
       const blank = () => ({ plan: {}, per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
@@ -3068,14 +2868,14 @@
         const [all, groups, at] = LISTS[kind], plan = kind === "exp" ? budgetNow() : {};
         const list = all.slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
         const item = ([id, label, hint]) => {
-          const on = id in habit[kind], tip = amt(plan, id) ? `This month's budget ${fmt(amt(plan, id))}` : hint || "", year = habit.per[perKey(kind, id)] === "y";
-          return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}><span>${label}<small>${tip}</small></span></label>
+          const on = id in habit[kind], tip = amt(plan, id) ? `This month's budget ${fmt(amt(plan, id))}` : HINTED.includes(id) ? hint : "", year = habit.per[perKey(kind, id)] === "y";
+          return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}>${pic(PIC[kind][id])}<span>${label}<small>${tip}</small></span></label>
             <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label} amount" placeholder="Amount, e.g. 3000" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}><div class="per" ${on ? "" : "hidden"}><button data-per="m" aria-pressed="${!year}">Per month</button><button data-per="y" aria-pressed="${year}">Per year</button></div><p class="over" role="status"></p></div>`;
         };
         // What this person uses comes first, the rest stays folded by group
         const mine = list.filter((x) => used(kind + x[0]) || x[0] in habit[kind]);
-        const fold = (name, eg, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary><span><b>${name}</b><small data-eg="${eg}">${eg}</small></span></summary>${items.map(item).join("")}</details>` : "";
-        $(kind + "List").innerHTML = fold("You use often", "Ticked last time", mine, true) + groups.map(([g, name, eg], i) => fold(name, eg, list.filter((x) => x[at] === g && !mine.includes(x)), !i && !mine.length)).join("");
+        const fold = (name, img, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary>${pic(img)}<span><b>${name}</b><small data-eg></small><i class="minis" aria-hidden="true">${items.slice(0, 6).map((x) => pic(PIC[kind][x[0]])).join("")}</i></span></summary>${items.map(item).join("")}</details>` : "";
+        $(kind + "List").innerHTML = fold("You use often", "star", mine, true) + groups.map(([g, name], i) => fold(name, GROUP_PIC[g], list.filter((x) => x[at] === g && !mine.includes(x)), !i && !mine.length)).join("");
       }
       ["inc", "exp"].forEach((kind) => {
         $(kind + "List").addEventListener("change", (e) => {
@@ -3166,7 +2966,7 @@
         if (!(a.inc > 0)) return;
         const pc = (v) => Math.round((v / a.inc) * 100), P = { life: pc(a.life), grow: pc(a.grow), safe: pc(a.safe) };
         const v = $("ckVerdict"), why = $("ckWhy");
-        const set = (tone, t, w) => { v.className = "ck-verdict " + tone; v.textContent = t; why.textContent = w; };
+        const set = (tone, t, w) => { v.className = "ck-verdict " + tone; v.textContent = t; why.textContent = w; $("ckMood").src = `img/${tone === "bad" ? "shock" : tone === "warn" ? "worry" : "yay"}.webp`; };
         if (out === 0) set("warn", "No spending yet", "Go back to Spending, tick items and type amounts to see where the money goes.");
         else if (a.life + a.safe > a.inc) set("bad", `Of every NT$100 you earn, NT$${pc(a.life + a.safe)} is spent`, `You spend ${fmt(a.life + a.safe - a.inc)} more than you earn. That's why nothing is left to save.`);
         else if (a.left < 0) set("bad", "You've planned more than you earn", `Spending plus savings is ${fmt(-a.left)} more than your income. Check the amounts, or save a little less for now.`);
@@ -3175,7 +2975,7 @@
         else set("", "Great split. Keep it up!", `Of every NT$100 you earn, you keep NT$${P.grow}.`);
         $("nowPct").textContent = `Living ${P.life}%, saving and investing ${P.grow}%, protection ${P.safe}%` + (a.left > 0 ? `, no plan ${Math.max(0, 100 - P.life - P.grow - P.safe)}%` : a.left < 0 ? `, over by ${pc(-a.left)}%` : "");
         const base = Math.max(a.inc, out);
-        $("nowBar").innerHTML = [[a.life, "teal"], [a.grow, "lime"], [a.safe, "gold"]].map(([x, c]) => `<i style="width:${(x / base) * 100}%;background:var(--${c})"></i>`).join("");
+        $("nowBar").innerHTML = [[a.life, "teal"], [a.grow, "lime"], [a.safe, "gold"]].map(([x, c]) => `<i style="width:${(x / base) * 100}%;background:${c === "gold" ? "#cda352" : `var(--${c})`}"></i>`).join("");
         const row = (color, name, what, cur, goal, upIsGood) => {
           const d = Math.round(goal - cur), ok = upIsGood ? d <= 0 : d >= 0;
           return `<div class="ck-row"><b><i class="legend-dot" style="background:var(--${color})"></i>${name}</b><em class="${ok ? "ok" : "warn"}">${ok ? "OK" : upIsGood ? "Add " + fmt(d) : "Cut " + fmt(-d)}</em><span>Now ${fmt(cur)} → suggested${upIsGood ? " " : " at most "}${fmt(goal)}</span><small>${what}</small></div>`;
@@ -3190,16 +2990,16 @@
         $("vsIncN").textContent = fmt(a.inc);
         $("vsOutN").textContent = fmt(spent);
         const tone = (d) => (d < 0 ? `<em class="less">${fmt(-d)} less</em>` : d > 0 ? `<em class="more">${fmt(d)} more</em>` : "<em>No change</em>");
-        const adv = (name, from, to, sub) => `<div class="adv${sub ? " sub" : ""}"><b>${name}</b><span>${fmt(from)} → <strong>${fmt(to)}</strong></span>${tone(Math.round(to) - Math.round(from))}</div>`;
+        const adv = (img, name, from, to, sub) => `<div class="adv${sub ? " sub" : ""}">${pic(img)}<b>${name}</b><span>${fmt(from)} → <strong>${fmt(to)}</strong></span>${tone(Math.round(to) - Math.round(from))}</div>`;
         const rest = a.life - a.cuts.reduce((s, [id]) => s + amt(a.ex, id), 0);
-        $("advRows").innerHTML = out ? adv("Living costs", a.life, a.lifeTo) + a.cuts.map(([id, c]) => adv(NAME[id], amt(a.ex, id), amt(a.ex, id) - c, true)).join("")
-          + (a.cuts.length && rest > 0 ? adv("Other living costs", rest, rest, true) : "") + adv("Saving and investing", a.grow, a.growTo) + adv("Protection", a.safe, a.safeTo)
-          + (a.spare > 1 ? adv("Free to use", 0, a.spare) : "") : "";
+        $("advRows").innerHTML = out ? adv("bento", "Living costs", a.life, a.lifeTo) + a.cuts.map(([id, c]) => adv(PIC.exp[id], NAME[id], amt(a.ex, id), amt(a.ex, id) - c, true)).join("")
+          + (a.cuts.length && rest > 0 ? adv("house", "Other living costs", rest, rest, true) : "") + adv("pig", "Saving and investing", a.grow, a.growTo) + adv("umbrella", "Protection", a.safe, a.safeTo)
+          + (a.spare > 1 ? adv("spark", "Free to use", 0, a.spare) : "") : "";
         const fixed = EXP.filter((e) => e[3] === "life" && !e[4] && amt(a.ex, e[0])).sort((x, y) => amt(a.ex, y[0]) - amt(a.ex, x[0])).slice(0, 2).map((e) => `${NAME[e[0]]} ${fmt(amt(a.ex, e[0]))}`).join(", ");
         $("advLead").textContent = !out ? "Fill in your spending to get advice."
-          : a.gap ? `Even after trimming what you can, you're ${fmt(a.gap)} short each month. Cutting back alone won't fix it, so look at fixed costs or income.`
-          : spent > a.inc ? `You're ${fmt(spent - a.inc)} short each month now. Split it like this and you stop overspending, with ${fmt(a.growTo)} left to save.`
-          : a.growTo > a.grow + 1 ? `Split it like this and your monthly savings go from ${fmt(a.grow)} to ${fmt(a.growTo)}.`
+          : a.gap ? `You've trimmed all you can and you're still ${fmt(a.gap)} short. Look at fixed costs or income.`
+          : spent > a.inc ? `Split it like this and you stop overspending, with ${fmt(a.growTo)} left to save.`
+          : a.growTo > a.grow + 1 ? `Your monthly savings can go from ${fmt(a.grow)} to ${fmt(a.growTo)}.`
           : "Your split already works well. Just keep going.";
         const tips = [];
         if (a.cuts.length) tips.push(`Start with ${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join(" and ")}: ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))} less in total.` + (a.deep ? " Halve these for a few months, then ease up once you break even." : ""));
@@ -3211,7 +3011,7 @@
         if (!a.gap && a.lifeTo > a.inc * 0.61 && out) tips.push("This is a first step. You don't need 6 / 3 / 1 right away. Try it for a month, then come back and adjust.");
         if (!tips.length) tips.push("Keep your current split and check back once a month.");
         $("ckAdvice").innerHTML = out ? tips.map((t) => `<li>${t}</li>`).join("") : "";
-        document.querySelector(".ck-advice h5").hidden = !out;
+        $("advHow").hidden = !out;
         $("ckApply").textContent = a.gap ? "Next: see the target split" : "Next: use this split";
         syncMine(a);
         linkIncome();
@@ -3232,7 +3032,7 @@
         document.querySelectorAll("#ckSteps button").forEach((b) => b.classList.toggle("done", (b.dataset.step === "1" && a.inc > 0) || (b.dataset.step === "2" && out > 0)));
         document.querySelectorAll("details.grp").forEach((d) => {
           const n = d.querySelectorAll(".ck-pick input:checked").length, s = d.querySelector("small[data-eg]");
-          s.textContent = n ? `${n} ticked` : s.dataset.eg;
+          s.textContent = n ? `${n} ticked` : "";
           s.classList.toggle("has", n > 0);
         });
       }
@@ -3360,6 +3160,7 @@
         $("carryBack").hidden = same;
       }
       $("carryBack").addEventListener("click", () => { state.linked = true; linkIncome(); renderCarry(); });
+      $("ruleButtons").addEventListener("click", (e) => { if (e.isTrusted) state.picked = true; });
       const unlink = () => { state.linked = false; renderCarry(); };
       ["salaryInput", "salarySlider", "homeSalary"].forEach((id) => $(id).addEventListener("input", unlink));
       $("salaryPresets").addEventListener("click", unlink);
@@ -3390,9 +3191,10 @@
         $("nextGoal").textContent = short ? "Break even first, then start on this goal. Next, see your plan."
           : g.need > 0 ? `${g.name}: ` + (g.ok ? "" : "at what your split saves, ") + `${fmt(g.need)} a month gets you there in ${span(g.n)}. Where could this money go meanwhile?` : "Next, see where to keep money and your payday plan.";
         $("planList").innerHTML = "";
-        planRows().forEach(([k, v]) => {
+        const planPics = short ? ["cash", "bento", "worry"] : ["cash", "pig", { 631: "umbrella", mine: "umbrella", 333: "plane" }[state.rule] || "game", "bento", "island"];
+        planRows().forEach(([k, v], i) => {
           const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
-          a.textContent = k; b.textContent = v; li.append(a, b); $("planList").append(li);
+          a.textContent = k; b.textContent = v; li.innerHTML = pic(planPics[i] || "flag"); li.append(a, b); $("planList").append(li);
         });
         const a = analyse(), adv = [];
         a.cuts.slice(0, 3).forEach(([id, c]) => adv.push(`${NAME[id]}: budget ${fmt(amt(a.ex, id) - c)}, ${fmt(c)} less than now.`));
@@ -3432,13 +3234,18 @@
         document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
           if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
         });
-        if (name === "home") { fitMoney(); renderHome(); }
+        if (name === "home") { renderHome(); }
         showDemo(false);
         if (name === "check") drawCheck();
         $("quickShareTop").hidden = name !== "allocator";
         if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
         if (name === "tools") renderTool();
-        if (name === "allocator") renderCarry();
+        if (name === "allocator") {
+          // Start from the advice unless the person has already picked a split
+          const a = analyse();
+          if (!state.picked && !habit.n["done-allocator"] && a.life > 0 && !a.gap && a.lifeTo > a.inc * 0.61) document.querySelector('[data-rule="mine"]').click();
+          renderCarry();
+        }
         renderNext();
         if (first) return;
         scrollTo({ top: 0, behavior: "instant" });
