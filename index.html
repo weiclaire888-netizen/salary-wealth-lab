@@ -6,6 +6,8 @@
   <title>翻倍實驗室 Wealth Lab — 薪水分配 × 複利實戰</title>
   <meta name="claude:search" content="繁體中文的收支健檢與薪水分配網站。勾選每月收入和支出，看現在的花費比例，對照 6/3/1 建議，並可試算複利、存錢目標、緊急預備金、還債和存錢打卡。黑底螢光綠風格，適合理財新手。" />
   <meta name="description" content="互動式薪水分配練習與定期定額複利模擬網站，練習 50/30/20、631、333 與自訂比例配置，讓月底不再歸零。" />
+  <link rel="alternate" hreflang="en" href="en.html" />
+  <link rel="alternate" hreflang="zh-Hant" href="index.html" />
   <style>
     :root {
       color-scheme: dark;
@@ -1130,6 +1132,10 @@
       .ba-col { padding: 1rem 0.9rem; }
       .section-head { gap: 0.6rem; margin-bottom: 1.4rem; }
     }
+    .lang { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; margin-left: auto; }
+    @media (min-width: 961px) { .lang { margin-left: 0; } }
+    .nav-cta, .brand { white-space: nowrap; }
+    @media (max-width: 560px) { .topbar-inner { gap: 0.5rem; } .nav-cta { padding: 0.42rem 0.65rem; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1154,6 +1160,7 @@
         <a href="#tools">存錢工具</a>
         <a href="#learn">學理財</a>
       </nav>
+      <a class="nav-cta lang" id="langLink" href="en.html" hreflang="en" lang="en" title="Switch to English">EN</a>
       <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
     </div>
   </header>
@@ -3189,6 +3196,8 @@
         h.focus({ preventScroll: true });
       }
       addEventListener("hashchange", () => openPage(false));
+      // Keep the same page when switching language
+      $("langLink").addEventListener("click", (e) => { e.currentTarget.hash = location.hash; });
 
       // Keep this visit's entries through a page reload (this tab only)
       const KEY = "wealth-lab-v1";

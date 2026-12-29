@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wealth Lab — split your pay, see it grow</title>
+  <meta name="claude:search" content="An income and spending check with a pay-splitting tool. Tick your monthly income and spending, see where the money goes, compare it with a 6/3/1 split, and try calculators for compounding, savings goals, emergency funds, debt payoff and a savings log. Black with neon green, made for beginners." />
+  <meta name="description" content="Split your pay, check your spending and see how regular saving grows. Practise 50/30/20, 6/3/1, 3/3/3 or your own split." />
+  <link rel="alternate" hreflang="en" href="en.html" />
+  <link rel="alternate" hreflang="zh-Hant" href="index.html" />
+  <style>
+    .hero-title { letter-spacing: -0.02em; }
+    body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "PingFang TC", "Noto Sans TC", sans-serif; overflow-wrap: break-word; }
+    :root {
+      color-scheme: dark;
+      --bg: #050605;
+      --bg-elevated: #0c0f0c;
+      --bg-panel: #101410;
+      --bg-panel-2: #151a14;
+      --text: #f4f2ea;
+      --muted: #9aa195;
+      --line: rgba(244, 242, 234, 0.13);
+      --line-strong: rgba(244, 242, 234, 0.28);
+      --lime: #c8ff3e;
+      --lime-dim: rgba(200, 255, 62, 0.14);
+      --gold: #f5c84c;
+      --gold-dim: rgba(245, 200, 76, 0.14);
+      --teal: #4be3b5;
+      --coral: #ff6b57;
+      --coral-dim: rgba(255, 107, 87, 0.14);
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { width: min(1200px, calc(100% - 2.25rem)); margin: 0 auto; }
+
+    /* Top Nav */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(5, 6, 5, 0.68);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.98rem;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--lime);
+      background: var(--lime-dim);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+    .brand small {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--lime); }
+    .nav-cta {
+      border: 1px solid var(--line-strong);
+      padding: 0.42rem 0.9rem;
+      font-size: 0.875rem;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-cta:hover {
+      border-color: var(--lime);
+      color: #050605;
+      background: var(--lime);
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 96px 0 64px;
+      border-bottom: 1px solid var(--line);
+    }
+    #moneyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(5,6,5,0.82) 0%, rgba(5,6,5,0.48) 55%, rgba(5,6,5,0.86) 100%),
+        linear-gradient(180deg, rgba(5,6,5,0.6) 0%, transparent 25%, transparent 72%, #050605 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 920px;
+      padding: 0 1.25rem;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid rgba(200,255,62,0.38);
+      background: rgba(12, 16, 11, 0.78);
+      padding: 0.42rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      letter-spacing: 0.14em;
+      color: var(--lime);
+      margin-bottom: 1.75rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    .hero-title {
+      font-size: clamp(2.65rem, 7.6vw, 5.8rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.4rem;
+      text-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      animation: fadeUp 0.8s 0.08s ease both;
+    }
+    .hero-title .accent {
+      color: var(--lime);
+      text-shadow: 0 0 28px rgba(200,255,62,0.34);
+    }
+    .hero-quote {
+      font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+      font-weight: 500;
+      line-height: 1.7;
+      color: #e8e6dc;
+      max-width: 720px;
+      margin: 0 auto 1rem;
+      padding: 1.15rem 1.4rem;
+      border-left: 3px solid var(--gold);
+      background: rgba(8, 10, 8, 0.62);
+      text-align: left;
+      animation: fadeUp 0.85s 0.18s ease both;
+    }
+    .hero-quote strong { color: var(--gold); font-weight: 800; }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin: 1rem auto 2.1rem;
+      max-width: 560px;
+      animation: fadeUp 0.9s 0.28s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.9rem;
+      animation: fadeUp 0.95s 0.36s ease both;
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: #050605;
+      border: 1px solid var(--lime);
+      padding: 0.92rem 1.75rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(200,255,62,0.32);
+    }
+    .btn-ghost {
+      background: rgba(12, 15, 12, 0.72);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      padding: 0.92rem 1.55rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .hero-controls {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 4;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .ctrl-chip {
+      border: 1px solid var(--line-strong);
+      background: rgba(5, 6, 5, 0.78);
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      padding: 0.42rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .ctrl-chip:hover { border-color: var(--lime); color: var(--lime); }
+
+    .hero-stats {
+      position: absolute;
+      left: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 4;
+      display: flex;
+      gap: 1.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .hero-stats b { color: var(--lime); font-weight: 700; display: block; font-size: 0.96rem; }
+
+    /* Marquee */
+    .marquee-wrap {
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--lime);
+      color: #050605;
+      padding: 0.72rem 0;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 2.5rem;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track span { white-space: nowrap; }
+
+    /* Sections */
+    section.block {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-bottom: 2.6rem;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      color: var(--lime);
+      font-size: 0.8125rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    h2 {
+      font-size: clamp(1.9rem, 4vw, 2.95rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .section-desc {
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.75rem;
+    }
+    .panel-title {
+      font-size: 0.875rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Salary Input */
+    .salary-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      padding: 0.55rem 1rem;
+      margin-bottom: 0.9rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .salary-input-wrap:focus-within {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(200,255,62,0.14);
+    }
+    .currency-prefix {
+      font-family: var(--font-mono);
+      color: var(--lime);
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-right: 0.7rem;
+    }
+    .salary-input {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      width: 100%;
+      outline: none;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 0.36rem 0.72rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: var(--lime-dim);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #232a21;
+      outline: none;
+      cursor: pointer;
+      margin: 0.65rem 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--lime);
+      border: 2px solid #050605;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(200,255,62,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--lime);
+      border: 2px solid #050605;
+      border-radius: 0;
+      cursor: pointer;
+    }
+    input[type="range"].gold::-webkit-slider-thumb { background: var(--gold); box-shadow: 0 0 12px rgba(245,200,76,0.45); }
+    input[type="range"].teal::-webkit-slider-thumb { background: var(--teal); box-shadow: 0 0 12px rgba(75,227,181,0.45); }
+    input[type="range"].coral::-webkit-slider-thumb { background: var(--coral); box-shadow: 0 0 12px rgba(255,107,87,0.45); }
+
+    /* Rule Selector */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 1.25rem 0;
+    }
+    .rule-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.72rem 0.5rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .rule-btn b { display: block; font-family: var(--font-mono); font-size: 0.96rem; margin-bottom: 0.15rem; }
+    .rule-btn span { font-size: 0.8125rem; color: var(--muted); }
+    .rule-btn:hover { border-color: var(--line-strong); }
+    .rule-btn.active {
+      border-color: var(--lime);
+      background: var(--lime-dim);
+    }
+    .rule-btn.active b { color: var(--lime); }
+
+    .custom-sliders {
+      border-top: 1px dashed var(--line);
+      margin-top: 1rem;
+      padding-top: 1rem;
+      display: none;
+    }
+    .custom-sliders.show { display: block; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-top: 0.6rem;
+    }
+    .sum-warning {
+      font-size: 0.875rem;
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      color: var(--lime);
+    }
+    .sum-warning.bad { color: var(--coral); }
+
+    /* Allocation Breakdown */
+    .stacked-bar {
+      height: 18px;
+      display: flex;
+      overflow: hidden;
+      background: #1a2019;
+      margin: 1.15rem 0 1.4rem;
+      border: 1px solid var(--line);
+    }
+    .seg {
+      height: 100%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-needs { background: var(--teal); }
+    .seg-wants { background: var(--gold); }
+    .seg-invest { background: var(--lime); }
+
+    .alloc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid var(--line);
+      gap: 1rem;
+    }
+    .alloc-row:last-child { border-bottom: 0; }
+    .alloc-left { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .swatch { width: 10px; height: 10px; margin-top: 0.42rem; flex-shrink: 0; }
+    .alloc-name { font-weight: 700; font-size: 0.98rem; }
+    .alloc-hint { font-size: 0.8125rem; color: var(--muted); }
+    .alloc-right { text-align: right; }
+    .alloc-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; }
+    .alloc-sub { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+
+    .donut-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem 0 1rem;
+      position: relative;
+    }
+    #donutCanvas { width: 230px; height: 230px; }
+
+    /* Month-end Practice */
+    .practice-box {
+      margin-top: 1.5rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.75rem;
+    }
+    .practice-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .expense-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .exp-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .exp-btn:hover { border-color: var(--gold); background: var(--gold-dim); }
+    .exp-btn b { display: block; font-size: 0.875rem; }
+    .exp-btn span { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--gold); }
+    .exp-custom-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .text-input {
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 0.58rem 0.8rem;
+      font-size: 0.9rem;
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+    }
+    .text-input:focus { border-color: var(--lime); }
+
+    .buffer-meter {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.2rem;
+    }
+    .buffer-big {
+      font-family: var(--font-mono);
+      font-size: clamp(1.8rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      margin: 0.3rem 0;
+    }
+    .meter-track {
+      height: 10px;
+      background: #1c221b;
+      margin: 0.8rem 0;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--lime);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .exp-log {
+      margin-top: 0.9rem;
+      max-height: 150px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 0.6rem;
+    }
+    .exp-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      padding: 0.28rem 0;
+      color: var(--muted);
+    }
+    .exp-log-item button {
+      background: transparent;
+      border: 0;
+      color: var(--coral);
+      cursor: pointer;
+      font-size: 0.875rem;
+      margin-left: 0.5rem;
+    }
+
+    /* Compound Simulator */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.1rem;
+    }
+    .kpi-card label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-card .num {
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+      font-weight: 800;
+    }
+    .chart-shell {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 1.2rem 1rem 0.9rem;
+    }
+    #growthCanvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      cursor: crosshair;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(12, 16, 11, 0.95);
+      border: 1px solid var(--lime);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      display: none;
+      z-index: 10;
+      min-width: 185px;
+    }
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.7rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: 0.4rem; vertical-align: middle; }
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(200,255,62,0.28);
+      background: var(--lime-dim);
+      font-size: 0.875rem;
+      margin-bottom: 1.15rem;
+    }
+    .table-toggle {
+      margin-top: 1.1rem;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .table-toggle:hover { border-color: var(--lime); color: var(--lime); }
+    .table-wrap {
+      margin-top: 0.9rem;
+      overflow-x: auto;
+      display: none;
+      border: 1px solid var(--line);
+    }
+    .table-wrap.show { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 0.65rem 0.9rem;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: var(--bg-panel-2); color: var(--muted); font-weight: 600; }
+
+    /* Engines of Compounding */
+    .engine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+    .engine-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .engine-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--lime);
+      background: var(--bg-panel-2);
+    }
+    .engine-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .engine-num {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--lime);
+    }
+    .risk-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding: 0.24rem 0.58rem;
+      border: 1px solid var(--line-strong);
+      color: var(--gold);
+    }
+    .engine-card h3 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+    }
+    .engine-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.95rem;
+    }
+    .engine-meta {
+      font-size: 0.875rem;
+      color: #d8d6cc;
+      border-top: 1px dashed var(--line);
+      padding-top: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+    .engine-meta strong { color: var(--teal); }
+    .google-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      font-size: 0.875rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .google-link:hover {
+      background: var(--lime);
+      color: #050605;
+      border-color: var(--lime);
+    }
+
+    /* Quick Google Search Bar */
+    .search-box {
+      margin-top: 1.8rem;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      padding: 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .search-box strong { font-size: 0.95rem; }
+    .search-form {
+      display: flex;
+      flex: 1;
+      min-width: 260px;
+      gap: 0.5rem;
+    }
+
+    /* Ritual Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+    .step-card {
+      border: 1px solid var(--line);
+      background: var(--bg-panel);
+      padding: 1.5rem;
+    }
+    .step-card .tag {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    .step-card h3 { font-size: 1.15rem; margin-bottom: 0.55rem; }
+    .step-card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Share Bar & Footer */
+    footer {
+      padding: 2.5rem 0 3.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--lime);
+      color: #050605;
+      font-weight: 800;
+      font-size: 0.875rem;
+      padding: 0.7rem 1.3rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .practice-grid, .steps-grid { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .rule-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hero-stats { display: none; }
+    }
+    @media (max-width: 560px) {
+      .kpi-strip { grid-template-columns: 1fr; }
+      .hero-controls { right: 50%; transform: translateX(50%); bottom: 1rem; }
+      .hero { padding-bottom: 84px; }
+    }
+
+    /* ===== UX layer: focus, touch, small screens, reduced motion ===== */
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .skip { position: fixed; left: 1rem; top: -80px; z-index: 300; background: var(--lime); color: #050605; padding: 0.75rem 1rem; font-weight: 800; }
+    .skip:focus { top: 10px; }
+    .tool { scroll-margin-top: 76px; }
+    .grid-2 > *, .practice-grid > * { min-width: 0; }
+    .grid-compound { grid-template-columns: 0.78fr 1.22fr; }
+    button, a, input, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .chip, .ctrl-chip, .nav-cta, .table-toggle, .text-input, .search-form .btn-primary { min-height: 44px; }
+    .btn-primary, .btn-ghost { min-height: 48px; justify-content: center; }
+    .chip:active, .ctrl-chip:active, .rule-btn:active, .exp-btn:active, .btn-primary:active, .btn-ghost:active, .table-toggle:active { transform: scale(0.97); }
+    .chip-row, .rule-grid, .expense-chips, .hero-controls { gap: 0.5rem; }
+    .sync-row { min-height: 48px; cursor: pointer; }
+    .text-input { font-size: 1rem; }
+    .step-card p, .engine-card p, .section-desc, .hero-sub { font-size: 1rem; }
+
+    /* 44px hit area, 6px visible track */
+    input[type="range"] { height: 44px; margin: 0; background: transparent; touch-action: pan-y; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: #3a4437; }
+    input[type="range"]::-moz-range-track { height: 6px; background: #3a4437; }
+    input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
+    input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+    input[type="range"].gold::-moz-range-thumb { background: var(--gold); }
+    input[type="range"].teal::-moz-range-thumb { background: var(--teal); }
+
+    .exp-custom-row { align-items: flex-end; }
+    .field { flex: 1 1 160px; min-width: 0; }
+    .field-amt { flex: 0 1 140px; }
+    .field label { display: block; font-size: 0.875rem; margin-bottom: 0.3rem; }
+    .field .text-input { width: 100%; min-width: 0; }
+    .text-input[aria-invalid="true"] { border-color: var(--coral); }
+    .field-err { color: var(--coral); font-size: 0.875rem; }
+    .field-err:not(:empty) { margin-top: 0.5rem; }
+    .exp-log { max-height: 220px; }
+    .exp-log-item button { min-width: 44px; min-height: 44px; font-size: 1rem; }
+    .meter-fill { width: 100%; transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease, background 0.25s ease; }
+    #growthCanvas { touch-action: pan-y; }
+    .engine-num { display: none; }
+    .engine-top { justify-content: flex-start; }
+    .panel-title { gap: 0.75rem; }
+    td, th { white-space: nowrap; }
+
+    .hero-title { text-wrap: balance; }
+    .hero-title .accent { white-space: nowrap; }
+    .alloc-right { flex: none; }
+    .alloc-val, .alloc-sub, .kpi-card .num { white-space: nowrap; }
+    .grid-compound .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .bottom-nav { display: none; }
+    @media (max-width: 960px) {
+      .grid-compound { grid-template-columns: minmax(0, 1fr); }
+      body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+      .hero { min-height: calc(100svh - 60px); }
+      .bottom-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+        background: rgba(5, 6, 5, 0.95); border-top: 1px solid var(--line-strong);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .bottom-nav a { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.8125rem; color: #c4c9bf; }
+      .bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+      .bottom-nav a[aria-current] { color: var(--lime); font-weight: 800; box-shadow: inset 0 3px 0 var(--lime); }
+      .toast { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 2rem); }
+    }
+    @media (max-width: 560px) {
+      section.block { padding: 56px 0; }
+      .panel, .practice-box { padding: 1.1rem; }
+      .brand small { display: none; }
+      .hero { padding: 88px 0 100px; }
+      .hero-actions > * { width: 100%; }
+      .hero-controls { left: 1rem; right: 1rem; transform: none; justify-content: center; flex-wrap: nowrap; }
+      .practice-box .panel-title { align-items: flex-start; }
+      .practice-box .ctrl-chip { flex: none; }
+      .expense-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-compound .kpi-strip { grid-template-columns: 1fr; gap: 0.5rem; }
+      .alloc-val { font-size: 1.15rem; }
+      #annualTotalBadge { text-align: right; letter-spacing: 0; }
+      .search-form { flex-wrap: wrap; }
+      .search-form > * { flex: 1 1 100%; }
+      .kpi-card { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.8rem 0.9rem; }
+      .kpi-card label { margin: 0; }
+      .kpi-card .num { white-space: nowrap; }
+      .chart-shell { padding: 0.8rem 0.4rem; }
+      .search-form { width: 100%; }
+      th, td { padding: 0.6rem 0.55rem; }
+    }
+    /* ===== Money tools ===== */
+    .tool-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+    .tool-tabs b { font-family: inherit; }
+    .tool { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem; }
+    .tool.show { display: grid; }
+    .tool-in { display: flex; flex-direction: column; gap: 0.9rem; }
+    .tool-in .field { flex: none; }
+    .tool-in b { color: var(--lime); font-family: var(--font-mono); }
+    .tool-out { background: var(--bg); border: 1px solid var(--line); padding: 1.25rem; align-self: start; }
+    .tool-out p { color: #c4c9bf; }
+    .tool-out .big { font: 900 clamp(1.7rem, 4vw, 2.4rem)/1.2 var(--font-mono); color: var(--lime); margin: 0.2rem 0 0.7rem; overflow-wrap: anywhere; }
+    .tool-out .verdict { color: var(--teal); }
+    .tool-out .verdict.warn { color: var(--gold); }
+    .tool-out .verdict.bad { color: var(--coral); }
+    .hint { font-size: 0.875rem; color: var(--muted); }
+    .year-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+    .months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+    .months button { min-height: 62px; border: 1px solid var(--line-strong); background: var(--bg-panel); color: var(--text); font-size: 0.95rem; cursor: pointer; }
+    .months button span { display: block; font-size: 0.8125rem; color: var(--muted); }
+    .months button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: #050605; font-weight: 800; }
+    .months button[aria-pressed="true"] span { color: #24300a; }
+    .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.75rem; margin-bottom: 1rem; }
+    .bar-row b { font-family: var(--font-mono); white-space: nowrap; }
+    .bar-row i { grid-column: 1 / -1; height: 14px; }
+    #cardImg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; }
+    .real-line { border-left: 0; background: var(--gold-dim); padding: 0.8rem 1rem; margin-bottom: 1.2rem; }
+    .real-line b { color: var(--gold); font-family: var(--font-mono); white-space: nowrap; }
+    @media (max-width: 960px) {
+      .tool-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tool { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+      .bottom-nav { grid-template-columns: repeat(5, 1fr) !important; }
+    }
+    /* ===== Pages, home, check ===== */
+    main > section { border-bottom: 0; }
+    main > section:not(.on) { display: none !important; }
+    h2 { text-wrap: balance; }
+    .hero-title .accent span { display: inline-block; }
+    main > section.on { display: block; }
+    main > section.hero.on { display: flex; min-height: min(620px, 78svh); padding: 104px 0 48px; border-bottom: 1px solid var(--line); }
+    main > section.block { padding: 104px 0 72px; }
+    main > #home-more, main > #ritual { padding-top: 56px; }
+    main h2:focus { outline: none; }
+    .hero-title { font-size: clamp(1.75rem, 5.2vw, 4rem); line-height: 1.25; }
+    .hero-title .accent { white-space: normal; }
+    .hero .ctrl-chip { margin-top: 1.25rem; }
+    .topbar { background: #080a08; }
+    .nav-links a[aria-current] { color: var(--lime); font-weight: 800; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--lime); margin-bottom: 0.75rem; }
+
+    .ba { display: grid; grid-template-columns: 1fr 1.15fr; margin: 1.5rem 0; }
+    .ba-col { padding: 1.4rem; background: var(--bg-panel); color: var(--muted); }
+    .ba-col.after { background: var(--lime); color: #050605; }
+    .ba-col h3 { font-size: 1.15rem; margin-bottom: 0.7rem; }
+    .ba-col ul { list-style: none; }
+    .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
+    .ba-col.after li { font-weight: 700; }
+    .ba-calc { background: var(--bg-panel); padding: 1.4rem; display: grid; gap: 0.8rem; }
+    .ba-calc .text-input { max-width: 260px; }
+    .ba-calc p b { color: var(--lime); font-family: var(--font-mono); font-size: 1.25rem; white-space: nowrap; }
+    .cat-title { margin-top: 3.5rem; }
+    .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+    .cats a { border: 1px solid var(--line-strong); background: var(--bg-panel); padding: 1.3rem 1.1rem; min-height: 120px; }
+    .cats a:hover { border-color: var(--lime); }
+    .cats b { display: block; font-size: 1.15rem; margin-bottom: 0.35rem; }
+    .cats span { color: var(--muted); font-size: 0.9375rem; }
+
+    details.grp { border-bottom: 1px solid var(--line); }
+    details.grp:last-child { border-bottom: 0; }
+    details.grp > summary { list-style: none; cursor: pointer; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    details.grp > summary::after { content: "+"; color: var(--lime); font: 700 1.5rem/1 var(--font-mono); }
+    details.grp > summary b { display: block; font-size: 1rem; } details.grp > summary small { color: var(--muted); font-size: 0.875rem; }
+    details.grp .ck-item { padding-left: 0.9rem; }
+    .per { display: flex; gap: 0.4rem; margin-bottom: 0.4rem; } .per[hidden] { display: none; }
+    .per button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 0.9375rem; cursor: pointer; }
+    .per button[aria-pressed="true"] { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); font-weight: 700; }
+    .ck-steps { display: none; }
+    .ck .text-input:focus-visible { outline-offset: 0; }
+    .ck-verdict { text-wrap: balance; }
+    @media (min-width: 961px) { .ck-backrow { display: none; } }
+    .ck-how { color: #c4c9bf; margin-bottom: 0.6rem; }
+    .ck-now { color: var(--teal); margin-top: 0.8rem; } .ck-now:empty { display: none; }
+    .ck-row small { grid-column: 1 / -1; color: var(--muted); font-size: 0.875rem; }
+    details.grp > summary small.has { color: var(--lime); }
+    #demoOpen { margin-bottom: 1rem; } #demoOpen[hidden], .ck-actions[hidden], .nav-cta[hidden] { display: none; }
+    #demoBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; } #demoBar[hidden] { display: none; }
+    .terms { background: var(--bg-panel); padding: 1rem 1.2rem; margin-bottom: 1rem; } .terms dt { font-weight: 800; color: var(--lime); } .terms dd { margin-bottom: 0.5rem; } .terms dd:last-child { margin: 0; }
+    .ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .ck h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; margin-bottom: 0.75rem; }
+    .ck h3 b { font-family: var(--font-mono); color: var(--lime); white-space: nowrap; }
+    .ck-next { display: none; }
+    .ck-item { border-bottom: 1px solid var(--line); padding: 0.35rem 0; }
+    .ck-item:last-child { border-bottom: 0; }
+    .ck-pick { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; cursor: pointer; }
+    .ck-pick input { width: 24px; height: 24px; flex: none; accent-color: var(--lime); }
+    .ck-pick small { color: var(--muted); font-size: 0.8125rem; display: block; }
+    .ck-item .text-input { width: 100%; margin-bottom: 0.4rem; }
+    .ck-item .over { color: var(--gold); font-size: 0.875rem; padding-bottom: 0.4rem; }
+    .ck-item .over:empty { display: none; }
+    .ck .ck-verdict { display: block; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.35; color: var(--lime); }
+    .ck-verdict.warn { color: var(--gold); } .ck-verdict.bad { color: var(--coral); }
+    .ck-bars { margin: 1.4rem 0 0.5rem; }
+    .ck-bars p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; }
+    .ck-bars p span { color: #c4c9bf; font-size: 0.9375rem; }
+    .ck-bars .stacked-bar { height: 26px; margin: 0.4rem 0 1.1rem; }
+    .ck-bars i { display: block; height: 100%; }
+    .ck-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+    .ck-row b { font-size: 1rem; } .ck-row span { color: #c4c9bf; font-family: var(--font-mono); font-size: 0.9375rem; }
+    .ck-row em { font-style: normal; font-weight: 800; text-align: right; } .ck-row em.warn { color: var(--gold); } .ck-row em.ok { color: var(--teal); }
+    .ck-advice { background: var(--bg); padding: 1.2rem; margin: 0.8rem 0 1.2rem; }
+    .ck-advice h4 { font-size: 1.05rem; margin-bottom: 0.4rem; } .ck-advice ul { padding-left: 1.2rem; } .ck-advice li { padding: 0.25rem 0; }
+    .ck-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
+    .ck-privacy { margin-top: 1rem; }
+    .link-btn { background: none; border: 0; color: var(--lime); text-decoration: underline; font-size: 1rem; min-height: 44px; cursor: pointer; }
+    .habit-note { background: var(--gold-dim); padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+
+    a.rule-btn { display: block; line-height: normal; }
+    .ck-row span { grid-column: 1 / -1; }
+    .ck-pick small { padding-bottom: 0.3rem; }
+    details.fold { margin-top: 1rem; }
+    details.fold > summary, details.engine-card > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; }
+    details > summary::-webkit-details-marker { display: none; }
+    details.fold > summary::after, details.engine-card > summary::after { content: "+"; color: var(--lime); font: 700 1.6rem/1 var(--font-mono); }
+    details[open] > summary::after { content: "–" !important; }
+    details.fold > summary { border: 1px solid var(--line-strong); padding: 0.6rem 1.1rem; font-weight: 700; }
+    .engine-grid { align-items: start; }
+    details.engine-card { display: block; padding: 1rem 1.25rem; }
+    details.engine-card:hover { transform: none; }
+    .engine-card summary h3 { margin: 0.35rem 0 0; }
+    .engine-card[open] summary { margin-bottom: 0.75rem; }
+
+    @media (max-width: 960px) {
+      .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ck-grid { display: block; margin: 0; }
+      .ck { display: none; } .ck.on { display: block; }
+      .ck-next { display: flex; width: 100%; margin-top: 1rem; }
+      .ck-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.8rem; }
+      .ck-steps button { min-height: 48px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 1rem; }
+      .ck-steps button.done::after { content: " ✓"; color: var(--lime); }
+      .ck-steps button.done[aria-pressed="true"]::after { color: inherit; }
+      .ck-steps button[aria-pressed="true"] { background: var(--lime); color: #050605; font-weight: 800; border-color: var(--lime); }
+      .ck-actions > * { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      main > section.hero.on { min-height: 0; padding: 104px 0 40px; }
+      main > section.block { padding: 88px 0 48px; }
+      main > #home-more, main > #ritual { padding-top: 40px; }
+      .ba-col { padding: 1rem 0.9rem; }
+      .section-head { gap: 0.6rem; margin-bottom: 1.4rem; }
+    }
+    .lang { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; margin-left: auto; }
+    @media (min-width: 961px) { .lang { margin-left: 0; } }
+    .nav-cta, .brand { white-space: nowrap; }
+    @media (max-width: 560px) { .topbar-inner { gap: 0.5rem; } .nav-cta { padding: 0.42rem 0.65rem; } }
+    @media (max-width: 560px) { .ck-steps button { font-size: 0.875rem; padding: 0 0.2rem; white-space: nowrap; } .ck h3 b { font-size: 0.95rem; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .marquee-track { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#check">Skip to the money check</a>
+
+  <!-- Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark">$</span>
+        <span>Wealth Lab</span>
+      </a>
+      <nav class="nav-links" aria-label="Main menu">
+        <a href="#home">Home</a>
+        <a href="#check">Money check</a>
+        <a href="#allocator">Split my pay</a>
+        <a href="#tools">Saving tools</a>
+        <a href="#learn">Learn</a>
+      </nav>
+      <a class="nav-cta lang" id="langLink" href="index.html" hreflang="zh-Hant" lang="zh-Hant" title="切換成中文">中文</a>
+      <button class="nav-cta" id="quickShareTop">Copy summary</button>
+    </div>
+  </header>
+
+  <main>
+  <!-- Home -->
+  <section class="hero" id="top" data-view="home">
+    <canvas id="moneyCanvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Before: checking what's left.<br /><span class="accent"><span>Now: knowing</span> <span>what you can save.</span></span></h1>
+      <p class="hero-sub">Tick your income and spending. See where the money goes and what to change next month.<br />No sign-up. Rough numbers are fine.</p>
+      <div class="hero-actions">
+        <a href="#check" class="btn-primary">Start my money check</a>
+        <a href="#allocator" class="btn-ghost">Just split my pay</a>
+      </div>
+      <button class="ctrl-chip" id="toggleAnimBtn">Pause background</button>
+    </div>
+  </section>
+
+  <section class="block" data-view="home" id="home-more">
+    <div class="container">
+      <h2>Same pay, a different month</h2>
+      <div class="ba">
+        <div class="ba-col">
+          <h3>Before</h3>
+          <ul><li>The money's gone and you only notice at month end</li><li>You want to save but don't know how much</li><li>Spending always feels a bit guilty</li><li>Goals stay at “someday”</li></ul>
+        </div>
+        <div class="ba-col after">
+          <h3>After</h3>
+          <ul><li>Your pay is split on payday</li><li>You know how much to save each month</li><li>You know what's safe to spend</li><li>You can work out when you'll reach a goal</li></ul>
+        </div>
+      </div>
+      <div class="ba-calc">
+        <div class="field"><label for="homeSalary">Try it with your own monthly take-home pay (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="homeSalary" min="0" /></div>
+        <p>Split first, then spend: set aside <b id="homeSave"></b> a month. In a year, that's <b id="homeYear"></b></p>
+        <p class="hint" id="homeNote"></p>
+      </div>
+
+      <h2 class="cat-title">What would you like to do first?</h2>
+      <div class="cats">
+        <a href="#check"><b>Money check</b><span>Tick income and spending, see your split today</span></a>
+        <a href="#allocator"><b>Split my pay</b><span>Pick a split and see where each part goes</span></a>
+        <a href="#tools"><b>Saving tools</b><span>Compounding, goals, savings log, debt</span></a>
+        <a href="#learn"><b>Learn</b><span>Five ways to grow money, and a payday routine</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Income and spending check -->
+  <section class="block" data-view="check" id="check-view">
+    <div class="container">
+      <div class="section-head">
+        <h2>Money check</h2>
+        <p class="section-desc">Three steps: tick income, tick spending, get advice. Only tick what applies, and rough numbers are fine.</p>
+      </div>
+      <button class="btn-ghost" id="demoOpen">First time here? See an example</button>
+      <div class="habit-note" id="demoBar" hidden><span><b>This is an example, not your data.</b> What someone earning NT$ 36,000 a month would see after the check.</span><button class="btn-primary" id="demoClose">Fill in mine</button></div>
+      <div id="habitNote" class="habit-note" hidden></div>
+      <div class="ck-steps" id="ckSteps" role="group" aria-label="Check steps">
+        <button data-step="1">1 Income</button><button data-step="2">2 Spending</button><button data-step="3">3 Result</button>
+      </div>
+      <div class="ck-grid">
+        <div class="panel ck" data-ck="1">
+          <h3>Total income <b id="incTotal"></b></h3>
+          <p class="ck-how">Tick an item, then type the amount. “Salary” alone is enough to start. Borrowed money isn't income.</p>
+          <div class="ck-list" id="incList"></div>
+          <p class="ck-now" id="incNow" role="status"></p><p class="field-err" id="incAsk" role="alert"></p>
+          <button class="btn-primary ck-next" data-step="2">Next: tick spending</button>
+        </div>
+        <div class="panel ck" data-ck="2">
+          <h3>Total spending <b id="expTotal"></b></h3>
+          <p class="ck-how">Tap “+” to open a group and tick what you spend on. Can't remember the amount? Look at last month in your bank or card app, or just guess and fix it later.</p>
+          <div class="ck-list" id="expList"></div>
+          <p class="ck-now" id="expNow" role="status"></p>
+          <button class="btn-primary ck-next" data-step="3">See my result</button>
+        </div>
+      </div>
+      <div class="panel ck" data-ck="3" id="ckResult">
+        <p id="ckEmpty">There's no income yet, so nothing to work out. Go back to step 1, tick “Salary” and type an amount.</p>
+        <p class="ck-now" id="ckMiss"></p>
+        <div id="ckBody" hidden>
+          <h3 class="ck-verdict" id="ckVerdict"></h3>
+          <p id="ckWhy"></p>
+          <div class="ck-bars">
+            <p><b>You now</b><span id="nowPct"></span></p><div class="stacked-bar" id="nowBar"></div>
+            <p><b>Suggested split</b><span>Living 60%, saving and investing 30%, protection 10%</span></p>
+            <div class="stacked-bar"><i style="width:60%;background:var(--teal)"></i><i style="width:30%;background:var(--lime)"></i><i style="width:10%;background:var(--gold)"></i></div>
+          </div>
+          <div id="ckRows"></div>
+          <div class="ck-advice"><h4>Try this next month</h4><ul id="ckAdvice"></ul></div>
+          <div class="ck-actions">
+            <button class="btn-primary" id="ckSave"></button>
+            <button class="btn-ghost" id="ckApply">Split my income 6 / 3 / 1</button>
+          </div>
+          <p class="hint"><b>Save record:</b> next month, this budget is used to tell you if you overspend.<br /><b>Split 6 / 3 / 1:</b> takes your income to “Split my pay” to show how much goes where.</p>
+          <p class="hint">6 / 3 / 1 is a common starting point and won't suit everyone. The 10% for protection includes money kept for medical bills and accidents. It doesn't mean you must buy more insurance.</p>
+        </div>
+      </div>
+      <p class="ck ck-backrow" data-ck="3"><button class="link-btn" id="ckBack" data-step="2">Back to spending</button></p>
+      <p class="hint ck-privacy">What you enter stays in this browser and is never uploaded. On a shared device, clear it when you finish. <button class="link-btn" id="habitClear">Clear my records</button></p>
+    </div>
+  </section>
+
+  <!-- Section 1: Interactive Salary Allocator -->
+  <section class="block" id="alloc-view" data-view="allocator">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Split my pay</h2>
+        </div>
+        <p class="section-desc">Type your monthly pay, then pick a split to see how much goes where. Not sure which? Start with 50 / 30 / 20.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Input panel -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Monthly take-home pay</span>
+            <span class="mono" style="color:var(--lime)">TWD</span>
+          </div>
+
+          <div class="salary-input-wrap">
+            <span class="currency-prefix">NT$</span>
+            <input type="number" id="salaryInput" class="salary-input" inputmode="numeric" aria-label="Monthly take-home pay in New Taiwan dollars" value="40000" min="1000" max="5000000" step="500" />
+          </div>
+
+          <div class="chip-row" id="salaryPresets">
+            <button class="chip" data-val="30000">30,000</button>
+            <button class="chip active" data-val="40000">40,000</button>
+            <button class="chip" data-val="55000">55,000</button>
+            <button class="chip" data-val="80000">80,000</button>
+            <button class="chip" data-val="120000">120,000</button>
+          </div>
+
+          <input type="range" id="salarySlider" aria-label="Adjust monthly pay with the slider" min="15000" max="200000" step="1000" value="40000" />
+
+          <div class="panel-title" style="margin-top: 1.5rem; margin-bottom: 0.4rem;">
+            <span>Choose a split</span>
+            <span id="ruleTag" class="mono" style="color:var(--gold)">50 / 30 / 20</span>
+          </div>
+
+          <div class="rule-grid" id="ruleButtons">
+            <button class="rule-btn active" data-rule="503020">
+              <b>50/30/20</b>
+              <span>Needs 50, wants 30, save 20</span>
+            </button>
+            <button class="rule-btn" data-rule="631">
+              <b>6 / 3 / 1</b>
+              <span>Living 60, save 30, protect 10</span>
+            </button>
+            <button class="rule-btn" data-rule="333">
+              <b>3 / 3 / 3</b>
+              <span>A third each</span>
+            </button>
+            <button class="rule-btn" data-rule="custom">
+              <b>Custom</b>
+              <span>Set it with sliders</span>
+            </button>
+          </div>
+
+          <p id="ruleExplain" style="font-size:0.875rem; color:var(--muted); margin-top:0.5rem;">
+            50% needs (rent, food, transport), 30% wants (fun, eating out, shopping), 20% saving and investing (emergency fund, monthly investing). Good if you're just starting to track money.
+          </p>
+
+          <div class="custom-sliders" id="customSliders">
+            <div class="slider-label">
+              <span>Needs / living costs</span>
+              <span class="mono" id="lblNeedsPct" style="color:var(--teal)">50%</span>
+            </div>
+            <input type="range" class="teal" id="pctNeeds" aria-label="Share for needs" min="0" max="100" value="50" />
+
+            <div class="slider-label">
+              <span>Wants / protection and dreams</span>
+              <span class="mono" id="lblWantsPct" style="color:var(--gold)">30%</span>
+            </div>
+            <input type="range" class="gold" id="pctWants" aria-label="Share for wants" min="0" max="100" value="30" />
+
+            <div class="slider-label">
+              <span>Saving and investing</span>
+              <span class="mono" id="lblInvestPct" style="color:var(--lime)">20%</span>
+            </div>
+            <input type="range" id="pctInvest" aria-label="Share for saving and investing" min="0" max="100" value="20" />
+
+            <p class="hint">It's fine if the three don't add up to 100%. They're scaled for you. For example, 60 / 30 / 30 (120% in total) counts as 50 / 25 / 25.</p>
+            <div class="sum-warning" id="sumCheck">Total: 100% ✓ just right</div>
+          </div>
+        </div>
+
+        <!-- Output panel -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Your pay, split</span>
+            <span class="mono" id="annualTotalBadge">About NT$ 480,000 a year</span>
+          </div>
+
+          <div class="donut-box">
+            <canvas id="donutCanvas" aria-label="Pay split donut chart" role="img" width="460" height="460"></canvas>
+          </div>
+
+          <div class="stacked-bar">
+            <div class="seg seg-needs" id="barNeeds" style="width:50%"></div>
+            <div class="seg seg-wants" id="barWants" style="width:30%"></div>
+            <div class="seg seg-invest" id="barInvest" style="width:20%"></div>
+          </div>
+
+          <div>
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--teal)"></span>
+                <div>
+                  <div class="alloc-name" id="nameNeeds">Needs</div>
+                  <div class="alloc-hint" id="hintNeeds">Rent, utilities, meals, transport, phone</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valNeeds" style="color:var(--teal)">NT$ 20,000</div>
+                <div class="alloc-sub" id="dayNeeds">About NT$ 667 a day</div>
+              </div>
+            </div>
+
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--gold)"></span>
+                <div>
+                  <div class="alloc-name" id="nameWants">Wants / protection</div>
+                  <div class="alloc-hint" id="hintWants">Eating out, subscriptions, fun, learning</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valWants" style="color:var(--gold)">NT$ 12,000</div>
+                <div class="alloc-sub" id="dayWants">About NT$ 400 a day</div>
+              </div>
+            </div>
+
+            <div class="alloc-row">
+              <div class="alloc-left">
+                <span class="swatch" style="background:var(--lime)"></span>
+                <div>
+                  <div class="alloc-name" id="nameInvest">Saving and monthly investing</div>
+                  <div class="alloc-hint" id="hintInvest">Emergency fund, ETFs, long-term money</div>
+                </div>
+              </div>
+              <div class="alloc-right">
+                <div class="alloc-val" id="valInvest" style="color:var(--lime)">NT$ 8,000</div>
+                <div class="alloc-sub" id="yearInvest">NT$ 96,000 saved in a year</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month-End Leftover Practice Simulator -->
+      <details class="fold">
+      <summary>What's left at month end? Try some everyday costs</summary>
+      <div class="practice-box">
+        <div class="panel-title">
+          <span>Month-end practice: tap everyday costs and see what's left</span>
+          <button class="ctrl-chip" id="resetExpBtn">Start over</button>
+        </div>
+
+        <div class="practice-grid">
+          <div>
+            <p style="font-size:0.875rem; color:var(--muted); margin-bottom:0.85rem;">
+              Goal: cover all your living costs without touching your savings. Tap in this month's fixed and flexible spending:
+            </p>
+            <div class="expense-chips" id="quickExpenses">
+              <button class="exp-btn" data-name="Rent" data-amt="10000"><b>Rent</b><span>+ NT$ 10,000</span></button>
+              <button class="exp-btn" data-name="Meals" data-amt="9000"><b>Meals</b><span>+ NT$ 9,000</span></button>
+              <button class="exp-btn" data-name="Commute / fuel" data-amt="1800"><b>Commute / fuel</b><span>+ NT$ 1,800</span></button>
+              <button class="exp-btn" data-name="Phone and streaming" data-amt="1000"><b>Phone and subscriptions</b><span>+ NT$ 1,000</span></button>
+              <button class="exp-btn" data-name="Eating out / drinks" data-amt="2500"><b>Eating out / drinks</b><span>+ NT$ 2,500</span></button>
+              <button class="exp-btn" data-name="Online or impulse shopping" data-amt="3000"><b>Shopping / fun</b><span>+ NT$ 3,000</span></button>
+            </div>
+            <div class="exp-custom-row">
+              <div class="field"><label for="customExpName">Your own item</label>
+                <input type="text" id="customExpName" class="text-input" placeholder="e.g. Travel fund" /></div>
+              <div class="field field-amt"><label for="customExpAmt">Amount (NT$)</label>
+                <input type="number" id="customExpAmt" class="text-input" inputmode="numeric" min="1" aria-describedby="expErr" /></div>
+              <button class="btn-ghost" id="addCustomExpBtn">Add spending</button>
+            </div>
+            <p class="field-err" id="expErr" role="alert"></p>
+          </div>
+
+          <div class="buffer-meter">
+            <div style="display:flex; justify-content:space-between; font-size:0.8125rem; color:var(--muted);">
+              <span>Money you can spend (savings not included)</span>
+              <span class="mono" id="budgetCapLbl">NT$ 32,000</span>
+            </div>
+            <div class="buffer-big" id="leftoverAmount" style="color:var(--lime)">NT$ 32,000</div>
+            <div id="leftoverStatus" role="status" style="font-size:0.875rem; color:var(--teal);">Looking steady. You should have this much spare at month end.</div>
+
+            <div class="meter-track">
+              <div class="meter-fill" id="spendMeter"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.8125rem;" class="mono">
+              <span id="spentTotalLbl">Spending so far NT$ 0</span>
+              <span id="spentPctLbl">0%</span>
+            </div>
+
+            <div class="exp-log" id="expLog">
+              <div style="color:var(--muted); font-size:0.8125rem;">Nothing added yet. Tap a cost to begin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Section 2: Compound Interest & DCA Simulator -->
+  <section class="block" id="compound-view" data-view="compound">
+    <div class="container">
+      <a class="back" href="#tools">← Back to saving tools</a>
+      <div class="section-head">
+        <div>
+          <h2>Compound calculator</h2>
+        </div>
+        <p class="section-desc">Save a little every month. How much could it be in a few years? Move a slider to recalculate.</p>
+      </div>
+
+      <dl class="terms"><dt>Monthly investing</dt><dd>Putting in a fixed amount every month.</dd><dt>Compound interest</dt><dd>Leaving what you earn in, so it earns more for you.</dd><dt>Yearly return</dt><dd>Roughly what you make in an average year, in %. Investments can lose money. The numbers here are only assumptions.</dd></dl>
+
+      <div class="grid-2 grid-compound">
+        <div class="panel">
+          <label class="sync-row">
+            <span>Use the savings amount from my pay split</span>
+            <input type="checkbox" id="syncToggle" checked style="width:24px; height:24px; flex:none; accent-color:var(--lime); cursor:pointer;" />
+          </label>
+
+          <div class="slider-label">
+            <span>Monthly amount</span>
+            <span class="mono" id="dcaMonthlyLbl" style="color:var(--lime); font-weight:800;">NT$ 8,000</span>
+          </div>
+          <input type="range" id="dcaMonthly" aria-label="Monthly amount" min="0" max="100000" step="500" value="8000" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>Starting amount (already saved)</span>
+            <span class="mono" id="dcaInitLbl" style="color:var(--text);">NT$ 0</span>
+          </div>
+          <input type="range" class="teal" id="dcaInit" aria-label="Starting amount" min="0" max="2000000" step="10000" value="0" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>Years</span>
+            <span class="mono" id="dcaYearsLbl" style="color:var(--gold); font-weight:800;">15 yr</span>
+          </div>
+          <input type="range" class="gold" id="dcaYears" aria-label="Years" min="1" max="40" step="1" value="15" />
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>Assumed yearly return</span>
+            <span class="mono" id="dcaRateLbl" style="color:var(--lime); font-weight:800;">6.0%</span>
+          </div>
+          <input type="range" id="dcaRate" aria-label="Assumed yearly return" min="1" max="12" step="0.5" value="6" />
+
+          <div class="chip-row" style="margin-top:0.5rem;">
+            <button class="chip" data-rate="2">Cautious 2% (savings account)</button>
+            <button class="chip" data-rate="4">Steady 4% (stocks and bonds)</button>
+            <button class="chip active" data-rate="6">Long term 6% (common guess)</button>
+            <button class="chip" data-rate="8">Bold 8% (long-run stock market)</button>
+          </div>
+
+          <div class="slider-label" style="margin-top:1.1rem;">
+            <span>Assumed yearly inflation</span>
+            <span class="mono" id="inflationLbl" style="color:var(--gold); font-weight:800;">2.0%</span>
+          </div>
+          <input type="range" class="gold" id="inflation" aria-label="Assumed yearly inflation" min="0" max="5" step="0.5" value="2" />
+
+          <p style="font-size:0.8125rem; color:var(--muted); margin-top:0.85rem; line-height:1.5;">
+            Note: this is a monthly compounding model without fees or taxes. Real returns go up and down every year and are never guaranteed.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <label>You put in</label>
+              <div class="num" id="kpiPrincipal" style="color:var(--text)">NT$ 1,440,000</div>
+            </div>
+            <div class="kpi-card">
+              <label>Growth on top</label>
+              <div class="num" id="kpiGain" style="color:var(--gold)">+NT$ 886,550</div>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(200,255,62,0.45);">
+              <label>Estimated total</label>
+              <div class="num" id="kpiTotal" style="color:var(--lime)">NT$ 2,326,550</div>
+            </div>
+            <div class="kpi-card">
+              <label>Times your money</label>
+              <div class="num" id="kpiMultiple" style="color:var(--teal)">1.62x</div>
+            </div>
+          </div>
+
+          <p class="real-line">In today's money, that's about <b id="realValue"></b></p>
+
+          <div class="chart-shell">
+            <canvas id="growthCanvas" role="slider" tabindex="0" aria-label="Yearly growth chart. Use the left and right arrow keys to move between years." aria-valuemin="0"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+            <div class="chart-legend">
+              <div>
+                <span style="margin-right:1.1rem;"><i class="legend-dot" style="background:var(--lime)"></i>Estimated total (with growth)</span>
+                <span><i class="legend-dot" style="background:var(--muted)"></i>You put in</span>
+              </div>
+              <span class="mono" style="font-size:0.8125rem;">Tap or slide on the chart for each year</span>
+            </div>
+          </div>
+
+          <button class="table-toggle" id="toggleTableBtn" aria-expanded="false" aria-controls="yearTableWrap">Show year-by-year table ↓</button>
+          <div class="table-wrap" id="yearTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Put in so far</th>
+                  <th>Growth so far</th>
+                  <th>Estimated total</th>
+                </tr>
+              </thead>
+              <tbody id="yearTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Money tools -->
+  <section class="block" id="tools-view" data-view="tools">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Saving tools</h2>
+        </div>
+        <p class="section-desc">Tap to open a tool, tap again to close it. Your monthly savings amount is filled in from your pay split.</p>
+      </div>
+
+      <div class="tool-tabs" id="toolTabs" role="group" aria-label="Choose a tool">
+        <a class="rule-btn" data-tool="compound" href="#compound"><b>Compound calculator</b><span>What monthly investing could become</span></a>
+        <button class="rule-btn" data-tool="goal"><b>Savings goal</b><span>How much a month</span></button>
+        <button class="rule-btn" data-tool="fund"><b>Emergency fund</b><span>How much to go</span></button>
+        <button class="rule-btn" data-tool="track"><b>Savings log</b><span>Track 12 months</span></button>
+        <button class="rule-btn" data-tool="late"><b>Start early</b><span>What waiting costs</span></button>
+        <button class="rule-btn" data-tool="debt"><b>Pay off debt</b><span>How long it takes</span></button>
+        <button class="rule-btn" data-tool="card"><b>Share card</b><span>Save an image to send</span></button>
+      </div>
+
+      <div class="panel tool" id="tool-goal">
+        <div class="tool-in">
+          <div class="field"><label for="goalName">What are you saving for?</label><input class="text-input" type="text" id="goalName" maxlength="20" value="Travel fund" /></div>
+          <div class="field"><label for="goalAmt">Goal amount (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="goalAmt" min="0" value="60000" /></div>
+          <div class="field"><label for="goalMonths">Months until you need it</label><input class="text-input" type="number" inputmode="numeric" id="goalMonths" min="1" max="600" value="10" /></div>
+          <div class="field"><label for="goalSaved">Already saved (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="goalSaved" min="0" value="0" /></div>
+          <div class="field"><label for="goalRate">Yearly interest % (0 if none)</label><input class="text-input" type="number" inputmode="decimal" id="goalRate" min="0" max="20" step="0.1" value="0" /></div>
+        </div>
+        <div class="tool-out" aria-live="polite">
+          <p id="goalLead"></p><div class="big" id="goalBig"></div><p class="verdict" id="goalNote"></p>
+        </div>
+      </div>
+
+      <div class="panel tool" id="tool-fund">
+        <div class="tool-in">
+          <div class="field"><label for="fundNeed">Monthly needs (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="fundNeed" min="0" /></div>
+          <div class="field"><label for="fundSaved">Emergency money you have (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="fundSaved" min="0" value="0" /></div>
+          <div class="field"><label for="fundPay">Plan to save each month (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="fundPay" min="0" /></div>
+          <div class="field"><label for="fundMonths">Months to cover: <b id="fundMonthsLbl"></b></label><input type="range" class="teal" id="fundMonths" min="3" max="6" value="3" /></div>
+        </div>
+        <div class="tool-out" aria-live="polite">
+          <p>Emergency fund goal</p><div class="big" id="fundBig"></div>
+          <div class="meter-track"><div class="meter-fill" id="fundBar"></div></div>
+          <p class="verdict" id="fundNote"></p>
+        </div>
+      </div>
+
+      <div class="panel tool" id="tool-track">
+        <div class="tool-in">
+          <div class="field"><label for="trackAmt">Amount each time (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="trackAmt" min="1" /></div>
+          <p class="hint">Tap a month when you've saved. Tap again to undo. The log is kept only in this browser, so clearing browsing data or changing phones will erase it.</p>
+        </div>
+        <div class="tool-out">
+          <div class="year-row"><button class="ctrl-chip" id="yearPrev" aria-label="Previous year">←</button><b class="mono" id="trackYear"></b><button class="ctrl-chip" id="yearNext" aria-label="Next year">→</button></div>
+          <div class="months" id="monthGrid"></div>
+          <p>Saved this year: <b id="trackCount"></b></p><div class="big" id="trackBig" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="panel tool" id="tool-late">
+        <div class="tool-in">
+          <div class="field"><label for="lateYears">Total time invested: <b id="lateYearsLbl"></b></label><input type="range" class="gold" id="lateYears" min="10" max="40" value="30" /></div>
+          <div class="field"><label for="lateDelay">Start later by: <b id="lateDelayLbl"></b></label><input type="range" class="coral" id="lateDelay" min="1" max="9" value="5" /></div>
+          <p class="hint" id="lateBasis"></p>
+        </div>
+        <div class="tool-out" aria-live="polite">
+          <div class="bar-row"><span>Start now</span><b id="lateA"></b><i id="lateABar" style="background:var(--lime)"></i></div>
+          <div class="bar-row"><span id="lateBName"></span><b id="lateB"></b><i id="lateBBar" style="background:var(--coral)"></i></div>
+          <p>Difference at the end</p><div class="big" id="lateBig"></div><p class="verdict" id="lateNote"></p>
+        </div>
+      </div>
+
+      <div class="panel tool" id="tool-debt">
+        <div class="tool-in">
+          <div class="field"><label for="debtAmt">Amount owed (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="debtAmt" min="0" value="50000" /></div>
+          <div class="field"><label for="debtRate">Yearly interest % (on your bill or contract)</label><input class="text-input" type="number" inputmode="decimal" id="debtRate" min="0" max="100" step="0.1" value="12" /></div>
+          <div class="field"><label for="debtPay">Monthly payment (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="debtPay" min="0" value="3000" /></div>
+          <p class="hint">Assumes the rate stays the same and you borrow nothing new. Fees and penalties aren't included.</p>
+        </div>
+        <div class="tool-out" aria-live="polite">
+          <p>Paid off in</p><div class="big" id="debtBig"></div><p id="debtInterest"></p><p class="verdict" id="debtNote"></p>
+        </div>
+      </div>
+
+      <div class="panel tool" id="tool-card">
+        <div class="tool-in">
+          <label class="sync-row"><span>Show amounts on the card</span><input type="checkbox" id="cardMoney" style="width:24px; height:24px; flex:none; accent-color:var(--lime);" /></label>
+          <p class="hint">Only percentages are shown by default, so nobody sees your pay.</p>
+          <button class="btn-primary" id="cardSend">Share or download card</button>
+          <p class="hint">If the button does nothing, press and hold the image to save it.</p>
+        </div>
+        <div class="tool-out"><img id="cardImg" alt="My pay split card" width="1080" height="1350" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Multiple Methods of Compounding with Google Search Links -->
+  <section class="block" id="learn-view" data-view="learn">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>5 ways to slowly grow your money</h2>
+        </div>
+        <p class="section-desc">Tap one to read more. Each carries different risk. If you have no emergency fund yet, start with the savings account one.</p>
+      </div>
+
+      <div class="engine-grid">
+        <details class="engine-card" data-kind="etf">
+          <summary><span><span class="risk-badge">Medium to high swings · long-term core</span><h3>Monthly ETF investing (index funds)</h3></span></summary>
+          <p>
+              No guessing which stock will rise. Buy a basket of companies with a fixed amount every month, follow the whole market over the long run, and leave the gains in.
+            </p>
+          <div class="engine-meta">
+              <strong>Key point: </strong>You buy fewer shares when prices are high and more when they're low, which evens out your cost over time. Watch the fund's yearly fee and trading fees.
+            </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=how+to+invest+in+ETFs+monthly+for+beginners">
+            <span>Google monthly ETF investing</span>
+            <span>↗</span>
+          </a>
+        </details>
+
+        <details class="engine-card" data-kind="dividend">
+          <summary><span><span class="risk-badge">Cash flow · steady reinvesting</span><h3>Reinvesting dividends (DRIP)</h3></span></summary>
+          <p>
+              When dividends arrive, don't spend them. Set them to buy more of the same investment, so the next payout is based on more shares, like a growing snowball.
+            </p>
+          <div class="engine-meta">
+              <strong>Key point: </strong>Dividends aren't free money, since the share price drops when they're paid. Check whether the total return including dividends keeps rising.
+            </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=dividend+reinvestment+DRIP+explained">
+            <span>Google dividend reinvestment (DRIP)</span>
+            <span>↗</span>
+          </a>
+        </details>
+
+        <details class="engine-card" data-kind="deposit">
+          <summary><span><span class="risk-badge">Low swings · good first step</span><h3>High-interest savings / time deposits</h3></span></summary>
+          <p>
+              Best for your emergency fund and money you'll need soon. Leave each month's interest in the account so next month's interest is worked out on a bigger balance.
+            </p>
+          <div class="engine-meta">
+              <strong>Key point: </strong>Check the balance limit for the best rate and any tasks you must complete. It's stable and safe, but it rarely beats inflation by much over time.
+            </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=high+interest+savings+account+compound+interest">
+            <span>Google high-interest savings</span>
+            <span>↗</span>
+          </a>
+        </details>
+
+        <details class="engine-card" data-kind="bond">
+          <summary><span><span class="risk-badge">Low to medium swings · spreading risk</span><h3>Reinvesting bond interest / money market funds</h3></span></summary>
+          <p>
+              When stocks swing wildly, investment-grade or short-term government bonds can steady things. Reinvesting the fixed interest helps your money grow more smoothly.
+            </p>
+          <div class="engine-meta">
+              <strong>Key point: </strong>Bond prices move with interest rates, and longer bonds move more. Understand interest rate and currency risk before you buy.
+            </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=reinvesting+bond+interest+explained">
+            <span>Google reinvesting bond interest</span>
+            <span>↗</span>
+          </a>
+        </details>
+
+        <details class="engine-card" data-kind="skill">
+          <summary><span><span class="risk-badge">Invest in yourself · earn more</span><h3>Growing your skills and career income</h3></span></summary>
+          <p>
+              With only NT$ 10,000 invested, even a great return is a few hundred a year. Spending part of your pay on skills that raise your income can help most early on.
+            </p>
+          <div class="engine-meta">
+              <strong>Key point: </strong>Growth depends on amount × return × time. Raising how much you can put in each month makes everything after it easier.
+            </div>
+          <a class="google-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/search?q=skills+to+increase+income">
+            <span>Google growing your income</span>
+            <span>↗</span>
+          </a>
+        </details>
+      </div>
+
+      <!-- Direct Google Keyword Explorer -->
+      <div class="search-box">
+        <div>
+          <strong>Don't know a term? Just Google it</strong>
+          <div style="font-size:0.8125rem; color:var(--muted);">e.g. rule of 72, ex-dividend, fund fees, emergency fund</div>
+        </div>
+        <form class="search-form" id="googleSearchForm">
+          <input type="text" id="googleQueryInput" class="text-input" aria-label="Money term to look up" placeholder="Type a money term..." />
+          <a class="btn-primary" id="googleGo" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=compound+interest" style="padding:0.58rem 1.2rem;">Search Google ↗</a>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Payday Action Blueprint & Share -->
+  <section class="block" id="ritual" data-view="learn">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Do these three things on payday</h2>
+        </div>
+        
+      </div>
+
+      <div class="steps-grid" style="margin-bottom:2.2rem;">
+        <div class="step-card">
+          <span class="tag">First · on payday</span>
+          <h3>Save first, then spend (separate accounts)</h3>
+          <p>Set up automatic transfers so savings and fixed bills leave your account the day after payday. Whatever is left is what you can really spend this month.</p>
+        </div>
+        <div class="step-card">
+          <span class="tag">Second · safety net</span>
+          <h3>Build 3–6 months of emergency money</h3>
+          <p>Before putting most of your savings into investments that swing, keep enough cash within easy reach for surprises, so you're never forced to sell at a low.</p>
+        </div>
+        <div class="step-card">
+          <span class="tag">Third · month end</span>
+          <h3>Look back, then top up</h3>
+          <p>Take 10 minutes a month to spot flexible spending that didn't make you happy, and cut it next month. If there's cash left, add it to your next monthly investment.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  </main>
+  <div class="container">
+      <footer>
+        <div>Wealth Lab — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
+        <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
+      </footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Page sections">
+    <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Home</a>
+    <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5h2M14.5 15.5h2"/></svg>Check</a>
+    <a href="#allocator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/></svg>Split</a>
+    <a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Tools</a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>Learn</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const fmt = (n) => "NT$ " + Math.round(n).toLocaleString("en-US");
+      const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const fmtShort = (n) => {
+        if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
+        if (Math.abs(n) >= 1e4) return (n / 1e3).toFixed(0) + "K";
+        return Math.round(n).toLocaleString("en-US");
+      };
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3500);
+      }
+
+      /* ==========================================================
+         1. RISING MONEY STREAM CANVAS (Hero Background)
+         ========================================================== */
+      const moneyCanvas = document.getElementById("moneyCanvas");
+      const mCtx = moneyCanvas.getContext("2d");
+      let mW = 0, mH = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let rafId = 0, heroVisible = true, gridShift = 0;
+      let animRunning = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let boostFactor = 1;
+      let targetBoost = 1;
+      let pointerX = 0.5;
+      const MONO_FONT = 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
+
+      const BILL_LABELS = ["1000", "5000", "1000", "$", "10K", "1000"];
+      const FLOAT_TAGS = ["+NT$ 1,000", "+NT$ 5,000", "+NT$ 8,000", "▲ +6.0%", "+NT$ 12,000", "▲ compounding", "+NT$ 3,000"];
+
+      function createBill(randomY = true) {
+        const layer = Math.random(); // 0 = far, 1 = close
+        const w = 48 + layer * 68;
+        const h = w * 0.48;
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + h + Math.random() * 140,
+          w,
+          h,
+          layer,
+          speed: 0.75 + layer * 2.55,
+          swayAmp: 0.5 + layer * 1.4,
+          swayFreq: 0.008 + Math.random() * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          rot: (Math.random() - 0.5) * 0.7,
+          rotSpeed: (Math.random() - 0.5) * 0.012,
+          flip: Math.random() * Math.PI * 2,
+          flipSpeed: 0.018 + Math.random() * 0.028,
+          isGold: Math.random() > 0.72,
+          label: BILL_LABELS[Math.floor(Math.random() * BILL_LABELS.length)]
+        };
+      }
+
+      function createCoin(randomY = true) {
+        const layer = Math.random();
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + 40 + Math.random() * 120,
+          r: 4 + layer * 11,
+          speed: 1.2 + layer * 3.1,
+          alpha: 0.25 + layer * 0.55,
+          wobble: Math.random() * Math.PI * 2,
+          isLime: Math.random() > 0.48
+        };
+      }
+
+      function createTag(randomY = true) {
+        return {
+          x: Math.random() * mW,
+          y: randomY ? Math.random() * mH : mH + 30 + Math.random() * 100,
+          speed: 0.65 + Math.random() * 1.4,
+          text: FLOAT_TAGS[Math.floor(Math.random() * FLOAT_TAGS.length)],
+          alpha: 0.14 + Math.random() * 0.28,
+          size: 11 + Math.random() * 4
+        };
+      }
+
+      let bills = [], coins = [], tags = [];
+
+      function resizeMoney() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        mW = moneyCanvas.clientWidth;
+        mH = moneyCanvas.clientHeight;
+        moneyCanvas.width = mW * dpr;
+        moneyCanvas.height = mH * dpr;
+        mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const countScale = Math.max(0.65, Math.min(1.3, mW / 1100));
+        bills = Array.from({ length: Math.round(16 * countScale) }, () => createBill(true));
+        coins = Array.from({ length: Math.round(18 * countScale) }, () => createCoin(true));
+        tags = Array.from({ length: Math.round(6 * countScale) }, () => createTag(true));
+      }
+
+      function drawBill(b) {
+        const sx = 0.28 + Math.abs(Math.cos(b.flip)) * 0.72;
+        mCtx.save();
+        mCtx.translate(b.x, b.y);
+        mCtx.rotate(b.rot);
+        mCtx.scale(sx, 1);
+
+        const alpha = 0.22 + b.layer * 0.56;
+        const primary = b.isGold ? `rgba(245, 200, 76, ${alpha})` : `rgba(200, 255, 62, ${alpha})`;
+        const fillBg = b.isGold ? `rgba(48, 38, 12, ${alpha * 0.85})` : `rgba(19, 34, 14, ${alpha * 0.88})`;
+
+        // Outer bill body
+        mCtx.fillStyle = fillBg;
+        mCtx.strokeStyle = primary;
+        mCtx.lineWidth = b.layer > 0.6 ? 1.6 : 1.0;
+        mCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        mCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+
+        // Inner security frame
+        mCtx.strokeStyle = b.isGold ? `rgba(245,200,76,${alpha * 0.42})` : `rgba(200,255,62,${alpha * 0.36})`;
+        mCtx.lineWidth = 0.8;
+        mCtx.strokeRect(-b.w / 2 + 5, -b.h / 2 + 4, b.w - 10, b.h - 8);
+
+        // Center seal circle
+        mCtx.beginPath();
+        mCtx.arc(0, 0, b.h * 0.26, 0, Math.PI * 2);
+        mCtx.stroke();
+
+        // Denomination text
+        mCtx.fillStyle = primary;
+        mCtx.font = `800 ${Math.round(b.h * 0.32)}px ${MONO_FONT}`;
+        mCtx.textAlign = "center";
+        mCtx.textBaseline = "middle";
+        mCtx.fillText(b.label, 0, 1);
+
+        // Corner ticks
+        mCtx.font = `700 ${Math.round(b.h * 0.17)}px monospace`;
+        mCtx.fillText("$", -b.w / 2 + 11, -b.h / 2 + 10);
+        mCtx.fillText("$", b.w / 2 - 11, b.h / 2 - 9);
+
+        mCtx.restore();
+      }
+
+      let lastFrame = 0;
+      function renderMoneyFrame(t = 0) {
+        // 30 frames a second is enough for a background
+        if (t && t - lastFrame < 30) { rafId = 0; return startLoop(); }
+        lastFrame = t;
+        mCtx.clearRect(0, 0, mW, mH);
+
+        // Faint perspective grid rising vibe
+        mCtx.save();
+        mCtx.strokeStyle = "rgba(200, 255, 62, 0.045)";
+        mCtx.lineWidth = 1;
+        const step = 64;
+        if (animRunning) gridShift = (gridShift + 0.67 * boostFactor) % step;
+        const offset = gridShift;
+        for (let y = mH + step - offset; y > -step; y -= step) {
+          mCtx.beginPath();
+          mCtx.moveTo(0, y);
+          mCtx.lineTo(mW, y);
+          mCtx.stroke();
+        }
+        mCtx.restore();
+
+        boostFactor += (targetBoost - boostFactor) * 0.08;
+        if (targetBoost > 1) targetBoost = Math.max(1, targetBoost - 0.04);
+
+        const wind = (pointerX - 0.5) * 1.1;
+
+        // Floating numeric tags
+        mCtx.save();
+        mCtx.font = "700 12px monospace";
+        tags.forEach((t) => {
+          if (animRunning) {
+            t.y -= t.speed * boostFactor;
+            t.x += wind * 0.25;
+            if (t.y < -30) Object.assign(t, createTag(false));
+          }
+          mCtx.fillStyle = t.text.startsWith("▲")
+            ? `rgba(245, 200, 76, ${t.alpha})`
+            : `rgba(200, 255, 62, ${t.alpha})`;
+          mCtx.fillText(t.text, t.x, t.y);
+        });
+        mCtx.restore();
+
+        // Speed streaks & rising coins
+        coins.forEach((c) => {
+          if (animRunning) {
+            c.y -= c.speed * boostFactor;
+            c.wobble += 0.03;
+            c.x += Math.sin(c.wobble) * 0.35 + wind * (0.4 + c.alpha);
+            if (c.y < -30) Object.assign(c, createCoin(false));
+            if (c.x < -20) c.x = mW + 10;
+            if (c.x > mW + 20) c.x = -10;
+          }
+          mCtx.save();
+          // Vertical trail
+          const rgb = c.isLime ? "200, 255, 62" : "245, 200, 76";
+          mCtx.strokeStyle = `rgba(${rgb}, ${c.alpha * 0.25})`;
+          mCtx.lineWidth = Math.max(1.2, c.r * 0.35);
+          mCtx.beginPath();
+          mCtx.moveTo(c.x, c.y);
+          mCtx.lineTo(c.x, c.y + c.r * 5.5 * Math.min(boostFactor, 2.6));
+          mCtx.stroke();
+
+          // Coin disc
+          mCtx.fillStyle = `rgba(${rgb}, ${c.alpha})`;
+          mCtx.beginPath();
+          mCtx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.restore();
+        });
+
+        // Banknotes sorted by depth
+        bills.sort((a, b) => a.layer - b.layer);
+        bills.forEach((b) => {
+          if (animRunning) {
+            b.y -= b.speed * boostFactor;
+            b.phase += b.swayFreq;
+            b.x += Math.sin(b.phase) * b.swayAmp + wind * (0.6 + b.layer * 1.2);
+            b.rot += b.rotSpeed;
+            b.flip += b.flipSpeed;
+            if (b.y < -b.h - 40) Object.assign(b, createBill(false));
+            if (b.x < -100) b.x = mW + 80;
+            if (b.x > mW + 100) b.x = -80;
+          }
+          drawBill(b);
+        });
+
+        rafId = 0;
+        startLoop();
+      }
+      // Only burn frames while the animation is on and the hero is on screen
+      function startLoop() {
+        if (!rafId && animRunning && heroVisible) rafId = requestAnimationFrame(renderMoneyFrame);
+      }
+
+      // Phones fire resize when the address bar collapses: only react to a real size change
+      function fitMoney() {
+        if (!moneyCanvas.clientWidth) return;
+        if (moneyCanvas.clientWidth === mW && moneyCanvas.clientHeight === mH) return;
+        resizeMoney();
+        if (!rafId) renderMoneyFrame();
+      }
+      window.addEventListener("resize", fitMoney);
+      new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; startLoop(); }).observe(moneyCanvas);
+      document.addEventListener("mousemove", (e) => {
+        pointerX = e.clientX / window.innerWidth;
+      });
+      document.getElementById("toggleAnimBtn").addEventListener("click", (e) => {
+        animRunning = !animRunning;
+        e.target.textContent = animRunning ? "Pause background" : "Play background";
+        startLoop();
+      });
+
+      document.getElementById("toggleAnimBtn").textContent = animRunning ? "Pause background" : "Play background";
+      resizeMoney();
+      renderMoneyFrame();
+
+      /* ==========================================================
+         2. SALARY ALLOCATION STATE & DONUT CHART
+         ========================================================== */
+      const RULES = {
+        "503020": {
+          label: "50 / 30 / 20",
+          pct: [50, 30, 20],
+          names: ["Needs", "Wants", "Saving and investing"],
+          hints: ["Rent, utilities, meals, commute, phone", "Eating out, subscriptions, fun, shopping, travel", "Emergency fund, monthly ETF investing"],
+          explain: "50% needs, 30% wants, 20% saving and investing. A classic that's easy to follow, and good if you're new to splitting your pay."
+        },
+        "631": {
+          label: "6 / 3 / 1",
+          pct: [60, 10, 30],
+          names: ["Living costs", "Protection / buffer", "Saving and investing"],
+          hints: ["Everyday food, housing, transport and basic fun", "Medical cover and yearly one-off costs", "Lock in 30% of your pay for the long term"],
+          explain: "Popular with salaried workers in Taiwan: 60% living costs, 30% saving and investing, 10% protection and buffer. Savings build up quickly."
+        },
+        "333": {
+          label: "3 / 3 / 3",
+          pct: [33.4, 33.3, 33.3],
+          names: ["Basic living costs", "Dreams and flexible money", "Long-term investing"],
+          hints: ["Keep fixed living costs within a third", "Courses, travel, new equipment", "Steady monthly investing so it can grow"],
+          explain: "A third each for living, dreams and investing. Suits people with low fixed costs who want both a good life and fast saving."
+        },
+        "custom": {
+          label: "Custom",
+          pct: [50, 30, 20],
+          names: ["Needs", "Wants / protection", "Saving and investing"],
+          hints: ["Rent, utilities, meals, transport", "Fun, eating out, learning, buffer", "Monthly investing, emergency fund, long-term money"],
+          explain: "Drag the sliders to find a split that suits you. Aim for 100% in total and try not to let savings drop to 0."
+        }
+      };
+
+      const state = {
+        salary: 40000,
+        rule: "503020",
+        pct: [50, 30, 20],
+        expenses: [],
+        dcaMonthly: 8000,
+        dcaInit: 0,
+        dcaYears: 15,
+        dcaRate: 6,
+        sync: true,
+        inflation: 2,
+        tool: "",
+        tools: {}
+      };
+
+      const salaryInput = document.getElementById("salaryInput");
+      const salarySlider = document.getElementById("salarySlider");
+      const customSliders = document.getElementById("customSliders");
+      const pctNeeds = document.getElementById("pctNeeds");
+      const pctWants = document.getElementById("pctWants");
+      const pctInvest = document.getElementById("pctInvest");
+
+      function drawDonut(needsAmt, wantsAmt, investAmt, total) {
+        const canvas = document.getElementById("donutCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const cx = W / 2, cy = H / 2, r = 166, thick = 34;
+        ctx.clearRect(0, 0, W, H);
+
+        // Background ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "#1c221b";
+        ctx.lineWidth = thick;
+        ctx.stroke();
+
+        const sum = Math.max(1, needsAmt + wantsAmt + investAmt);
+        const slices = [
+          { val: needsAmt, color: "#4be3b5" },
+          { val: wantsAmt, color: "#f5c84c" },
+          { val: investAmt, color: "#c8ff3e" }
+        ];
+        let start = -Math.PI / 2;
+        slices.forEach((s) => {
+          if (s.val <= 0) return;
+          const angle = (s.val / sum) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, start + 0.025, start + angle - 0.025);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = thick;
+          ctx.lineCap = "butt";
+          ctx.stroke();
+          start += angle;
+        });
+
+        // Center text
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9aa195";
+        ctx.font = "600 22px monospace";
+        ctx.fillText("MONTHLY", cx, cy - 28);
+        ctx.fillStyle = "#f4f2ea";
+        ctx.font = "900 42px monospace";
+        ctx.fillText(fmtShort(total), cx, cy + 16);
+        ctx.fillStyle = "#c8ff3e";
+        ctx.font = "700 21px sans-serif";
+        const invPct = total > 0 ? Math.round((investAmt / total) * 100) : 0;
+        ctx.fillText(`Saving ${invPct}%`, cx, cy + 56);
+      }
+
+      function updateAllocation() {
+        const s = Math.max(0, Number(salaryInput.value) || 0);
+        state.salary = s;
+
+        const r = RULES[state.rule];
+        const sumPct = state.pct[0] + state.pct[1] + state.pct[2];
+        const norm = sumPct > 0 ? sumPct : 100;
+
+        const needsAmt = s * (state.pct[0] / norm);
+        const wantsAmt = s * (state.pct[1] / norm);
+        const investAmt = s * (state.pct[2] / norm);
+
+        document.getElementById("ruleTag").textContent = r.label;
+        document.getElementById("ruleExplain").textContent = r.explain;
+        document.getElementById("annualTotalBadge").textContent = `About ${fmt(s * 12)} a year`;
+
+        document.getElementById("nameNeeds").textContent = `${r.names[0]} (${Number(state.pct[0]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("nameWants").textContent = `${r.names[1]} (${Number(state.pct[1]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("nameInvest").textContent = `${r.names[2]} (${Number(state.pct[2]).toFixed(state.rule === "333" ? 1 : 0)}%)`;
+        document.getElementById("hintNeeds").textContent = r.hints[0];
+        document.getElementById("hintWants").textContent = r.hints[1];
+        document.getElementById("hintInvest").textContent = r.hints[2];
+
+        document.getElementById("valNeeds").textContent = fmt(needsAmt);
+        document.getElementById("valWants").textContent = fmt(wantsAmt);
+        document.getElementById("valInvest").textContent = fmt(investAmt);
+        document.getElementById("dayNeeds").textContent = `About ${fmt(needsAmt / 30)} a day`;
+        document.getElementById("dayWants").textContent = `About ${fmt(wantsAmt / 30)} a day`;
+        document.getElementById("yearInvest").textContent = `${fmt(investAmt * 12)} in a year`;
+
+        document.getElementById("barNeeds").style.width = (state.pct[0] / norm) * 100 + "%";
+        document.getElementById("barWants").style.width = (state.pct[1] / norm) * 100 + "%";
+        document.getElementById("barInvest").style.width = (state.pct[2] / norm) * 100 + "%";
+
+        drawDonut(needsAmt, wantsAmt, investAmt, s);
+
+        // Update preset chip active state
+        document.querySelectorAll("#salaryPresets .chip").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.val) === s);
+          c.setAttribute("aria-pressed", Number(c.dataset.val) === s);
+        });
+
+        document.querySelectorAll("#ruleButtons .rule-btn").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rule === state.rule));
+        document.getElementById("donutCanvas").setAttribute("aria-label", `Pay split: ${r.names[0]} ${fmt(needsAmt)}, ${r.names[1]} ${fmt(wantsAmt)}, ${r.names[2]} ${fmt(investAmt)}`);
+
+        // Update month-end practice
+        updateExpensePractice(needsAmt + wantsAmt);
+
+        // Sync compound interest monthly investment
+        if (state.sync) {
+          state.dcaMonthly = Math.round(investAmt);
+          const slider = document.getElementById("dcaMonthly");
+          slider.value = Math.min(Number(slider.max), Math.max(Number(slider.min), state.dcaMonthly));
+        }
+        updateCompound();
+      }
+
+      salaryInput.addEventListener("input", () => {
+        const val = Math.max(0, Number(salaryInput.value) || 0);
+        salarySlider.value = Math.min(200000, Math.max(15000, val));
+        updateAllocation();
+      });
+      salarySlider.addEventListener("input", () => {
+        salaryInput.value = salarySlider.value;
+        updateAllocation();
+      });
+      document.querySelectorAll("#salaryPresets .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          salaryInput.value = btn.dataset.val;
+          salarySlider.value = btn.dataset.val;
+          updateAllocation();
+        });
+      });
+
+      document.querySelectorAll("#ruleButtons .rule-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#ruleButtons .rule-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.rule = btn.dataset.rule;
+          if (state.rule === "custom") {
+            customSliders.classList.add("show");
+            pctNeeds.value = Math.round(state.pct[0]);
+            pctWants.value = Math.round(state.pct[1]);
+            pctInvest.value = Math.round(state.pct[2]);
+            state.pct = [Number(pctNeeds.value), Number(pctWants.value), Number(pctInvest.value)];
+            document.getElementById("lblNeedsPct").textContent = state.pct[0] + "%";
+            document.getElementById("lblWantsPct").textContent = state.pct[1] + "%";
+            document.getElementById("lblInvestPct").textContent = state.pct[2] + "%";
+            updateSumWarning();
+          } else {
+            customSliders.classList.remove("show");
+            state.pct = [...RULES[state.rule].pct];
+          }
+          updateAllocation();
+        });
+      });
+
+      function updateSumWarning() {
+        const total = state.pct[0] + state.pct[1] + state.pct[2];
+        const el = document.getElementById("sumCheck");
+        if (total === 100) {
+          el.textContent = "Total: 100% ✓ just right";
+          el.classList.remove("bad");
+        } else {
+          el.textContent = `Total now: ${total}% (100% is best; until then the amounts are scaled for you)`;
+          el.classList.add("bad");
+        }
+      }
+
+      [pctNeeds, pctWants, pctInvest].forEach((el) => {
+        el.addEventListener("input", () => {
+          state.pct = [Number(pctNeeds.value), Number(pctWants.value), Number(pctInvest.value)];
+          document.getElementById("lblNeedsPct").textContent = state.pct[0] + "%";
+          document.getElementById("lblWantsPct").textContent = state.pct[1] + "%";
+          document.getElementById("lblInvestPct").textContent = state.pct[2] + "%";
+          updateSumWarning();
+          updateAllocation();
+        });
+      });
+
+      /* ==========================================================
+         3. MONTH-END LEFTOVER PRACTICE
+         ========================================================== */
+      function updateExpensePractice(budgetCap) {
+        const spent = state.expenses.reduce((acc, item) => acc + item.amt, 0);
+        const leftover = budgetCap - spent;
+        const pct = budgetCap > 0 ? (spent / budgetCap) * 100 : 0;
+
+        document.getElementById("budgetCapLbl").textContent = fmt(budgetCap);
+        document.getElementById("spentTotalLbl").textContent = `Spending so far ${fmt(spent)}`;
+        document.getElementById("spentPctLbl").textContent = `${Math.round(pct)}%`;
+
+        const leftEl = document.getElementById("leftoverAmount");
+        const statusEl = document.getElementById("leftoverStatus");
+        const meterEl = document.getElementById("spendMeter");
+        leftEl.textContent = (leftover < 0 ? "-" : "") + fmt(Math.abs(leftover));
+        meterEl.style.transform = `scaleX(${Math.min(100, spent > 0 && budgetCap <= 0 ? 100 : pct) / 100})`;
+
+        if (leftover < 0) {
+          leftEl.style.color = "var(--coral)";
+          meterEl.style.background = "var(--coral)";
+          statusEl.style.color = "var(--coral)";
+          statusEl.textContent = "Over budget! This is eating into the money you meant to save. Try removing one thing you don't need.";
+        } else if (pct >= 85) {
+          leftEl.style.color = "var(--gold)";
+          meterEl.style.background = "var(--gold)";
+          statusEl.style.color = "var(--gold)";
+          statusEl.textContent = "Close to your limit. Go easy for the last few days of the month.";
+        } else {
+          leftEl.style.color = "var(--lime)";
+          meterEl.style.background = "var(--lime)";
+          statusEl.style.color = "var(--teal)";
+          statusEl.textContent = "Nice and steady! On top of your savings, you'll have this much spare at month end.";
+        }
+
+        const logEl = document.getElementById("expLog");
+        if (state.expenses.length === 0) {
+          logEl.innerHTML = `<div style="color:var(--muted); font-size:0.8125rem;">Nothing added yet. Tap a cost to begin.</div>`;
+        } else {
+          logEl.innerHTML = state.expenses.map((item, idx) => `
+            <div class="exp-log-item">
+              <span>${String(item.name).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</span>
+              <span class="mono">${fmt(item.amt)} <button data-idx="${idx}" aria-label="Remove this cost">✕</button></span>
+            </div>
+          `).join("");
+          logEl.querySelectorAll("button").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.expenses.splice(Number(b.dataset.idx), 1);
+              updateAllocation();
+            });
+          });
+        }
+      }
+
+      document.querySelectorAll("#quickExpenses .exp-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.expenses.push({ name: btn.dataset.name, amt: Number(btn.dataset.amt) });
+          updateAllocation();
+        });
+      });
+      document.getElementById("addCustomExpBtn").addEventListener("click", () => {
+        const nameEl = document.getElementById("customExpName");
+        const amtEl = document.getElementById("customExpAmt");
+        const name = nameEl.value.trim() || "Other spending";
+        const amt = Number(amtEl.value);
+        const errEl = document.getElementById("expErr");
+        const bad = !amt || amt <= 0;
+        amtEl.setAttribute("aria-invalid", bad);
+        errEl.textContent = bad ? "Type an amount above 0, for example 500" : "";
+        if (bad) return amtEl.focus();
+        state.expenses.push({ name, amt });
+        nameEl.value = "";
+        amtEl.value = "";
+        updateAllocation();
+      });
+      document.getElementById("resetExpBtn").addEventListener("click", () => {
+        state.expenses = [];
+        updateAllocation();
+      });
+
+      /* ==========================================================
+         4. COMPOUND INTEREST & DCA CHART
+         ========================================================== */
+      let growthData = [];
+
+      function calcSeries() {
+        const P0 = state.dcaInit;
+        const PMT = state.dcaMonthly;
+        const years = state.dcaYears;
+        const r = state.dcaRate / 100;
+        const i = r / 12;
+        const data = [{ year: 0, principal: P0, total: P0, gain: 0 }];
+        for (let y = 1; y <= years; y++) {
+          const n = y * 12;
+          const principal = P0 + PMT * n;
+          const total = i === 0 ? principal : P0 * Math.pow(1 + i, n) + PMT * ((Math.pow(1 + i, n) - 1) / i);
+          data.push({ year: y, principal, total, gain: total - principal });
+        }
+        return data;
+      }
+
+      const gCanvas = document.getElementById("growthCanvas");
+      const gCtx = gCanvas.getContext("2d");
+      const tooltipEl = document.getElementById("chartTooltip");
+      let chartGeom = { padL: 62, padR: 20, padT: 22, padB: 32, w: 0, h: 0, maxY: 1 };
+
+      function drawGrowthChart(hoverIdx = null) {
+        if (!gCanvas.offsetParent) return;
+        const rect = gCanvas.getBoundingClientRect();
+        const cdpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(260, rect.width);
+        const H = 310;
+        gCanvas.width = W * cdpr;
+        gCanvas.height = H * cdpr;
+        gCtx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+
+        const padL = 62, padR = 18, padT = 20, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxY = Math.max(10000, growthData[growthData.length - 1].total * 1.1);
+        chartGeom = { padL, padR, padT, padB, w: plotW, h: plotH, maxY };
+
+        gCtx.clearRect(0, 0, W, H);
+
+        // Horizontal gridlines
+        gCtx.font = "600 11px monospace";
+        gCtx.textAlign = "right";
+        gCtx.textBaseline = "middle";
+        const ticks = 4;
+        for (let t = 0; t <= ticks; t++) {
+          const val = (maxY / ticks) * t;
+          const y = padT + plotH - (val / maxY) * plotH;
+          gCtx.strokeStyle = "rgba(244,242,234,0.08)";
+          gCtx.lineWidth = 1;
+          gCtx.beginPath();
+          gCtx.moveTo(padL, y);
+          gCtx.lineTo(W - padR, y);
+          gCtx.stroke();
+          gCtx.fillStyle = "#9aa195";
+          gCtx.fillText(fmtShort(val), padL - 8, y);
+        }
+
+        const xAt = (idx) => padL + (idx / Math.max(1, growthData.length - 1)) * plotW;
+        const yAt = (val) => padT + plotH - (val / maxY) * plotH;
+
+        // X labels
+        gCtx.textAlign = "center";
+        gCtx.textBaseline = "top";
+        const step = Math.max(1, Math.ceil((growthData.length - 1) / 6));
+        growthData.forEach((d, idx) => {
+          if (idx === 0 || idx === growthData.length - 1 || idx % step === 0) {
+            gCtx.fillStyle = "#9aa195";
+            gCtx.fillText(`Y${d.year}`, xAt(idx), padT + plotH + 10);
+          }
+        });
+
+        // Total assets area fill
+        const grad = gCtx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, "rgba(200, 255, 62, 0.34)");
+        grad.addColorStop(1, "rgba(200, 255, 62, 0.01)");
+        gCtx.beginPath();
+        gCtx.moveTo(xAt(0), padT + plotH);
+        growthData.forEach((d, idx) => gCtx.lineTo(xAt(idx), yAt(d.total)));
+        gCtx.lineTo(xAt(growthData.length - 1), padT + plotH);
+        gCtx.closePath();
+        gCtx.fillStyle = grad;
+        gCtx.fill();
+
+        // Principal dashed line
+        gCtx.save();
+        gCtx.setLineDash([6, 5]);
+        gCtx.strokeStyle = "#9aa195";
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        growthData.forEach((d, idx) => {
+          if (idx === 0) gCtx.moveTo(xAt(idx), yAt(d.principal));
+          else gCtx.lineTo(xAt(idx), yAt(d.principal));
+        });
+        gCtx.stroke();
+        gCtx.restore();
+
+        // Total assets solid glowing line
+        gCtx.save();
+        gCtx.strokeStyle = "#c8ff3e";
+        gCtx.lineWidth = 2.8;
+        gCtx.shadowColor = "rgba(200,255,62,0.5)";
+        gCtx.shadowBlur = 10;
+        gCtx.beginPath();
+        growthData.forEach((d, idx) => {
+          if (idx === 0) gCtx.moveTo(xAt(idx), yAt(d.total));
+          else gCtx.lineTo(xAt(idx), yAt(d.total));
+        });
+        gCtx.stroke();
+        gCtx.restore();
+
+        // Hover crosshair
+        if (hoverIdx !== null && growthData[hoverIdx]) {
+          const d = growthData[hoverIdx];
+          const hx = xAt(hoverIdx);
+          gCtx.strokeStyle = "rgba(245, 200, 76, 0.65)";
+          gCtx.lineWidth = 1.2;
+          gCtx.beginPath();
+          gCtx.moveTo(hx, padT);
+          gCtx.lineTo(hx, padT + plotH);
+          gCtx.stroke();
+
+          gCtx.fillStyle = "#c8ff3e";
+          gCtx.beginPath();
+          gCtx.arc(hx, yAt(d.total), 5.5, 0, Math.PI * 2);
+          gCtx.fill();
+
+          gCtx.fillStyle = "#f4f2ea";
+          gCtx.beginPath();
+          gCtx.arc(hx, yAt(d.principal), 4, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+      }
+
+      function updateCompound() {
+        document.getElementById("dcaMonthlyLbl").textContent = fmt(state.dcaMonthly);
+        document.getElementById("dcaInitLbl").textContent = fmt(state.dcaInit);
+        document.getElementById("dcaYearsLbl").textContent = `${state.dcaYears} yr`;
+        document.getElementById("dcaRateLbl").textContent = `${state.dcaRate.toFixed(1)}%`;
+
+        growthData = calcSeries();
+        const last = growthData[growthData.length - 1];
+        const multiple = last.principal > 0 ? last.total / last.principal : 0;
+
+        document.getElementById("kpiPrincipal").textContent = fmt(last.principal);
+        document.getElementById("kpiGain").textContent = "+" + fmt(last.gain);
+        document.getElementById("kpiTotal").textContent = fmt(last.total);
+        document.getElementById("kpiMultiple").textContent = multiple > 0 ? `${multiple.toFixed(2)}x` : "—";
+
+        const real = last.total / Math.pow(1 + state.inflation / 100, state.dcaYears);
+        document.getElementById("inflationLbl").textContent = `${state.inflation.toFixed(1)}%`;
+        document.getElementById("realValue").textContent = fmt(real);
+        if ($("tools-view").classList.contains("on")) renderTool();
+        renderHome();
+        hideYear();
+        gCanvas.setAttribute("aria-valuemax", state.dcaYears);
+        gCanvas.setAttribute("aria-valuenow", state.dcaYears);
+        gCanvas.setAttribute("aria-valuetext", `Year ${state.dcaYears}, total ${fmt(last.total)}`);
+        document.querySelectorAll("[data-rate]").forEach((c) => c.setAttribute("aria-pressed", Number(c.dataset.rate) === state.dcaRate));
+
+        const tbody = document.getElementById("yearTableBody");
+        tbody.innerHTML = growthData.slice(1).map((d) => `
+          <tr>
+            <td>Year ${d.year}</td>
+            <td>${fmt(d.principal)}</td>
+            <td style="color:var(--gold)">+${fmt(d.gain)}</td>
+            <td style="color:var(--lime); font-weight:700">${fmt(d.total)}</td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("syncToggle").addEventListener("change", (e) => {
+        state.sync = e.target.checked;
+        updateAllocation();
+      });
+      document.getElementById("dcaMonthly").addEventListener("input", (e) => {
+        state.sync = false;
+        document.getElementById("syncToggle").checked = false;
+        state.dcaMonthly = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaInit").addEventListener("input", (e) => {
+        state.dcaInit = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaYears").addEventListener("input", (e) => {
+        state.dcaYears = Number(e.target.value);
+        updateCompound();
+      });
+      document.getElementById("dcaRate").addEventListener("input", (e) => {
+        state.dcaRate = Number(e.target.value);
+        document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", Number(c.dataset.rate) === state.dcaRate));
+        updateCompound();
+      });
+      document.querySelectorAll("[data-rate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dcaRate = Number(btn.dataset.rate);
+          document.getElementById("dcaRate").value = state.dcaRate;
+          document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", c === btn));
+          updateCompound();
+        });
+      });
+
+      let activeIdx = null;
+      function hideYear() {
+        activeIdx = null;
+        tooltipEl.style.display = "none";
+        drawGrowthChart();
+      }
+      function showYear(idx) {
+        idx = Math.max(0, Math.min(growthData.length - 1, idx));
+        activeIdx = idx;
+        const d = growthData[idx];
+        drawGrowthChart(idx);
+        tooltipEl.style.display = "block";
+        tooltipEl.innerHTML = `
+          <div style="color:var(--gold); font-weight:800; margin-bottom:4px;">Year ${d.year}</div>
+          <div>Put in: ${fmt(d.principal)}</div>
+          <div style="color:var(--gold)">Growth: +${fmt(d.gain)}</div>
+          <div style="color:var(--lime); font-weight:800">Total: ${fmt(d.total)}</div>
+        `;
+        const x = chartGeom.padL + (idx / Math.max(1, growthData.length - 1)) * chartGeom.w;
+        const box = tooltipEl.offsetWidth, W = gCanvas.clientWidth;
+        const left = x > W / 2 ? x - box - 4 : x + 28;
+        tooltipEl.style.left = Math.max(4, Math.min(W - box, left)) + "px";
+        tooltipEl.style.top = "20px";
+        gCanvas.setAttribute("aria-valuenow", d.year);
+        gCanvas.setAttribute("aria-valuetext", `Year ${d.year}, put in ${fmt(d.principal)}, total ${fmt(d.total)}`);
+      }
+      function yearFromPointer(e) {
+        const x = e.clientX - gCanvas.getBoundingClientRect().left;
+        showYear(Math.round(((x - chartGeom.padL) / chartGeom.w) * (growthData.length - 1)));
+      }
+      gCanvas.addEventListener("pointerdown", yearFromPointer);
+      gCanvas.addEventListener("pointermove", yearFromPointer);
+      // On touch the reading stays after the finger lifts; tap elsewhere to clear
+      gCanvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideYear(); });
+      document.addEventListener("pointerdown", (e) => { if (activeIdx !== null && e.target !== gCanvas) hideYear(); });
+      gCanvas.addEventListener("keydown", (e) => {
+        const cur = activeIdx ?? growthData.length - 1;
+        const to = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, Home: 0, End: growthData.length - 1 }[e.key];
+        if (e.key === "Escape") hideYear();
+        if (to === undefined) return;
+        e.preventDefault();
+        showYear(to);
+      });
+      window.addEventListener("resize", () => drawGrowthChart(activeIdx));
+
+      document.getElementById("toggleTableBtn").addEventListener("click", (e) => {
+        const wrap = document.getElementById("yearTableWrap");
+        wrap.classList.toggle("show");
+        e.target.setAttribute("aria-expanded", wrap.classList.contains("show"));
+        e.target.textContent = wrap.classList.contains("show") ? "Hide year-by-year table ↑" : "Show year-by-year table ↓";
+      });
+
+      /* ==========================================================
+         5. GOOGLE SEARCH & EXPORT / SHARE ACTIONS
+         ========================================================== */
+      // A real link opens everywhere, including inside sandboxed viewers that block window.open
+      const queryEl = document.getElementById("googleQueryInput"), goEl = document.getElementById("googleGo");
+      queryEl.addEventListener("input", () => {
+        goEl.href = "https://www.google.com/search?q=" + encodeURIComponent((queryEl.value.trim() || "Compound interest") + " personal finance");
+      });
+      document.getElementById("googleSearchForm").addEventListener("submit", (e) => { e.preventDefault(); goEl.click(); });
+
+      function buildSummaryText() {
+        const r = RULES[state.rule];
+        const sumPct = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        const n = Math.round(state.salary * (state.pct[0] / sumPct));
+        const w = Math.round(state.salary * (state.pct[1] / sumPct));
+        const inv = Math.round(state.salary * (state.pct[2] / sumPct));
+        const last = growthData[growthData.length - 1];
+        return [
+          `[Wealth Lab — my pay split]`,
+          `Monthly pay: ${fmt(state.salary)} | Split: ${r.label}`,
+          `• ${r.names[0]}: ${fmt(n)}`,
+          `• ${r.names[1]}: ${fmt(w)}`,
+          `• ${r.names[2]}: ${fmt(inv)}`,
+          `—`,
+          `Monthly investing (${fmt(state.dcaMonthly)} a month × ${state.dcaYears} yr, assuming ${state.dcaRate.toFixed(1)}% a year)`,
+          `Put in: ${fmt(last.principal)}`,
+          `Growth: +${fmt(last.gain)}`,
+          `Estimated total: ${fmt(last.total)} (about ${document.getElementById("realValue").textContent} in today's money, assuming ${state.inflation.toFixed(1)}% inflation)`,
+          `(For learning only, not investment advice)`
+        ].join("\n");
+      }
+
+      async function copyText(text, doneMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(doneMsg);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          showToast(ok ? doneMsg : "This browser doesn't allow copying. Take a screenshot instead.");
+        }
+      }
+
+      const copySummary = () => copyText(buildSummaryText(), "Your pay split is copied!");
+      document.getElementById("quickShareTop").addEventListener("click", copySummary);
+
+      /* ==========================================================
+         6. MONEY TOOLS
+         ========================================================== */
+      const $ = (id) => document.getElementById(id);
+      const num = (id, min = 0, max = 1e10) => Math.min(max, Math.max(min, Number($(id).value) || 0));
+      const span = (m) => (m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr${m % 12 ? ` ${m % 12} mo` : ""}`);
+      const say = (id, text, tone = "") => { $(id).textContent = text; $(id).className = "verdict " + tone; };
+      const share = (i) => state.salary * (state.pct[i] / ((state.pct[0] + state.pct[1] + state.pct[2]) || 100));
+      const fv = (start, pay, rate, n) => {
+        const i = rate / 1200, g = Math.pow(1 + i, n);
+        return start * g + (i ? pay * ((g - 1) / i) : pay * n);
+      };
+      const TOOL_FIELDS = ["goalName", "goalAmt", "goalMonths", "goalSaved", "goalRate", "fundNeed", "fundSaved", "fundPay", "fundMonths", "trackAmt", "lateYears", "lateDelay", "debtAmt", "debtRate", "debtPay"];
+
+      // Fields that follow the salary plan until the person types their own number
+      function follow(id, value) { if (!(id in state.tools)) $(id).value = Math.round(value); }
+
+      function renderGoal() {
+        const goal = num("goalAmt"), saved = num("goalSaved"), rate = num("goalRate", 0, 20);
+        const n = Math.round(num("goalMonths", 1, 600)), have = share(2);
+        const need = Math.max(0, Math.ceil((goal - fv(saved, 0, rate, n)) / fv(0, 1, rate, n) - 1e-6));
+        $("goalLead").textContent = `${$("goalName").value.trim() || "This goal"}: to get there in ${span(n)}, save each month`;
+        $("goalBig").textContent = fmt(need);
+        if (goal === 0) return say("goalNote", "Type a goal amount to see how much to save each month.", "warn");
+        if (need === 0) return say("goalNote", "You've already saved enough. Time for the next goal!");
+        if (have >= need) return say("goalNote", `You can do it! Your split saves ${fmt(have)} a month, which leaves ${fmt(have - need)} after this.`);
+        let m = 0;
+        if (have > 0) while (m < 1200 && fv(saved, have, rate, m) < goal) m++;
+        say("goalNote", `Your split saves ${fmt(have)} a month, ${fmt(need - have)} short.` +
+          (have > 0 && m < 1200 ? ` At this pace it takes ${span(m)}.` : " Try a longer time or a smaller goal."), "warn");
+      }
+
+      function renderFund() {
+        follow("fundNeed", share(0));
+        follow("fundPay", share(2));
+        const months = num("fundMonths", 3, 6), goal = num("fundNeed") * months, saved = num("fundSaved"), pay = num("fundPay");
+        const pct = goal > 0 ? Math.min(1, saved / goal) : 0, gap = Math.max(0, goal - saved);
+        $("fundMonthsLbl").textContent = `${months} months`;
+        $("fundBig").textContent = fmt(goal);
+        $("fundBar").style.transform = `scaleX(${pct})`;
+        if (goal === 0) return say("fundNote", "Type your monthly needs to see the goal.", "warn");
+        if (gap === 0) return say("fundNote", "Your emergency fund is full. You can now plan your investing money with peace of mind.");
+        say("fundNote", `${Math.floor(pct * 100)}% done, ${fmt(gap)} to go.` + (pay > 0 ? ` Saving ${fmt(pay)} a month fills it in about ${span(Math.ceil(gap / pay))}.` : " Type how much you plan to save each month to see how long it takes."), pay > 0 ? "" : "warn");
+      }
+
+      const LOG_KEY = "wealth-lab-log";
+      let log = {}, logYear = new Date().getFullYear();
+      try { log = JSON.parse(localStorage.getItem(LOG_KEY)) || {}; } catch {}
+      function renderTrack() {
+        follow("trackAmt", share(2));
+        const y = log[logYear] || {};
+        const vals = Object.values(y).map(Number);
+        $("trackYear").textContent = `${logYear}`;
+        $("monthGrid").innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const amt = Number(y[i + 1]) || 0;
+          return `<button data-m="${i + 1}" aria-pressed="${amt > 0}">${MON[i]}<span>${amt ? "✓ " + fmtShort(amt) : "Not yet"}</span></button>`;
+        }).join("");
+        $("trackCount").textContent = `${vals.length} mo`;
+        $("trackBig").textContent = fmt(vals.reduce((a, b) => a + b, 0));
+      }
+      $("monthGrid").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const y = (log[logYear] ||= {}), m = b.dataset.m;
+        if (y[m]) delete y[m];
+        else {
+          const amt = Math.round(num("trackAmt"));
+          if (!amt) { showToast("Type the amount for each time first"); return $("trackAmt").focus(); }
+          y[m] = amt;
+        }
+        try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch { showToast("This browser can't keep the log"); }
+        renderTrack();
+        $("monthGrid").querySelector(`[data-m="${m}"]`).focus();
+      });
+      $("yearPrev").addEventListener("click", () => { logYear--; renderTrack(); });
+      $("yearNext").addEventListener("click", () => { logYear++; renderTrack(); });
+
+      function renderLate() {
+        const Y = num("lateYears", 10, 40), D = num("lateDelay", 1, 9), pay = state.dcaMonthly, r = state.dcaRate;
+        const a = fv(0, pay, r, Y * 12), b = fv(0, pay, r, (Y - D) * 12);
+        $("lateYearsLbl").textContent = `${Y} yr`;
+        $("lateDelayLbl").textContent = `${D} yr`;
+        $("lateBasis").textContent = `Uses the compound calculator's settings: ${fmt(pay)} a month at an assumed ${r.toFixed(1)}% a year. Real returns go up and down.`;
+        $("lateBName").textContent = `Start ${D} yr later`;
+        $("lateA").textContent = fmt(a);
+        $("lateB").textContent = fmt(b);
+        $("lateABar").style.width = a ? "100%" : "0";
+        $("lateBBar").style.width = a ? (b / a) * 100 + "%" : "0";
+        $("lateBig").textContent = fmt(a - b);
+        say("lateNote", pay > 0 ? `You only put in ${fmt(pay * D * 12)} less. To catch up after a late start, you'd need ${fmt(a / fv(0, 1, r, (Y - D) * 12))} a month.` : "Set a monthly amount in the compound calculator first.", "warn");
+      }
+
+      function payoff(bal, rate, pay) {
+        const i = rate / 1200;
+        let m = 0, interest = 0;
+        if (bal > 0 && pay <= bal * i) return null;
+        while (bal > 0.005 && m < 1200) { const c = bal * i; interest += c; bal = bal + c - pay; m++; }
+        return bal > 0.005 ? null : { m, interest };
+      }
+      function renderDebt() {
+        const bal = num("debtAmt"), rate = num("debtRate", 0, 100), pay = num("debtPay");
+        const now = pay > 0 || bal === 0 ? payoff(bal, rate, pay) : null;
+        if (!now) {
+          $("debtBig").textContent = "Never at this rate";
+          $("debtInterest").textContent = `The first month's interest alone is ${fmt(bal * rate / 1200)}.`;
+          return say("debtNote", "The payment is too small, so the debt barely shrinks. Pay more each month, or ask your bank about a repayment plan.", "bad");
+        }
+        $("debtBig").textContent = now.m ? span(now.m) : "Paid off";
+        $("debtInterest").textContent = `Total interest: ${fmt(now.interest)}`;
+        const more = payoff(bal, rate, pay + 1000);
+        if (now.m < 2 || !more) return say("debtNote", "");
+        say("debtNote", `Paying NT$ 1,000 more a month clears it ${span(now.m - more.m)} sooner and saves ${fmt(now.interest - more.interest)} in interest.`);
+      }
+
+      let cardBlob = null;
+      function renderCard() {
+        const c = document.createElement("canvas"), x = c.getContext("2d");
+        c.width = 1080; c.height = 1350;
+        const font = (w, s) => { x.font = `${w} ${s}px "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif`; };
+        const rule = RULES[state.rule], sum = (state.pct[0] + state.pct[1] + state.pct[2]) || 100, money = $("cardMoney").checked;
+        const cols = ["#4be3b5", "#f5c84c", "#c8ff3e"];
+        x.fillStyle = "#050605"; x.fillRect(0, 0, 1080, 1350);
+        x.fillStyle = "#c8ff3e"; x.fillRect(0, 0, 1080, 18);
+        x.fillStyle = "#f4f2ea"; font(900, 84); x.fillText("My pay split", 80, 170);
+        x.fillStyle = "#9aa195"; font(500, 40); x.fillText(`${rule.label} split` + (money ? ` | ${fmt(state.salary)} a month` : ""), 80, 240);
+        let start = -Math.PI / 2;
+        state.pct.forEach((p, i) => {
+          if (!p) return;
+          const ang = (p / sum) * Math.PI * 2;
+          x.beginPath(); x.arc(540, 540, 200, start + 0.02, start + ang - 0.02);
+          x.strokeStyle = cols[i]; x.lineWidth = 76; x.stroke(); start += ang;
+        });
+        x.textAlign = "center"; x.fillStyle = "#c8ff3e"; font(900, 92); x.fillText(Math.round((state.pct[2] / sum) * 100) + "%", 540, 556);
+        x.fillStyle = "#c4c9bf"; font(500, 34); x.fillText("saved", 540, 612);
+        rule.names.forEach((name, i) => {
+          const y = 890 + i * 110;
+          x.fillStyle = cols[i]; x.fillRect(80, y - 34, 40, 40);
+          x.textAlign = "left"; x.fillStyle = "#f4f2ea"; font(700, 44); x.fillText(name, 146, y);
+          x.textAlign = "right"; x.fillStyle = cols[i]; font(900, 48);
+          x.fillText(money ? fmt(share(i)) : Math.round((state.pct[i] / sum) * 100) + "%", 1000, y);
+        });
+        x.textAlign = "left"; x.fillStyle = "#9aa195"; font(500, 34);
+        x.fillText("Wealth Lab", 80, 1240);
+        font(500, 28); x.fillText("weiclaire888-netizen.github.io/salary-wealth-lab", 80, 1290);
+        $("cardImg").src = c.toDataURL("image/png");
+        $("cardImg").alt = "My pay split card: " + rule.names.map((n, i) => `${n} ${Math.round((state.pct[i] / sum) * 100)}%`).join(", ");
+        cardBlob = null;
+        c.toBlob((b) => { cardBlob = b; });
+      }
+      $("cardMoney").addEventListener("change", renderCard);
+      $("cardSend").addEventListener("click", async () => {
+        if (!cardBlob) return showToast("The card is still being made. Tap again.");
+        const file = new File([cardBlob], "my-salary-plan.png", { type: "image/png" });
+        if (navigator.canShare?.({ files: [file] })) {
+          try { return await navigator.share({ files: [file] }); }
+          catch (err) { if (err.name === "AbortError") return; }
+        }
+        const url = URL.createObjectURL(cardBlob), a = document.createElement("a");
+        a.href = url; a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast("Card downloaded. If you can't find it, press and hold the image to save it.");
+      });
+
+      const RENDER = { goal: renderGoal, fund: renderFund, track: renderTrack, late: renderLate, debt: renderDebt, card: renderCard };
+      function renderTool() {
+        document.querySelectorAll("#toolTabs button").forEach((b) => {
+          if (!$("tool-" + b.dataset.tool)) return;
+          const on = b.dataset.tool === state.tool;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on);
+          $("tool-" + b.dataset.tool).classList.toggle("show", on);
+        });
+        RENDER[state.tool]?.();
+      }
+      $("toolTabs").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        state.tool = state.tool === b.dataset.tool ? "" : b.dataset.tool;
+        if (state.tool) bump("tool-" + state.tool);
+        renderTool();
+        if (state.tool && innerWidth <= 960) $("tool-" + state.tool).scrollIntoView({ block: "start" });
+      });
+      TOOL_FIELDS.forEach((id) => $(id).addEventListener("input", () => {
+        state.tools[id] = $(id).value;
+        RENDER[state.tool]?.();
+      }));
+      $("inflation").addEventListener("input", (e) => { state.inflation = Number(e.target.value); updateCompound(); });
+
+      /* ==========================================================
+         7. INCOME / SPENDING CHECK, HABITS
+         ========================================================== */
+      // id, label, hint, group, "y" when it usually comes once a year
+      const INC = [
+        ["salary", "Salary", "What reaches your account after deductions", "work"], ["overtime", "Overtime, allowances", "Night shift, transport, meals", "work"],
+        ["perf", "Sales bonus, commission", "Use an average if it varies", "work"], ["bonus", "Year-end and holiday bonus", "Total for the whole year", "work", "y"], ["parttime", "Part-time work", "", "work"],
+        ["side", "Freelance, side jobs", "Tutoring, design, buying for others", "own"], ["shop", "Own business, online shop", "What you earn after costs", "own"], ["media", "Content creation, affiliate income", "Ads, group buys, affiliate links", "own"],
+        ["stock", "Stock dividends", "Cash dividends for the whole year", "invest", "y"], ["trade", "Profit from selling stocks", "Not every year, so guess low", "invest", "y"],
+        ["fund", "Fund and ETF payouts", "", "invest"], ["interest", "Savings and bond interest", "", "invest", "y"], ["insback", "Insurance payouts, annuities", "", "invest", "y"],
+        ["rent", "Rent received", "After fees and repairs", "house"], ["parking", "Parking space, shop rent", "", "house"],
+        ["aid", "Government support", "Childcare, rent, unemployment", "aid"], ["pension", "Pension, labour insurance annuity", "", "aid"], ["school", "Scholarships, study grants", "", "aid", "y"],
+        ["family", "Money from family", "Pocket money, family support, alimony", "aid"],
+        ["refund", "Tax refund, prizes", "Only now and then, so don't rely on it", "else", "y"], ["other", "Other income", "", "else"]
+      ];
+      const INC_GROUPS = [["work", "Work", "Salary, bonuses, part-time"], ["own", "Self-employed", "Freelance, business, content"], ["invest", "Investments", "Dividends, payouts, interest"], ["house", "Renting out", "Home, parking, shop"], ["aid", "Support and family", "Benefits, pension, scholarships"], ["else", "Other", "Tax refund, prizes"]];
+      // id, label, hint, kind (life / safe / grow), flexible, group, "y" when it usually comes once a year
+      const EXP = [
+        ["home", "Rent or mortgage", "", "life", 0, "live"], ["bill", "Electricity, water, gas", "If billed every two months, enter half", "life", 0, "live"], ["tele", "Phone, internet", "", "life", 0, "live"], ["mgmt", "Building fee, repairs", "", "life", 0, "live"],
+        ["food", "Meals", "Everyday food", "life", 0, "eat"], ["grocery", "Groceries, household items", "Tissue, detergent, supermarket", "life", 0, "eat"], ["eat", "Eating out, drinks, snacks", "", "life", 1, "eat"],
+        ["move", "Tickets, fuel", "Metro, bus, petrol", "life", 0, "go"], ["car", "Parking, servicing, car loan", "", "life", 0, "go"], ["cartax", "Vehicle and fuel tax", "", "life", 0, "go", "y"],
+        ["family", "Support for parents, household", "Money you give family", "life", 0, "home"], ["kid", "Childcare, school fees", "", "life", 0, "home"], ["pet", "Pets", "", "life", 0, "home"],
+        ["shop", "Shopping", "Clothes, online shopping, gadgets", "life", 1, "fun"], ["fun", "Fun", "Films, games, karaoke", "life", 1, "fun"], ["travel", "Travel", "", "life", 1, "fun", "y"], ["sub", "Subscriptions, memberships", "Streaming, gym, apps", "life", 1, "fun"], ["beauty", "Haircuts, beauty", "", "life", 1, "fun"], ["learn", "Courses, books", "", "life", 0, "fun"], ["gift", "Gifts, red envelopes", "", "life", 1, "fun", "y"],
+        ["loan", "Loans, card instalments", "Put card purchases under their own item. Only instalments and interest go here, so nothing is counted twice.", "life", 0, "debt"], ["tax", "Income tax, house tax", "", "life", 0, "debt", "y"], ["misc", "Other spending", "Money you can't account for", "life", 1, "debt"],
+        ["ins", "Insurance premiums", "Labour and health insurance already come out of your salary, so leave them out", "safe", 0, "safe", "y"], ["med", "Doctor, medicine", "", "safe", 0, "safe"],
+        ["save", "Money put into savings", "Including your emergency fund", "grow", 0, "save"], ["invest", "Investing", "Monthly buys of stocks, ETFs, funds", "grow", 0, "save"]
+      ];
+      const EXP_GROUPS = [["live", "Home", "Rent, utilities, phone and internet"], ["eat", "Food and household", "Meals, eating out, groceries"], ["go", "Transport", "Tickets, fuel, parking"], ["home", "Family and pets", "Parents, children, pets"], ["fun", "Fun and shopping", "Shopping, travel, subscriptions"], ["debt", "Repayments, taxes, other", "Loans, instalments, income tax"], ["safe", "Insurance and medical", "Premiums, doctor visits"], ["save", "Saving and investing", "What you already put aside"]];
+      const NAME = Object.fromEntries([...INC, ...EXP]);
+      const HABIT_KEY = "wealth-lab-habit";
+      const blank = () => ({ per: {}, inc: {}, exp: {}, n: {}, last: {}, months: {} });
+      let habit = blank();
+      try {
+        const h = JSON.parse(localStorage.getItem(HABIT_KEY));
+        if (h && typeof h === "object") for (const k in habit) if (h[k] && typeof h[k] === "object") habit[k] = h[k];
+      } catch {}
+      let demo = null; // holds the person's own data while the example is showing
+      const keep = () => { if (demo) return; try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
+      const used = (key) => Number(habit.n[key]) || 0;
+      const bump = (key) => { habit.n[key] = used(key) + 1; keep(); };
+      const amt = (o, id) => Math.max(0, Number(o?.[id]) || 0);
+      const total = (o, ids) => ids.reduce((s, id) => s + amt(o, id), 0);
+      // Yearly income counts as one twelfth per month
+      const perKey = (kind, id) => (kind === "inc" ? id : "e_" + id);
+      const monthly = (kind, id) => amt(habit[kind], id) / (habit.per[perKey(kind, id)] === "y" ? 12 : 1);
+      const expM = () => Object.fromEntries(Object.keys(habit.exp).map((id) => [id, Math.round(monthly("exp", id))]));
+      const ids = (group) => EXP.filter((e) => !group || e[3] === group).map((e) => e[0]);
+      const now = new Date(), THIS_MONTH = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const past = () => Object.keys(habit.months).filter((m) => m < THIS_MONTH).sort();
+      const budgetNow = () => { const p = past(); return p.length ? habit.months[p[p.length - 1]].budget || {} : {}; };
+
+      // Categories over the previous month's budget in at least two recorded months
+      function oftenOver() {
+        const keys = Object.keys(habit.months).sort(), count = {};
+        keys.forEach((m, i) => {
+          if (!i) return;
+          const plan = habit.months[keys[i - 1]].budget || {};
+          ids("life").forEach((id) => { if (plan[id] && amt(habit.months[m].exp, id) > plan[id]) count[id] = (count[id] || 0) + 1; });
+        });
+        return Object.keys(count).filter((id) => count[id] >= 2);
+      }
+
+      const LISTS = { inc: [INC, INC_GROUPS, 3], exp: [EXP, EXP_GROUPS, 5] };
+      function drawList(kind) {
+        const [all, groups, at] = LISTS[kind], plan = kind === "exp" ? budgetNow() : {};
+        const list = all.slice().sort((a, b) => used(kind + b[0]) - used(kind + a[0]));
+        const item = ([id, label, hint]) => {
+          const on = id in habit[kind], tip = amt(plan, id) ? `This month's budget ${fmt(amt(plan, id))}` : hint || "", year = habit.per[perKey(kind, id)] === "y";
+          return `<div class="ck-item" data-id="${id}"><label class="ck-pick"><input type="checkbox" id="${kind}-${id}" ${on ? "checked" : ""}><span>${label}<small>${tip}</small></span></label>
+            <input class="text-input" type="number" inputmode="numeric" min="0" id="${kind}Amt-${id}" aria-label="${label} amount" placeholder="Amount, e.g. 3000" value="${on && amt(habit[kind], id) ? amt(habit[kind], id) : ""}" ${on ? "" : "hidden"}><div class="per" ${on ? "" : "hidden"}><button data-per="m" aria-pressed="${!year}">Per month</button><button data-per="y" aria-pressed="${year}">Per year</button></div><p class="over" role="status"></p></div>`;
+        };
+        // What this person uses comes first, the rest stays folded by group
+        const mine = list.filter((x) => used(kind + x[0]) || x[0] in habit[kind]);
+        const fold = (name, eg, items, open) => items.length ? `<details class="grp" ${open ? "open" : ""}><summary><span><b>${name}</b><small data-eg="${eg}">${eg}</small></span></summary>${items.map(item).join("")}</details>` : "";
+        $(kind + "List").innerHTML = fold("You use often", "Ticked last time", mine, true) + groups.map(([g, name, eg], i) => fold(name, eg, list.filter((x) => x[at] === g && !mine.includes(x)), !i && !mine.length)).join("");
+      }
+      ["inc", "exp"].forEach((kind) => {
+        $(kind + "List").addEventListener("change", (e) => {
+          if (e.target.type !== "checkbox") return;
+          const id = e.target.closest(".ck-item").dataset.id, field = $(`${kind}Amt-${id}`);
+          if (e.target.checked) {
+            habit[kind][id] = amt(habit.last, kind + id);
+            field.value = habit[kind][id] || "";
+            field.hidden = false;
+            habit.per[perKey(kind, id)] ||= LISTS[kind][0].find((x) => x[0] === id)[kind === "inc" ? 4 : 6] || "m";
+            paintPer(kind, id);
+            bump(kind + id);
+            field.focus();
+          } else { delete habit[kind][id]; field.hidden = true; paintPer(kind, id); }
+          keep(); renderCheck();
+        });
+        $(kind + "List").addEventListener("input", (e) => {
+          if (e.target.type === "checkbox") return;
+          const id = e.target.closest(".ck-item").dataset.id;
+          habit[kind][id] = habit.last[kind + id] = Math.max(0, Number(e.target.value) || 0);
+          keep(); renderCheck();
+        });
+      });
+
+      function paintPer(kind, id) {
+        const box = $(`${kind}Amt-${id}`).parentElement.querySelector(".per");
+        box.hidden = !(id in habit[kind]);
+        box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.per === (habit.per[perKey(kind, id)] || "m")));
+      }
+      ["inc", "exp"].forEach((kind) => $(kind + "List").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-per]");
+        if (!b) return;
+        const id = b.closest(".ck-item").dataset.id;
+        habit.per[perKey(kind, id)] = b.dataset.per;
+        paintPer(kind, id); keep(); renderCheck();
+      }));
+
+      function analyse() {
+        const inc = INC.reduce((s, x) => s + monthly("inc", x[0]), 0), ex = expM();
+        const life = total(ex, ids("life")), grow = total(ex, ids("grow")), safe = total(ex, ids("safe"));
+        // Suggested trims: flexible items first, never more than 30% of each
+        let excess = Math.max(0, life - inc * 0.6);
+        const cuts = EXP.filter((e) => e[4] && amt(ex, e[0])).map((e) => [e[0], amt(ex, e[0])]).sort((a, b) => b[1] - a[1])
+          .map(([id, a]) => { const c = Math.min(excess, Math.round((a * 0.3) / 100) * 100); excess -= c; return [id, Math.round(c)]; }).filter((c) => c[1] > 0);
+        const budget = {};
+        ids("life").forEach((id) => { if (amt(ex, id)) budget[id] = amt(ex, id); });
+        cuts.forEach(([id, c]) => { budget[id] -= c; });
+        return { ex, inc, life, grow, safe, left: inc - life - grow - safe, cuts, budget };
+      }
+
+      function renderCheck() {
+        const a = analyse(), out = a.life + a.grow + a.safe, plan = budgetNow();
+        $("incTotal").textContent = `${fmt(a.inc)} a month`;
+        const avg = (kind, id) => (habit.per[perKey(kind, id)] === "y" && amt(habit[kind], id) ? `About ${fmt(monthly(kind, id))} a month` : "");
+        const line = (kind, id, text) => { $(`${kind}Amt-${id}`).parentElement.querySelector(".over").textContent = text; };
+        INC.forEach(([id]) => line("inc", id, avg("inc", id)));
+        guide(a, out);
+        const uneven = INC.filter((x) => ["bonus", "trade", "refund", "stock", "interest", "insback", "school"].includes(x[0])).reduce((s, x) => s + monthly("inc", x[0]), 0);
+        $("expTotal").textContent = `${fmt(out)} a month`;
+        ids().forEach((id) => {
+          const over = amt(a.ex, id) - amt(plan, id);
+          line("exp", id, [avg("exp", id), amt(plan, id) && over > 0 ? `${fmt(over)} over this month's budget` : ""].filter(Boolean).join(", "));
+        });
+        $("ckEmpty").hidden = a.inc > 0;
+        $("ckBody").hidden = !(a.inc > 0);
+        if (!(a.inc > 0)) return;
+        const pc = (v) => Math.round((v / a.inc) * 100), P = { life: pc(a.life), grow: pc(a.grow), safe: pc(a.safe) };
+        const v = $("ckVerdict"), why = $("ckWhy");
+        const set = (tone, t, w) => { v.className = "ck-verdict " + tone; v.textContent = t; why.textContent = w; };
+        if (out === 0) set("warn", "No spending yet", "Go back to Spending, tick items and type amounts to see where the money goes.");
+        else if (a.life + a.safe > a.inc) set("bad", `Of every NT$100 you earn, NT$${pc(a.life + a.safe)} is spent`, `You spend ${fmt(a.life + a.safe - a.inc)} more than you earn. That's why nothing is left to save.`);
+        else if (a.left < 0) set("bad", "You've planned more than you earn", `Spending plus savings is ${fmt(-a.left)} more than your income. Check the amounts, or save a little less for now.`);
+        else if (a.life > a.inc * 0.6) set("warn", `Of every NT$100 you earn, NT$${P.life} goes on living`, "Living costs are on the high side, so less is left for you.");
+        else if (a.grow < a.inc * 0.3) set("warn", `Of every NT$100 you earn, only NT$${P.grow} is saved`, a.left > 0 ? `${fmt(a.left)} has no plan yet. Give it a place before it quietly disappears.` : "Your living costs are under control. You could keep a little more for yourself.");
+        else set("", "Great split. Keep it up!", `Of every NT$100 you earn, you keep NT$${P.grow}.`);
+        $("nowPct").textContent = `Living ${P.life}%, saving and investing ${P.grow}%, protection ${P.safe}%` + (a.left > 0 ? `, no plan ${Math.max(0, 100 - P.life - P.grow - P.safe)}%` : a.left < 0 ? `, over by ${pc(-a.left)}%` : "");
+        const base = Math.max(a.inc, out);
+        $("nowBar").innerHTML = [[a.life, "teal"], [a.grow, "lime"], [a.safe, "gold"]].map(([x, c]) => `<i style="width:${(x / base) * 100}%;background:var(--${c})"></i>`).join("");
+        const row = (color, name, what, cur, goal, upIsGood) => {
+          const d = Math.round(goal - cur), ok = upIsGood ? d <= 0 : d >= 0;
+          return `<div class="ck-row"><b><i class="legend-dot" style="background:var(--${color})"></i>${name}</b><em class="${ok ? "ok" : "warn"}">${ok ? "OK" : upIsGood ? "Add " + fmt(d) : "Cut " + fmt(-d)}</em><span>Now ${fmt(cur)} → suggested${upIsGood ? " " : " at most "}${fmt(goal)}</span><small>${what}</small></div>`;
+        };
+        $("ckRows").innerHTML = row("teal", "Living", "Food, housing, transport, fun and repayments: money that's gone once spent", a.life, a.inc * 0.6) + row("lime", "Saving and investing", "Money you put aside or invest", a.grow, a.inc * 0.3, true) + row("gold", "Protection", "Insurance, doctor visits and money kept for emergencies", a.safe, a.inc * 0.1, true);
+
+        const tips = a.cuts.slice(0, 3).map(([id, c]) => `${NAME[id]}: spend ${fmt(c)} less, so budget ${fmt(a.budget[id])}.`);
+        const freed = a.cuts.reduce((s, c) => s + c[1], 0);
+        if (a.life > a.inc * 0.75 && out) {
+          const l = Math.max(60, Math.round((Math.min(100, P.life) + 60) / 10) * 5), g = Math.round(((100 - l) * 0.75) / 5) * 5;
+          tips.push(`6 / 3 / 1 is still some way off. Try ${l} / ${g} / ${100 - l - g} first and adjust slowly.`);
+        }
+        const room = Math.max(0, a.left) + (a.left < 0 ? Math.max(0, freed + a.left) : freed);
+        if (a.grow < a.inc * 0.3 && room > 0) tips.push(`On payday, move ${fmt(Math.min(a.inc * 0.3 - a.grow, room))} to another account before you spend.`);
+        if (amt(a.ex, "loan")) tips.push("Debt with card or other high interest is usually best cleared before you invest more.");
+        if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`About ${Math.round((uneven / a.inc) * 100)}% of your income doesn't arrive every month (bonuses, dividends). Try to cover fixed costs with regular income only, and save these when they come in.`);
+        if (!tips.length && out) tips.push(a.life > a.inc * 0.6 ? "There isn't much flexible spending to cut. See if fixed costs like rent or loans can change, or look at earning more." : "Keep your current split and check back once a month.");
+        if (!out) tips.push("Fill in your spending to get advice.");
+        $("ckAdvice").innerHTML = tips.map((t) => `<li>${t}</li>`).join("");
+        $("ckSave").textContent = habit.months[THIS_MONTH] ? `Update this month's record` : `Save this month's record`;
+      }
+
+      // Plain-language status under each step, and what is still missing
+      function guide(a, out) {
+        if (a.inc > 0) $("incAsk").textContent = "";
+        const miss = (kind) => Object.keys(habit[kind]).filter((id) => !amt(habit[kind], id)).length;
+        $("demoOpen").hidden = !!demo || a.inc > 0;
+        const mi = miss("inc"), me = miss("exp");
+        $("incNow").textContent = a.inc > 0 ? `Income so far: ${fmt(a.inc)} a month. Tick any other income, or go on to spending.` : "";
+        $("expNow").textContent = a.inc > 0 ? (a.inc >= out ? `Income ${fmt(a.inc)}, entered ${fmt(out)}, ${fmt(a.inc - out)} not accounted for.` + (out ? " Anything missing? If not, see your result." : "") : `Income ${fmt(a.inc)}, entered ${fmt(out)}. You spend ${fmt(out - a.inc)} more than you earn.`) : "";
+        $("ckMiss").textContent = mi + me ? `${mi + me} ticked with no amount. Counted as 0 for now.` : "";
+        $("ckBack").dataset.step = a.inc > 0 ? 2 : 1;
+        $("ckBack").textContent = a.inc > 0 ? "Back to spending" : "Go to income";
+        document.querySelectorAll("#ckSteps button").forEach((b) => b.classList.toggle("done", (b.dataset.step === "1" && a.inc > 0) || (b.dataset.step === "2" && out > 0)));
+        document.querySelectorAll("details.grp").forEach((d) => {
+          const n = d.querySelectorAll(".ck-pick input:checked").length, s = d.querySelector("small[data-eg]");
+          s.textContent = n ? `${n} ticked` : s.dataset.eg;
+          s.classList.toggle("has", n > 0);
+        });
+      }
+
+      // Example person, shown without touching the visitor's own data
+      function showDemo(on) {
+        if (on === !!demo) return;
+        if (on) {
+          demo = habit;
+          habit = { ...blank(), inc: { salary: 36000, bonus: 48000 }, per: { bonus: "y", e_ins: "y" }, exp: { home: 10000, bill: 1000, tele: 700, food: 8000, move: 1500, eat: 3500, shop: 3000, fun: 1500, ins: 18000, save: 3000 } };
+        } else { habit = demo; demo = null; }
+        $("demoBar").hidden = !on;
+        $("demoOpen").hidden = on;
+        document.querySelector(".ck-actions").hidden = on;
+        document.querySelector(".ck-privacy").hidden = on;
+        drawCheck();
+        setStep(on ? 3 : 1);
+        scrollTo(0, 0);
+      }
+      $("demoOpen").addEventListener("click", () => showDemo(true));
+      $("demoClose").addEventListener("click", () => showDemo(false));
+
+      function renderHabitNote() {
+        const often = oftenOver(), p = past(), el = $("habitNote");
+        const parts = [];
+        if (often.length) parts.push(`You often go over budget on ${often.map((id) => NAME[id]).join(" and ")}. Check that budget first this month.`);
+        if (p.length) parts.push("Your last entries are filled in. Just change what's different.");
+        el.hidden = !parts.length;
+        el.textContent = parts.join(" ");
+      }
+      function setStep(s) {
+        document.querySelectorAll(".ck").forEach((c) => c.classList.toggle("on", c.dataset.ck === String(s)));
+        document.querySelectorAll("#ckSteps button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.step === String(s)));
+      }
+      $("check-view").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-step]");
+        if (!b) return;
+        // From income, ask for one amount before moving on
+        if (b.classList.contains("ck-next") && b.dataset.step === "2" && !analyse().inc) {
+          $("incAsk").textContent = Object.keys(habit.inc).length ? "Ticked! Now type the amount to continue." : "Tick an income first, such as “Salary”, then type the amount.";
+          const first = document.querySelector("#incList .ck-item input:checked");
+          if (first) first.closest(".ck-item").querySelector(".text-input").focus();
+          return;
+        }
+        setStep(b.dataset.step); scrollTo(0, 0);
+      });
+      $("ckSave").addEventListener("click", () => {
+        const a0 = analyse();
+        habit.months[THIS_MONTH] = { inc: { ...habit.inc }, exp: a0.ex, budget: a0.budget };
+        keep(); renderCheck();
+        showToast("Saved! Next month this budget will be used to remind you.");
+      });
+      $("ckApply").addEventListener("click", () => {
+        salaryInput.value = Math.round(analyse().inc);
+        salarySlider.value = salaryInput.value;
+        document.querySelector('[data-rule="631"]').click();
+        location.hash = "allocator";
+      });
+      $("habitClear").addEventListener("click", (e) => {
+        if (e.target.dataset.sure) {
+          habit = blank(); log = {};
+          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
+          delete e.target.dataset.sure;
+          e.target.textContent = "Clear my records";
+          drawCheck(); setStep(1);
+          return showToast("Your check, habits and savings log are cleared");
+        }
+        e.target.dataset.sure = 1;
+        e.target.textContent = "Clear everything? Your check and savings log will be deleted. Tap again to confirm.";
+      });
+      function drawCheck() { drawList("inc"); drawList("exp"); renderHabitNote(); renderCheck(); }
+
+      // Often-used tools and topics move to the front on the next visit
+      function sortByUse(box, prefix, key) {
+        [...box.children].map((el, i) => [el, i]).sort((a, b) => used(prefix + b[0].dataset[key]) - used(prefix + a[0].dataset[key]) || a[1] - b[1]).forEach(([el]) => box.append(el));
+      }
+      const engines = document.querySelector(".engine-grid");
+      sortByUse($("toolTabs"), "tool-", "tool");
+      sortByUse(engines, "learn-", "kind");
+      engines.querySelectorAll("details").forEach((d) => d.querySelector("summary").addEventListener("click", () => { if (!d.open) bump("learn-" + d.dataset.kind); }));
+
+      function renderHome() {
+        const s = state.salary, y = share(2), sum = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        if (document.activeElement !== $("homeSalary")) $("homeSalary").value = s;
+        $("homeSave").textContent = fmt(y);
+        $("homeYear").textContent = fmt(y * 12);
+        $("homeNote").textContent = `Based on a ${RULES[state.rule].label} split that keeps ${Math.round((state.pct[2] / sum) * 100)}%, without interest. What you really save depends on sticking to it.`;
+      }
+      $("homeSalary").addEventListener("input", () => { salaryInput.value = $("homeSalary").value; salarySlider.value = salaryInput.value; updateAllocation(); });
+
+      /* ==========================================================
+         8. PAGES
+         ========================================================== */
+      const ALIAS = { "": "home", top: "home", engines: "learn", ritual: "learn" };
+      function openPage(first) {
+        let name = location.hash.slice(1);
+        name = ALIAS[name] || name;
+        if (!document.querySelector(`main > [data-view="${name}"]`)) name = "home";
+        document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.dataset.view === name));
+        const tab = name === "compound" ? "tools" : name;
+        document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
+          if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
+        });
+        if (name === "home") { fitMoney(); renderHome(); }
+        showDemo(false);
+        if (name === "check") drawCheck();
+        $("quickShareTop").hidden = name !== "allocator" && name !== "compound";
+        if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
+        if (name === "tools") renderTool();
+        if (first) return;
+        scrollTo({ top: 0, behavior: "instant" });
+        const h = document.querySelector("main > .on h2, main > .on h1");
+        h.tabIndex = -1;
+        h.focus({ preventScroll: true });
+      }
+      addEventListener("hashchange", () => openPage(false));
+      // Keep the same page when switching language
+      $("langLink").addEventListener("click", (e) => { e.currentTarget.hash = location.hash; });
+
+      // Keep this visit's entries through a page reload (this tab only)
+      const KEY = "wealth-lab-v1";
+      try {
+        const d = JSON.parse(sessionStorage.getItem(KEY));
+        if (d && RULES[d.rule] && Array.isArray(d.pct) && Array.isArray(d.expenses)) {
+          Object.assign(state, d);
+          salaryInput.value = d.salary;
+          salarySlider.value = d.salary;
+          document.getElementById("syncToggle").checked = d.sync;
+          ["dcaMonthly", "dcaInit", "dcaYears", "dcaRate", "inflation"].forEach((k) => { document.getElementById(k).value = state[k]; });
+          TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
+          document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", Number(c.dataset.rate) === d.dcaRate));
+          document.querySelector(`[data-rule="${d.rule}"]`).click();
+        }
+      } catch {}
+      addEventListener("pagehide", () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} });
+
+      // Init
+      updateAllocation();
+      setStep(1);
+      openPage(true);
+    })();
+  </script>
+</body>
+</html>
