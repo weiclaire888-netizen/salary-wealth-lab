@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>餘裕 Leeway — 讓每份薪水都留下餘裕</title>
+  <title>薪安 PayCalm — 薪水安排好，心就安了</title>
   <link rel="icon" href="img/plant.webp" type="image/webp" />
   <meta name="claude:search" content="繁體中文的收支健檢與薪水分配網站。勾選每月收入和支出，看現在的花費比例，對照 6/3/1 建議，並可試算複利、存錢目標、緊急預備金、還債和存錢打卡。淺色背景配墨綠與可愛圖示，適合理財新手。" />
   <meta name="description" content="互動式薪水分配練習與定期定額複利模擬網站，練習 50/30/20、631、333 與自訂比例配置，讓月底不再歸零。" />
@@ -1231,6 +1231,7 @@
     .adv b { overflow-wrap: normal; } .adv strong { white-space: nowrap; }
     @media (max-width: 560px) { .panel.ck { padding: 1rem 0.85rem; } .ck .ck-advice { padding: 1rem 0.8rem; } .adv { grid-template-columns: auto minmax(min-content, 1fr) auto !important; column-gap: 0.55rem !important; } .adv > .pic { width: 38px; height: 38px; } .adv.sub { padding-left: 0.3rem; } .adv > em { font-size: 0.9375rem; white-space: normal !important; text-align: right; max-width: 8.2em; } .adv strong { font-size: 1rem; } }
     .step1 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.7rem; } .path h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    .hero-sub b { color: var(--text); font-size: 1.125rem; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1246,7 +1247,7 @@
     <div class="container topbar-inner">
       <a href="#home" class="brand">
         <span class="brand-mark"><img src="img/plant.webp" alt="" width="256" height="256" /></span>
-        <span>餘裕 <small>LEEWAY</small></span>
+        <span>薪安 <small>PAYCALM</small></span>
       </a>
       <nav class="nav-links" aria-label="主選單">
         <a href="#home">首頁</a>
@@ -1267,7 +1268,7 @@
   <section class="hero" id="top" data-view="home">
     <div class="hero-content">
       <h1 class="hero-title">以前，月底看餘額。<br /><span class="accent"><span>現在，發薪日就</span><span>知道能存多少。</span></span></h1>
-      <p class="hero-sub">勾一勾收入和支出，馬上知道下個月怎麼分。</p>
+      <p class="hero-sub"><b>薪水安排好，心就安了。</b><br />勾一勾收入和支出，馬上知道下個月怎麼分。</p>
       <div class="hero-pics" aria-hidden="true"><img class="pic" src="img/cash.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/pig.webp" alt="" width="256" height="256" loading="lazy" /><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /></div>
       <div class="hero-actions">
         <a href="#check" class="btn-primary" id="heroGo">從第 1 步開始</a>
@@ -1947,7 +1948,7 @@
   </main>
   <div class="container">
       <footer>
-        <div>餘裕 Leeway — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
+        <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
       </footer>
   </div>
@@ -2566,7 +2567,7 @@
         const inv = Math.round(state.salary * (state.pct[2] / sumPct));
         const last = growthData[growthData.length - 1];
         return [
-          `【餘裕 Leeway — 我的薪水配置摘要】`,
+          `【薪安 PayCalm — 我的薪水配置摘要】`,
           `月收入：${fmt(state.salary)}｜採用法則：${r.label}`,
           `• ${r.names[0]}：${fmt(n)}`,
           `• ${r.names[1]}：${fmt(w)}`,
@@ -2742,7 +2743,7 @@
           x.fillText(money ? fmt(share(i)) : Math.round((state.pct[i] / sum) * 100) + "%", 1000, y);
         });
         x.textAlign = "left"; x.fillStyle = "#5a6a64"; font(500, 34);
-        x.fillText("餘裕 Leeway", 80, 1240);
+        x.fillText("薪安 PayCalm", 80, 1240);
         font(500, 28); x.fillText("weiclaire888-netizen.github.io/salary-wealth-lab", 80, 1290);
         $("cardImg").src = c.toDataURL("image/png");
         $("cardImg").alt = "我的薪水分配圖卡：" + rule.names.map((n, i) => `${n} ${Math.round((state.pct[i] / sum) * 100)}%`).join("、");
