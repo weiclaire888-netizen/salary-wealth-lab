@@ -1241,14 +1241,22 @@
     .fam-note { margin: 1rem 0 0; }
     .app-top-btn { background: #1f5a4b; color: #fff; border-color: #1f5a4b; white-space: nowrap; margin-left: auto; } .app-top-btn[hidden] { display: none !important; }
     .ver { margin: 0.8rem 0 0; font-size: 0.8rem; opacity: 0.75; }
-    .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid var(--line, #cdd5ca); border-radius: 18px; }
-    .app-card[hidden], .app-card [hidden] { display: none !important; }
+    .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid #cdd5ca; border-radius: 18px; scroll-margin-top: 80px; }
+    .app-card [hidden] { display: none !important; }
     .app-top { display: flex; align-items: center; gap: 1rem; }
     .app-top img { width: 64px; height: 64px; border-radius: 15px; flex: none; }
-    .app-top h2 { font-size: 1.3rem; margin: 0 0 0.2rem; } .app-top p { margin: 0; color: #40524c; }
+    .app-top h2 { font-size: 1.4rem; margin: 0 0 0.2rem; } .app-card p { margin: 0; color: #40524c; }
     .app-card .btn-primary { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; }
-    .app-how { margin-top: 1rem; } .app-how ol { margin: 0; padding-left: 1.5rem; } .app-how li { padding: 0.35rem 0; line-height: 1.6; } .app-how p { margin: 0.5rem 0 0; color: #40524c; }
-    @media (min-width: 760px) { .app-card .btn-primary { width: auto; min-width: 220px; } }
+    .app-card #appHow { margin-top: 0.8rem; color: #17332d; font-weight: 700; overflow-wrap: anywhere; } .app-card .app-tip { margin-top: 0.7rem; }
+    .app-card h3 { font-size: 1.1rem; margin: 1.3rem 0 0.6rem; }
+    .app-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .app-tabs button { min-height: 46px; border: 1px solid #cdd5ca; border-radius: 12px; background: #f3f5f1; color: #17332d; font: inherit; font-weight: 700; cursor: pointer; }
+    .app-tabs button[aria-pressed="true"] { background: #1f5a4b; border-color: #1f5a4b; color: #fff; }
+    .app-steps { list-style: none; margin: 0.8rem 0 0; padding: 0; } .app-steps li { padding: 0.9rem 0; border-top: 1px solid #dfe4dc; } .app-steps li:first-child { border-top: 0; }
+    .app-steps div { display: flex; gap: 0.7rem; align-items: baseline; line-height: 1.55; } .app-steps div b { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #1f5a4b; color: #fff; display: grid; place-items: center; font-size: 0.95rem; }
+    .app-card .app-pic { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin: 0.6rem 0 0 2.4rem; padding: 0.55rem 0.7rem; background: #eaeee7; border-radius: 12px; color: #17332d; }
+    .app-pic i { flex: 1; height: 0.7rem; border-radius: 6px; background: #cdd5ca; } .app-pic span { padding: 0.35rem 0.8rem; background: #fff; border: 2px solid #cda352; border-radius: 10px; font-weight: 700; display: grid; place-items: center; min-height: 40px; min-width: 40px; }
+    .app-pic svg { width: 22px; height: 22px; } .app-card .app-note { margin-top: 0.7rem; padding: 0.8rem 0.9rem; background: #f3f5f1; border-radius: 12px; }
+    @media (min-width: 760px) { .app-card .btn-primary { width: auto; min-width: 220px; } .app-tabs { grid-template-columns: repeat(4, 1fr); } .app-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; } .app-steps li { border-top: 0; } .app-card .app-pic { margin-left: 0; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1273,7 +1281,7 @@
         <a href="#tools">3 存錢工具</a>
         <a href="#learn">4 學理財</a>
       </nav>
-      <button class="nav-cta app-top-btn" id="appTop">裝 App</button>
+      <button class="nav-cta app-top-btn" id="appTop">下載</button>
       <a class="nav-cta lang" id="langLink" href="en.html" hreflang="en" lang="en" title="Switch to English">EN</a>
       <button class="nav-cta" id="quickShareTop">複製分配摘要</button>
     </div>
@@ -1305,7 +1313,7 @@
         <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#learn">讓錢慢慢變多</a></h3><p>最後拿到一份自己的發薪日計畫。</p></div></li>
       </ol>
 
-      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>加到桌面</h2><p>像 App 一樣，點圖示就開，沒網路也能用。</p></div></div><button class="btn-primary" id="appBtn">加到桌面</button><div class="app-how" id="appHow" role="status" hidden></div></div>
+      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>下載到手機</h2><p>免費，不用註冊。之後點桌面圖示就開，沒網路也能用。</p></div></div><button class="btn-primary" id="appBtn">下載薪安</button><p id="appHow" role="status" hidden></p><p class="app-tip" id="appTip">點按鈕，跳出確認時按「安裝」就好。沒有跳出來，就照下面 3 步做。</p><h3>你的手機是哪一種？</h3><div class="app-tabs" id="appTabs"></div><ol class="app-steps" id="appSteps"></ol><p class="app-note" id="appIos" hidden>iPhone 裝好後，第一次打開要重新填資料。</p><p class="app-note">從 LINE 點進來的話，先點「⋮」或「分享」，選「用瀏覽器開啟」，再照上面做。</p></div>
 
       <h2 class="cat-title">同一份薪水，換一種過法</h2>
       <div class="ba">
@@ -1977,7 +1985,7 @@
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.29.2126</p></footer>
+      <p class="ver">版本 2026.12.29.2136</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3346,40 +3354,39 @@
 
   <script>
     (() => {
-      const T = {"ios": ["點瀏覽器的「分享」按鈕（方框加往上的箭頭）", "往下滑，點「加入主畫面」", "點右上角「加入」"], "iosn": "從桌面打開後，要重新填一次資料。", "android": ["點瀏覽器右上角的「⋮」", "點「安裝應用程式」或「加到主畫面」", "再點一次「安裝」"], "desk": ["用 Chrome 或 Edge 打開這個網站", "點網址列右邊的安裝圖示", "點「安裝」"], "inapp": "你現在是在聊天或社群 App 裡面看，要先換到瀏覽器才能裝。", "open": "用瀏覽器打開", "copy": "複製網址，貼到 Chrome 或 Safari", "copied": "網址複製好了", "nocopy": "請長按網址複製", "done": "已經裝好了，去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。", "chrome": "用 Chrome 打開來裝", "nojump": "按了沒反應的話，在 Chrome 照這樣做：", "had": "桌面已經有圖示的話，就是裝好了。", "ready": "現在可以裝了，按上面的「加到桌面」。", "sam": ["點右上角的「⋮」。沒有的話，點右下角的「≡」", "點「新增至主螢幕」。沒看到的話，先點「新增頁面至」", "點「新增」，就會出現在手機桌面"], "have": "你已經裝好了，現在就是用 App 打開的。"}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
+      const T = {"tabs": [["sam", "三星", [["dots", "點右上角的「⋮」。沒有的話，點右下角的「≡」"], ["新增至主螢幕", "點「新增至主螢幕」。沒看到就先點「新增頁面至」"], ["新增", "點「新增」，桌面就有薪安的圖示"]]], ["and", "其他 Android", [["dots", "用 Chrome 打開，點右上角的「⋮」"], ["安裝應用程式", "點「安裝應用程式」或「加到主畫面」"], ["安裝", "點「安裝」，桌面就有薪安的圖示"]]], ["ios", "iPhone", [["share", "用 Safari 打開，點「分享」。沒看到就先點「⋯」"], ["加入主畫面", "往下滑，點「加入主畫面」"], ["加入", "點右上角的「加入」，桌面就有薪安的圖示"]]], ["desk", "電腦", [["inst", "用 Chrome 或 Edge 打開，看網址列的右邊"], ["安裝", "點「安裝」的小圖示"], ["安裝", "再點一次「安裝」，就會多一個薪安的圖示"]]]], "hand": "你的瀏覽器不會自動跳出來，照下面 3 步就好。", "done": "下載好了！去桌面找這個圖示。", "wait": "安裝中，等一下就會出現在桌面。", "have": "你已經裝好了，現在就是用 App 打開的。", "open": "用瀏覽器打開", "chrome": "用 Chrome 打開", "copy": "複製網址，貼到 Safari", "copied": "網址複製好了，貼到 Safari 打開", "nocopy": "請長按這個網址複製：", "inapp": "你現在在聊天 App 裡面，先按上面的按鈕換到瀏覽器。"}, $ = (id) => document.getElementById(id), ua = navigator.userAgent;
       if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
-      const card = $("appCard"), btn = $("appBtn"), how = $("appHow");
-      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+      const card = $("appCard"), btn = $("appBtn"), how = $("appHow"), top = $("appTop"), tabs = $("appTabs");
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), samsung = /SamsungBrowser/.test(ua);
       const line = /\bLine\//i.test(ua), inapp = line || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua);
-      const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      const top = $("appTop");
-      if (alone) { top.hidden = btn.hidden = true; how.hidden = false; how.textContent = T.have; return; }
+      const url = location.origin + location.pathname, back = location.search.includes("app=1");
+      const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
+      const S = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+      const ICON = { dots: S('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'), share: S('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), inst: S('<path d="M12 3v10M8 9l4 4 4-4M4 15v5h16v-5"/>') };
+      const show = (k) => {
+        const t = T.tabs.find((x) => x[0] === k);
+        tabs.innerHTML = T.tabs.map((x) => '<button data-k="' + x[0] + '" aria-pressed="' + (x[0] === k) + '">' + x[1] + "</button>").join("");
+        $("appSteps").innerHTML = t[2].map((s, i) => "<li><div><b>" + (i + 1) + "</b><span>" + s[1] + '</span></div><p class="app-pic" aria-hidden="true"><i></i><span>' + (ICON[s[0]] || s[0]) + "</span></p></li>").join("");
+        $("appIos").hidden = k !== "ios";
+      };
+      show(ios ? "ios" : android ? (samsung ? "sam" : "and") : "desk");
+      tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
+      const say = (t) => { how.hidden = false; how.textContent = t; };
+      const see = (el) => el.scrollIntoView({ block: "start" });
       const fit = () => setTimeout(() => { top.style.display = innerWidth < 480 && $("quickShareTop").offsetParent ? "none" : ""; }, 30);
       fit(); addEventListener("hashchange", fit); addEventListener("resize", fit);
-      top.addEventListener("click", () => { location.hash = "home"; setTimeout(() => { btn.click(); card.scrollIntoView({ block: "center" }); }, 150); });
-      const samsung = /SamsungBrowser/.test(ua), url = location.origin + location.pathname, back = location.search.includes("app=1");
-      const jump = "intent://" + location.host + location.pathname + "?app=1#Intent;scheme=https;package=com.android.chrome;end";
+      top.addEventListener("click", () => { location.hash = "home"; setTimeout(() => see(card), 150); });
+      if (back) setTimeout(() => see(card), 300);
+      if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) { btn.hidden = $("appTip").hidden = true; say(T.have); return; }
       let ask = null;
-      const line1 = (t) => { const p = document.createElement("p"); p.textContent = t; how.append(p); };
-      const say = (t) => { how.hidden = false; how.innerHTML = ""; line1(t); };
-      const list = (a) => { const o = document.createElement("ol"); a.forEach((x) => { const l = document.createElement("li"); l.textContent = x; o.append(l); }); how.append(o); };
-      const steps = () => {
-        how.hidden = false; how.innerHTML = "";
-        // No install prompt on Android usually means a link opened inside another app: offer real Chrome first.
-        if (android && !back && !samsung) { const a = document.createElement("a"); a.className = "btn-primary"; a.id = "appJump"; a.href = jump; a.textContent = T.chrome; how.append(a); line1(T.nojump); }
-        list(ios ? T.ios : android ? (samsung ? T.sam : T.android) : T.desk);
-        if (ios) line1(T.iosn); if (android) line1(T.had);
-      };
-      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; if (!inapp && !how.hidden) say(T.ready); });
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
-      if (inapp) { say(T.inapp); btn.textContent = line ? T.open : android ? T.chrome : T.copy; }
-      else if (ios || samsung) steps(); // no install prompt here, so the steps stay in view
-      if (back) setTimeout(() => card.scrollIntoView({ block: "center" }), 300);
+      if (inapp) { btn.textContent = line ? T.open : android ? T.chrome : T.copy; say(T.inapp); }
       btn.addEventListener("click", async () => {
         if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
         if (inapp && android) { location.href = jump; return; }
         if (inapp) { try { await navigator.clipboard.writeText(url); say(T.copied); } catch { say(T.nocopy + " " + url); } return; }
-        if (!ask) return steps();
+        if (!ask) { say(T.hand); see(how); return; }
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
       });
@@ -3414,7 +3421,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2126";
+      const V = "2026.12.29.2136";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
