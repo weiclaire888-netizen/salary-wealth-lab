@@ -1239,6 +1239,12 @@
     .fam-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 0.5rem; margin-top: 0.6rem; } .fam-row select { min-width: 0; width: 100%; min-height: 48px; font-size: 1rem; padding-left: 0.8rem; padding-right: 0.3rem; }
     .fam-row button { background: none; border: 0; font-size: 1.5rem; color: var(--muted, #5a6a64); cursor: pointer; } #famAdd { width: 100%; margin-top: 0.8rem; }
     .fam-note { margin: 1rem 0 0; }
+    #floatCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .hero-content { position: relative; z-index: 1; }
+    .float-btn { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.55); color: #1f5a4b; font-size: 0.75rem; cursor: pointer; }
+    .grow-link { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding: 1rem 1.1rem; border-radius: 16px; background: #dcebe5; color: #17332d; text-decoration: none; } .grow-link .pic { width: 56px; height: 56px; flex: none; } .grow-link span { flex: 1; } .grow-link b { display: block; font-size: 1.1rem; } .grow-link small { font-size: 0.95rem; color: #40524c; } .grow-link i { font-style: normal; font-size: 1.4rem; }
+    .late-box { display: grid; gap: 1.2rem; margin-top: 1rem; } @media (min-width: 900px) { .late-box { grid-template-columns: 1fr 1fr; } }
+    .spend { margin-top: 1rem; } .spend h3 { margin: 0 0 0.3rem; font-size: 1.15rem; } .spend p { color: #40524c; } .spend ul { list-style: none; margin: 0.8rem 0; padding: 0; } .spend li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0; border-top: 1px solid #dfe4dc; } .spend li .pic { width: 32px; height: 32px; } .spend li span { flex: 1; } .spend .sum { padding: 0.8rem 1rem; border-radius: 12px; background: #eef2ec; font-weight: 700; color: #17332d; } .spend .sum.bad { background: #fbeae6; color: #8f3222; } .spend .btn-ghost { margin-top: 0.8rem; }
+    @media (max-width: 759px) { main > section.hero.on { padding-bottom: 62px; } }
     .app-top-btn { background: #1f5a4b; color: #fff; border-color: #1f5a4b; white-space: nowrap; margin-left: auto; } .app-top-btn[hidden] { display: none !important; }
     .ver { margin: 0.8rem 0 0; font-size: 0.8rem; opacity: 0.75; }
     .app-card { margin: 2.4rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid #cdd5ca; border-radius: 18px; scroll-margin-top: 80px; }
@@ -1293,6 +1299,8 @@
 
   <!-- Home -->
   <section class="hero" id="top" data-view="home">
+    <canvas id="floatCanvas" aria-hidden="true"></canvas>
+    <button class="float-btn" id="floatBtn"></button>
     <div class="hero-content">
       <h1 class="hero-title">以前，月底看餘額。<br /><span class="accent"><span>現在，發薪日就</span><span>知道能存多少。</span></span></h1>
       <p class="hero-sub"><b>薪水安排好，心就安了。</b><br />勾一勾收入和支出，馬上知道下個月怎麼分。</p>
@@ -1314,7 +1322,7 @@
         <li><img class="pic" src="img/plant.webp" alt="" width="256" height="256" loading="lazy" /><div><h3><a href="#learn">讓錢慢慢變多</a></h3><p>最後拿到一份自己的發薪日計畫。</p></div></li>
       </ol>
 
-      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>下載到手機</h2><p>免費，不用註冊。之後點桌面圖示就開，沒網路也能用。</p></div></div><button class="btn-primary" id="appBtn">下載薪安</button><p id="appHow" role="status" hidden></p><p class="app-tip" id="appTip">點按鈕，跳出確認時按「安裝」就好。沒有跳出來，就照下面 3 步做。</p><p class="app-links" id="appLinks" hidden><a id="appGo" href="#">用 Chrome 打開薪安</a><a href="https://play.google.com/store/apps/details?id=com.android.chrome" target="_blank" rel="noopener">還沒有 Chrome？點這裡下載</a></p><h3>你的手機是哪一種？</h3><div class="app-tabs" id="appTabs"></div><ol class="app-steps" id="appSteps"></ol><p class="app-note" id="appIos" hidden>iPhone 裝好後，第一次打開要重新填資料。</p><p class="app-note">從 LINE 點進來的話，先點「⋮」或「分享」，選「用瀏覽器開啟」，再照上面做。</p></div>
+      <div class="app-card" id="appCard"><div class="app-top"><img src="img/app-192.png" alt="" width="64" height="64" /><div><h2>下載到手機</h2><p>免費，不用註冊。之後點桌面圖示就開，沒網路也能用。</p></div></div><button class="btn-primary" id="appBtn">下載薪安</button><p id="appHow" role="status" hidden></p><p class="app-tip" id="appTip">點按鈕，跳出確認時按「安裝」就好。沒有跳出來，就照下面 3 步做。</p><h3>你的手機是哪一種？</h3><div class="app-tabs" id="appTabs"></div><ol class="app-steps" id="appSteps"></ol><p class="app-note" id="appIos" hidden>iPhone 裝好後，第一次打開要重新填資料。</p><p class="app-note">從 LINE 點進來的話，先點「⋮」或「分享」，選「用瀏覽器開啟」，再照上面做。</p></div>
 
       <h2 class="cat-title">同一份薪水，換一種過法</h2>
       <div class="ba">
@@ -1573,7 +1581,8 @@
       </div>
 
       <!-- Month-End Leftover Practice Simulator -->
-      <details class="fold">
+      <div class="panel spend" id="spendView"></div>
+      <details class="fold" hidden>
       <summary>月底會剩多少？點日常花費試試看</summary>
       <div class="practice-box">
         <div class="panel-title">
@@ -1634,7 +1643,7 @@
   <!-- Section 2: Compound Interest & DCA Simulator -->
   <section class="block step-page" id="compound-view" data-view="compound">
     <div class="container">
-      <a class="back" href="#tools">← 回存錢工具</a>
+      <a class="back" href="#learn">← 回學理財</a>
       <div class="section-head">
         <div>
           <h2>複利試算</h2>
@@ -1743,6 +1752,20 @@
           </div>
         </div>
       </div>
+      <h2 class="cat-title">早點開始，差多少？</h2>
+      <div class="panel late-box" id="tool-late">
+        <div class="tool-in">
+          <div class="field"><label for="lateYears">總共投資：<b id="lateYearsLbl"></b></label><input type="range" class="gold" id="lateYears" min="10" max="40" value="30" /></div>
+          <div class="field"><label for="lateDelay">晚幾年才開始：<b id="lateDelayLbl"></b></label><input type="range" class="coral" id="lateDelay" min="1" max="9" value="5" /></div>
+          <p class="hint" id="lateBasis"></p>
+        </div>
+        <div class="tool-out" aria-live="polite">
+          <div class="bar-row"><span>現在開始</span><b id="lateA"></b><i id="lateABar" style="background:var(--lime)"></i></div>
+          <div class="bar-row"><span id="lateBName"></span><b id="lateB"></b><i id="lateBBar" style="background:var(--coral)"></i></div>
+          <p>最後相差</p><div class="big" id="lateBig"></div><p class="verdict" id="lateNote"></p>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -1757,11 +1780,9 @@
       </div>
 
       <div class="tool-tabs" id="toolTabs" role="group" aria-label="選擇工具">
-        <a class="rule-btn" data-tool="compound" href="#compound"><img class="pic" src="img/snow.webp" alt="" width="256" height="256" loading="lazy" /><div><b>複利試算</b><span>定期定額會變多少</span></div></a>
         <button class="rule-btn" data-tool="goal"><img class="pic" src="img/target.webp" alt="" width="256" height="256" loading="lazy" /><div><b>存錢目標</b><span>每月要存多少</span></div></button>
         <button class="rule-btn" data-tool="fund"><img class="pic" src="img/ring.webp" alt="" width="256" height="256" loading="lazy" /><div><b>緊急預備金</b><span>還差多少</span></div></button>
         <button class="rule-btn" data-tool="track"><img class="pic" src="img/calendar.webp" alt="" width="256" height="256" loading="lazy" /><div><b>存錢打卡</b><span>12 個月紀錄</span></div></button>
-        <button class="rule-btn" data-tool="late"><img class="pic" src="img/clock.webp" alt="" width="256" height="256" loading="lazy" /><div><b>早點開始</b><span>晚幾年差多少</span></div></button>
         <button class="rule-btn" data-tool="debt"><img class="pic" src="img/chain.webp" alt="" width="256" height="256" loading="lazy" /><div><b>還債試算</b><span>多久還完</span></div></button>
         <button class="rule-btn" data-tool="card"><img class="pic" src="img/letter.webp" alt="" width="256" height="256" loading="lazy" /><div><b>分享圖卡</b><span>存圖傳 LINE</span></div></button>
       </div>
@@ -1805,19 +1826,6 @@
         </div>
       </div>
 
-      <div class="panel tool" id="tool-late">
-        <div class="tool-in">
-          <div class="field"><label for="lateYears">總共投資：<b id="lateYearsLbl"></b></label><input type="range" class="gold" id="lateYears" min="10" max="40" value="30" /></div>
-          <div class="field"><label for="lateDelay">晚幾年才開始：<b id="lateDelayLbl"></b></label><input type="range" class="coral" id="lateDelay" min="1" max="9" value="5" /></div>
-          <p class="hint" id="lateBasis"></p>
-        </div>
-        <div class="tool-out" aria-live="polite">
-          <div class="bar-row"><span>現在開始</span><b id="lateA"></b><i id="lateABar" style="background:var(--lime)"></i></div>
-          <div class="bar-row"><span id="lateBName"></span><b id="lateB"></b><i id="lateBBar" style="background:var(--coral)"></i></div>
-          <p>最後相差</p><div class="big" id="lateBig"></div><p class="verdict" id="lateNote"></p>
-        </div>
-      </div>
-
       <div class="panel tool" id="tool-debt">
         <div class="tool-in">
           <div class="field"><label for="debtAmt">欠款金額 (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="debtAmt" min="0" value="50000" /></div>
@@ -1853,6 +1861,7 @@
         <p class="section-desc">點開看說明。還沒有預備金的話，先看存款那一種。</p>
       </div>
 
+      <a class="grow-link" href="#compound"><img class="pic" src="img/snow.webp" alt="" width="256" height="256" loading="lazy" /><span><b>先算算看：複利試算</b><small>每個月投一點，幾年後變多少？晚幾年開始又差多少？</small></span><i aria-hidden="true">→</i></a>
       <div class="engine-grid">
         <details class="engine-card" data-kind="etf">
           <summary><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">波動中高・長期核心</span><h3>ETF 定期定額（指數型投資）</h3></span></summary>
@@ -1986,7 +1995,7 @@
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.29.2151</p></footer>
+      <p class="ver">版本 2026.12.29.2202</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3239,7 +3248,15 @@
         if (used("done-tools") && g.need > 0) rows.push([`${g.name}，${span(g.n)}後存到`, `每月 ${fmt(g.need)}`]);
         return rows;
       }
+      // Spending is typed once, in step 1; here it is only compared with the chosen split
+      function renderSpend() {
+        const a = analyse(), box = $("spendView"), have = share(0), left = have - a.life;
+        if (!a.life) { box.innerHTML = `<h3>月底會剩多少？</h3><p>先到第 1 步勾支出，這裡會自動幫你算。</p><a class="btn-ghost" href="#check">去填支出</a>`; return; }
+        const rows = ids("life").filter((id) => amt(a.ex, id)).sort((x, y) => amt(a.ex, y) - amt(a.ex, x));
+        box.innerHTML = `<h3>月底會剩多少？</h3><p>用你第 1 步填的支出來算，不用再填一次。</p><ul>${rows.map((id) => `<li>${pic(PIC.exp[id])}<span>${NAME[id]}</span><b>${fmt(amt(a.ex, id))}</b></li>`).join("")}</ul><p class="sum${left < 0 ? " bad" : ""}">${left < 0 ? `生活花 ${fmt(a.life)}，比這個分法的 ${fmt(have)} 多 ${fmt(-left)}` : `生活花 ${fmt(a.life)}，在 ${fmt(have)} 以內，還剩 ${fmt(left)}`}</p><a class="btn-ghost" href="#check">回第 1 步改支出</a>`;
+      }
       function renderNext() {
+        renderSpend();
         // Remember the chosen split and goal for the next visit
         if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
         const short = analyse().gap;
@@ -3279,6 +3296,8 @@
         document.querySelector(`[data-rule="${p.rule}"]`).click();
       }
 
+      ["lateYears", "lateDelay"].forEach((id) => $(id).addEventListener("input", () => RENDER.late()));
+      ["dcaMonthly", "dcaRate"].forEach((id) => $(id)?.addEventListener("input", () => RENDER.late()));
       syncMine();
 
       function openPage(first) {
@@ -3286,7 +3305,7 @@
         name = ALIAS[name] || name;
         if (!document.querySelector(`main > [data-view="${name}"]`)) name = "home";
         document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.dataset.view === name));
-        const tab = name === "compound" ? "tools" : name;
+        const tab = name === "compound" ? "learn" : name;
         renderTrail(tab);
         document.querySelectorAll(".bottom-nav a, .nav-links a").forEach((l) => {
           if (l.hash === "#" + tab) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
@@ -3295,7 +3314,7 @@
         showDemo(false);
         if (name === "check") drawCheck();
         $("quickShareTop").hidden = name !== "allocator";
-        if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); }
+        if (name === "compound") { if (!first) bump("tool-compound"); drawGrowthChart(); RENDER.late(); }
         if (name === "tools") renderTool();
         if (name === "allocator") {
           // Start from the advice unless the person has already picked a split
@@ -3352,6 +3371,52 @@
       openPage(true);
     })();
   </script>
+  <script>
+    (() => {
+      // Soft floating notes and coins behind the headline
+      const cv = document.getElementById("floatCanvas"), btn = document.getElementById("floatBtn"), g = cv.getContext("2d");
+      const PAUSE = "暫停動畫", PLAY = "播放動畫";
+      let on = !matchMedia("(prefers-reduced-motion: reduce)").matches, W = 0, H = 0, raf = 0, last = 0, things = [];
+      try { const v = localStorage.getItem("paycalm-float"); if (v) on = v === "1"; } catch {}
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const make = (any) => {
+        const near = Math.random(), coin = Math.random() < 0.4, w = coin ? rnd(7, 13) : 40 + near * 34;
+        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 9 + near * 15, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
+      };
+      const size = () => {
+        const d = Math.min(devicePixelRatio || 1, 2);
+        if (!cv.clientWidth || (W === cv.clientWidth && H === cv.clientHeight)) return;
+        W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+        things = Array.from({ length: Math.round(Math.max(12, Math.min(30, W / 36))) }, () => make(true));
+      };
+      const draw = (t) => {
+        g.clearRect(0, 0, W, H);
+        things.forEach((o) => {
+          const c = o.gold ? "168, 118, 40" : "31, 90, 75", sway = Math.sin(t / 1900 + o.p);
+          g.save(); g.translate(o.x + sway * 9, o.y); g.rotate(o.r + sway * 0.1);
+          g.strokeStyle = `rgba(${c}, ${o.a})`; g.fillStyle = `rgba(${c}, ${o.a * 0.35})`; g.lineWidth = 1.4;
+          g.beginPath();
+          if (o.coin) { g.arc(0, 0, o.w, 0, 6.3); g.fill(); g.stroke(); }
+          else {
+            const h = o.w * 0.5; g.roundRect(-o.w / 2, -h / 2, o.w, h, 4); g.fill(); g.stroke();
+            g.beginPath(); g.arc(0, 0, h * 0.27, 0, 6.3); g.stroke();
+          }
+          g.fillStyle = `rgba(${c}, ${Math.min(0.5, o.a * 1.5)})`; g.font = `700 ${o.coin ? o.w * 1.1 : o.w * 0.2}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 0, 1);
+          g.restore();
+        });
+      };
+      const step = (t) => {
+        raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+        things.forEach((o, i) => { o.y -= o.v * dt; if (o.y < -o.w) things[i] = make(false); });
+        draw(t); run();
+      };
+      const run = () => { if (!raf && on && !document.hidden && cv.offsetParent && scrollY < H) raf = requestAnimationFrame(step); };
+      const show = () => { size(); btn.textContent = on ? "❚❚" : "▶"; btn.setAttribute("aria-label", on ? PAUSE : PLAY); btn.title = on ? PAUSE : PLAY; if (W) draw(last); run(); };
+      btn.addEventListener("click", () => { on = !on; try { localStorage.setItem("paycalm-float", on ? "1" : "0"); } catch {} show(); });
+      ["resize", "hashchange", "scroll"].forEach((n) => addEventListener(n, () => { size(); run(); }, { passive: true })); document.addEventListener("visibilitychange", run);
+      show();
+    })();
+  </script>
 
   <script>
     (() => {
@@ -3380,19 +3445,15 @@
       if (back) setTimeout(() => see(card), 300);
       if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) { btn.hidden = $("appTip").hidden = true; say(T.have); return; }
       let ask = null;
-      // Chrome links only matter on Android, and not once the person is already in Chrome
-      if (android && !inChrome) { $("appLinks").hidden = false; $("appGo").href = jump; $("appGo").hidden = samsung || (inapp && !line); }
-      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; $("appLinks").hidden = true; });
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; });
       addEventListener("appinstalled", () => { ask = null; btn.hidden = true; say(T.done); });
       if (inapp) { btn.textContent = line ? T.open : android ? T.chrome : T.copy; say(T.inapp); }
-      if (samsung && !inChrome) { btn.textContent = T.chrome; $("appTip").textContent = T.ctip; }
       btn.addEventListener("click", async () => {
         if (line) { location.href = url + "?openExternalBrowser=1&app=1"; return; }
         if (inapp && android) { location.href = jump; return; }
         if (inapp) { try { await navigator.clipboard.writeText(url); say(T.copied); } catch { say(T.nocopy + " " + url); } return; }
         // Chrome can take a moment to offer its install window
         if (android && !samsung) for (let i = 0; i < 12 && !ask; i++) await new Promise((r) => setTimeout(r, 150));
-        if (!ask && android && !inChrome) { location.href = jump; return; }
         if (!ask) { say(T.hand); see(how); return; }
         const e = ask; ask = null; e.prompt();
         const r = await e.userChoice; if (r.outcome === "accepted") say(T.wait);
@@ -3428,7 +3489,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2151";
+      const V = "2026.12.29.2202";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
