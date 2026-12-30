@@ -1060,7 +1060,8 @@
     .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
     .ba-col.after li { font-weight: 700; }
     .ba-calc { background: var(--bg-panel); padding: 1.4rem; display: grid; gap: 0.8rem; }
-    @media (max-width: 350px) { .brand-mark { display: none; } .alloc-row { flex-wrap: wrap; } .alloc-right { margin-left: auto; } }
+    @media (max-width: 350px) { .brand-mark { display: none; } }
+    .alloc-row { flex-wrap: wrap; } .alloc-right { margin-left: auto; }
     .ba-in { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; } .ba-in .field { flex: 1 1 200px; } .ba-in[hidden], #baRedo[hidden] { display: none; }
     .ba-row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.8rem; align-items: baseline; color: var(--muted); } .ba-row b { font-family: var(--font-mono); }
     .ba-row > i { grid-column: 1 / -1; display: block; height: 18px; border-radius: 99px; background: #e6ebe4; overflow: hidden; } .ba-row > i > i { display: block; height: 100%; border-radius: 99px; background: #9aa8a1; }
@@ -1290,6 +1291,10 @@
       .marquee-track { transform: none; }
     }
   </style>
+<script>
+// 露米（試用中）：網址加 ?lumi=1 才會出現，?lumi=0 關閉
+try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=9').catch(()=>{}),1800))}catch(e){}
+</script>
 </head>
 <body>
   <a class="skip" href="#check">Skip to the money check</a>
@@ -2024,7 +2029,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.30.2215</p></footer>
+      <p class="ver">Version 2026.12.30.2230</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3210,7 +3215,7 @@
           document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", c.dataset.rate === "6"));
           document.querySelector('[data-rule="631"]').click();
           renderTool();
-          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
+          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); localStorage.removeItem("lumi-pay"); } catch {}
           delete e.target.dataset.sure;
           e.target.textContent = "Clear my records";
           drawCheck(); setStep(1);
@@ -3570,7 +3575,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.2215";
+      const V = "2026.12.30.2230";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();

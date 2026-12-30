@@ -1058,7 +1058,8 @@
     .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
     .ba-col.after li { font-weight: 700; }
     .ba-calc { background: var(--bg-panel); padding: 1.4rem; display: grid; gap: 0.8rem; }
-    @media (max-width: 350px) { .brand-mark { display: none; } .alloc-row { flex-wrap: wrap; } .alloc-right { margin-left: auto; } }
+    @media (max-width: 350px) { .brand-mark { display: none; } }
+    .alloc-row { flex-wrap: wrap; } .alloc-right { margin-left: auto; }
     .ba-in { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; } .ba-in .field { flex: 1 1 200px; } .ba-in[hidden], #baRedo[hidden] { display: none; }
     .ba-row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.8rem; align-items: baseline; color: var(--muted); } .ba-row b { font-family: var(--font-mono); }
     .ba-row > i { grid-column: 1 / -1; display: block; height: 18px; border-radius: 99px; background: #e6ebe4; overflow: hidden; } .ba-row > i > i { display: block; height: 100%; border-radius: 99px; background: #9aa8a1; }
@@ -1289,7 +1290,7 @@
   </style>
 <script>
 // 露米（試用中）：網址加 ?lumi=1 才會出現，?lumi=0 關閉
-try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=8').catch(()=>{}),1800))}catch(e){}
+try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=9').catch(()=>{}),1800))}catch(e){}
 </script>
 </head>
 <body>
@@ -2025,7 +2026,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.30.2215</p></footer>
+      <p class="ver">版本 2026.12.30.2230</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3210,7 +3211,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
           document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", c.dataset.rate === "6"));
           document.querySelector('[data-rule="631"]').click();
           renderTool();
-          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
+          try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); localStorage.removeItem("lumi-pay"); } catch {}
           delete e.target.dataset.sure;
           e.target.textContent = "清除我的紀錄";
           drawCheck(); setStep(1);
@@ -3570,7 +3571,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.2215";
+      const V = "2026.12.30.2230";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
