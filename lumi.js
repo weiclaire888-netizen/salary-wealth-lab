@@ -45,7 +45,8 @@ const css = document.createElement('style'); css.textContent = `
 #lumiSay.on{opacity:1;visibility:visible;transform:none}@media print{#lumi,#lumiSay{display:none}}`; document.head.append(css);
 const b = document.createElement('button'), cv = document.createElement('canvas'), say = document.createElement('div'), Z = site.size; b.id = 'lumi'; b.type = 'button'; b.setAttribute('aria-label', '露米，點一下說明這個畫面'); say.id = 'lumiSay'; say.setAttribute('role', 'status'); cv.style.width = cv.style.height = Z + 'px'; b.append(cv); document.body.append(b, say);
 const now = () => performance.now() / 1000; let wake = now() + 3, pos = null, tuck = 0, scrolled = -9, under = false, ptr = null, open = false, sy = 0;
-const stage = new Stage(cv, Z), pet = stage.add(new Pet('drop')); pet.shadow.visible = !island || innerWidth >= 900;
+let stage; try { stage = new Stage(cv, Z); } catch (e) { b.remove(); say.remove(); throw e; } // 裝置不支援 3D 就完全不出現
+const pet = stage.add(new Pet('drop')); pet.shadow.visible = !island || innerWidth >= 900;
 function hide() { if (!open) return; open = false; say.classList.remove('on'); pet.next = 'idle'; pet.feel('idle'); }
 function talk() { const t = site.say(); say.textContent = t; open = true; const r = pos, H = innerHeight, below = r.y < H * .32; say.style.left = say.style.right = say.style.top = say.style.bottom = 'auto'; if (r.x > innerWidth / 2) say.style.right = Math.max(14, innerWidth - r.x - 40) + 'px'; else say.style.left = '14px';
   if (below) { if (r.x < innerWidth / 2) say.style.left = r.x + 44 + 'px'; say.style.maxWidth = `min(300px,${innerWidth - r.x - 58}px)`; say.style[island ? 'bottom' : 'top'] = (island ? H - r.y - 28 : Math.max(10, r.y - 52)) + 'px'; } else say.style.bottom = H - r.y + Z * .42 + 'px'; say.classList.add('on'); pet.next = 'idle'; pet.feel('talk', Math.min(6, 1 + t.length / 14)); sy = scrollY; }
