@@ -1,7 +1,7 @@
 // 露米 Lumi：點牠，牠用一兩句話說明目前的畫面。內容依畫面上的資料產生，不會傳出任何東西。
 // 開關：網址加 ?lumi=1 打開、?lumi=2 試玩（驚喜輪流出現）、?lumi=0 關閉（只影響這支手機）。
 // 點一下：說明畫面。長按：摸摸，摸到光圈轉滿有驚喜。按住拖動：抱著走。
-import { Stage, Lumi } from './lumi-pet.js?v=5';
+import { Stage, Lumi } from './lumi-pet.js?v=6';
 const $ = s => document.querySelector(s), tx = s => ($(s)?.innerText || '').trim(), num = s => { const m = tx(s).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; }, nt = n => 'NT$\u00a0' + Math.round(n).toLocaleString();
 const island = !!$('#sheet') && !!$('#tags'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -44,7 +44,7 @@ const site = island ? quiz : paycalm;
 /* ---------- 外觀 ---------- */
 const css = document.createElement('style'); css.textContent = `
 #lumi{position:fixed;left:0;top:0;z-index:${island ? 6 : 90};padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;touch-action:none;pointer-events:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#lumi.on{opacity:1}#lumi canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;max-width:none;pointer-events:none}#lumi span{position:absolute;inset:-7px;border-radius:50%;opacity:0;transition:opacity .2s;background:conic-gradient(#ff8fa3,#ffc46b calc(var(--p,0)*1%),#17332d1f 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));pointer-events:none}#lumi::after{content:"";position:absolute;inset:16% 16% 8%;border-radius:50%;pointer-events:none}#lumi.on::after{pointer-events:auto}#lumi:focus-visible{outline:0}#lumi:focus-visible::after{outline:3px solid #e4622f}
+#lumi.on{opacity:1}#lumi canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;max-width:none;pointer-events:none}#lumi span{position:absolute;inset:-7px;border-radius:50%;opacity:0;transition:opacity .2s;background:conic-gradient(#f0a500,#ffd84d calc(var(--p,0)*1%),#17332d1f 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,#0000 calc(100% - 8px),#000 calc(100% - 7px));pointer-events:none}#lumi::after{content:"";position:absolute;inset:16% 16% 8%;border-radius:50%;pointer-events:none}#lumi.on::after{pointer-events:auto}#lumi:focus-visible{outline:0}#lumi:focus-visible::after{outline:3px solid #e4622f}
 #lumiSay{position:fixed;z-index:${island ? 7 : 91};width:max-content;max-width:min(300px,calc(100vw - 28px));padding:13px 17px;border-radius:20px;background:#17332d;color:#fff;font:500 16px/1.6 "Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 8px 26px #0b2f3640;white-space:pre-line;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transition:.22s;max-height:42vh;overflow:auto}
 #lumiSay.on{opacity:1;visibility:visible;transform:none}#lumiSay b{display:block;font-size:18px;font-weight:700}#lumiSay .bk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:11px 0 1px;text-align:center;font-size:13px;line-height:1.3}#lumiSay .bk i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 3px;border-radius:14px;background:#ffffff1c;font-style:normal;font-size:18px;font-weight:700;color:#ffffff80}#lumiSay .bk .lmg i{background:#ffd9c9;color:#8a3350}#lumiSay .bk .lmg.nw i{animation:lmp .6s cubic-bezier(.2,1.8,.4,1)}@keyframes lmp{0%{transform:scale(.2)}}#lumiSay .bk svg{width:26px;height:26px}#lumiSay button{display:block;min-height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;color:#ffcdb8;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#lumiSay .bk i{animation:none!important}}@media print{#lumi,#lumiSay{display:none}}`; document.head.append(css);
@@ -62,7 +62,7 @@ function show(t, el, face = 'talk') { say.textContent = ''; if (el) say.append(e
 
 /* ---------- 驚喜圖鑑 ---------- */
 const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, FX = {
-  star: ['變身', '你摸到我發光了，等一下就會變回來。', sv('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>')],
+  star: ['變身', '你摸到我發出金光了，等一下就會變回來。', sv('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>')],
   flower: ['開花', '今天戴著這朵花陪你，明天再長新的。', sv('<circle cx="12" cy="12" r="2.6"/><path d="M12 9.4c-3-4 3-7 0 0c3-4 6 1 2.6 2M14.6 12c5-1 4 5 .4 3M12 14.6c3 4-3 7 0 0c-3 4-6-1-2.6-2M9.4 12c-5 1-4-5-.4-3"/>')],
   rain: ['下小雨', '下雨也沒關係，你看，後面有彩虹。', sv('<path d="M7 14a4 4 0 0 1 .6-7.9A5 5 0 0 1 17 7.5a3.3 3.3 0 0 1 0 6.5zM8 17l-1 3M12.5 17l-1 3M17 17l-1 3"/>')],
   nap: ['睡著', '呼……好舒服。點我一下就會醒。', sv('<path d="M5 5h7l-7 8h7M14 12h5l-5 6h5"/>')],

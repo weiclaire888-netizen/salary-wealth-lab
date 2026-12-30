@@ -28,10 +28,11 @@ Lk look(int k,vec3 p){Lk o;vec3 w=vec3(fb(p*.9+uT*.10),fb(p*.9+5.-uT*.08),fb(p*.
   o.c=mix(o.c,vec3(.05,.55,1.),smoothstep(.50,.72,w.y*.6+n*.45)*.85);float s=stars(p,5.,.70)+stars(p+3.,9.,.80)*.8;o.e=o.c*.32+s*vec3(1.,.95,.85)*1.5;o.r=.14;o.i=.3;}
  else if(k==2){float g=y+ (n-.5)*.9;o.c=mix(vec3(1.,.30,.27),vec3(1.,.55,.30),smoothstep(.05,.40,g));o.c=mix(o.c,vec3(1.,.56,.74),smoothstep(.36,.60,g));
   o.c=mix(o.c,vec3(.56,.50,1.),smoothstep(.62,.95,g));o.e=o.c*.13;o.r=.22;o.i=.12;}
+ else if(k==4){float d=fb(p*vec3(.9,1.4,.9)+w*1.5+vec3(0.,-uT*.16,0.));o.c=mix(vec3(.80,.30,.02),vec3(1.,.60,.06),smoothstep(.25,.55,d+y*.15));o.c=mix(o.c,vec3(1.,.88,.42),smoothstep(.52,.74,d+y*.12));float s=stars(p,5.,.62)+stars(p+3.,9.,.74)*.8;o.e=o.c*.30+s*vec3(1.,.93,.62)*1.8;o.r=.13;o.i=.12;}
  else{float a=n*1.6+y*.7+uT*.03;vec3 q=.5+.5*cos(6.283*(a+vec3(0.,.33,.67)));o.c=mix(vec3(.93,.91,.94),q,.20);o.e=o.c*.05;o.r=.17;o.i=1.;}
  return o;}
 Lk mixLook(vec3 p){Lk b=look(uB,p);if(uFront>=1.)return b;Lk a=look(uA,p);float d=distance(p,uO)/3.4+(ns(p*3.)-.5)*.16;float f=uFront*1.25-.1;
- float m=smoothstep(f+.03,f-.03,d),g=smoothstep(.09,.0,abs(d-f));a.c=mix(a.c,b.c,m);a.e=mix(a.e,b.e,m)+g*vec3(1.,.93,.8)*.9;a.r=mix(a.r,b.r,m);a.i=mix(a.i,b.i,m);return a;}`;
+ float m=smoothstep(f+.03,f-.03,d),g=smoothstep(.09,.0,abs(d-f));a.c=mix(a.c,b.c,m);a.e=mix(a.e,b.e,m)+g*vec3(1.,.74,.22)*1.3;a.r=mix(a.r,b.r,m);a.i=mix(a.i,b.i,m);return a;}`;
 
 function skin(u, opt = {}) {
   const m = new THREE.MeshPhysicalMaterial({ clearcoat: opt.matte ? .0 : 1, clearcoatRoughness: .08, iridescence: 1, iridescenceIOR: 1.6,
@@ -152,7 +153,7 @@ export class Pet {
     // 光點
     const n = this.n = 44, pg = new THREE.BufferGeometry(); this.pp = new Float32Array(n * 3); this.pv = new Float32Array(n * 3); this.pl = new Float32Array(n); pg.setAttribute('position', new THREE.BufferAttribute(this.pp, 3)); pg.setAttribute('life', new THREE.BufferAttribute(this.pl, 1));
     this.pm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 10 } }, vertexShader: `attribute float life;uniform float px;varying float l;varying float k;void main(){l=life;k=fract(position.x*7.+life*0.);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*(.4+life);}`,
-      fragmentShader: `varying float l;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float s=pow(p.x,.55)+pow(p.y,.55);float a=smoothstep(1.,.7,s)*min(1.,l*2.);if(a<.01)discard;gl_FragColor=vec4(1.,.97,.86,a);}` });
+      fragmentShader: `varying float l;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float s=pow(p.x,.55)+pow(p.y,.55);float a=smoothstep(1.,.7,s)*min(1.,l*2.);if(a<.01)discard;vec3 au=mix(vec3(.98,.66,.08),vec3(1.,.95,.70),smoothstep(.75,.15,s));gl_FragColor=vec4(au,a);}` });
     this.pts = new THREE.Points(pg, this.pm); this.pts.frustumCulled = false; this.pts.renderOrder = 6; this.scene.add(this.pts);
     this.sq = 0; this.sv = 0; this.hop = 0; this.hv = 0; this.spin = 0; this.yaw = 0; this.pit = 0; this.lx = 0; this.ly = 0; this.blink = 2 + seed; this.mood = 'idle'; this.until = 0; this.pn = 0;
   }
@@ -209,11 +210,13 @@ export class Stage {
 /* ---------- 露米：摸摸、抱著走、五種驚喜 ---------- */
 const basic = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o }), pop = t => t < 0 ? 0 : t > 1 ? 1 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 export class Lumi extends Pet {
-  constructor() { super('drop'); this.press = 0; this.hold = false; this.swing = 0; this.sw = 0; this.fx = null; this.ft = 0; this.bloom = 0; this.bloomTo = 0; }
+  constructor() { super('drop'); this.press = 0; this.hold = false; this.swing = 0; this.sw = 0; this.fx = null; this.ft = 0; this.bloom = 0; this.bloomTo = 0;
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 14, 64, 64, 64); g.addColorStop(0, 'rgba(255,196,40,.85)'); g.addColorStop(.55, 'rgba(255,190,40,.32)'); g.addColorStop(1, 'rgba(255,190,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 })); this.halo.position.set(0, -.2, -1.6); this.halo.renderOrder = -2; this.scene.add(this.halo); this.hg = 0; }
   flower(now) { if (!this.fl) { const f = this.fl = new THREE.Group(), pm = new THREE.MeshPhysicalMaterial({ color: 0xfff3f8, roughness: .35, sheen: .6, sheenColor: new THREE.Color(1, .6, .8) }), cm = new THREE.MeshPhysicalMaterial({ color: 0xffc53a, roughness: .4 }), b = geo().ball;
       for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(b, pm), a = i / 6 * 6.283; m.scale.set(.15, .105, .05); m.position.set(Math.cos(a) * .17, Math.sin(a) * .17, 0); m.rotation.z = a; f.add(m); } const c = new THREE.Mesh(b, cm); c.scale.set(.105, .105, .08); c.position.z = .03; f.add(c); f.position.set(0, .34, .16); f.rotation.x = -.12; this.sprout.add(f); f.scale.setScalar(.001); } this.bloomTo = 1; if (now) this.bloom = 1; }
   start(n, at) { this.fx = n; this.ft = 0;
-    if (n === 'star') { this.home = this.look; this.setLook(this.lastStar = this.lastStar === 1 ? 3 : 1, at); this.burst(26); }
+    if (n === 'star') { this.home = this.look; this.setLook(4, at); this.burst(26); }
     if (n === 'flower') { this.flower(); }
     if (n === 'twins' && !this.tw) this.tw = [0, 1, 2].map(i => { const k = new Pet('drop', i + 1), g = new THREE.Group(); k.setLook(i === 1 ? 0 : i === 2 ? 3 : 2); k.u.uFront.value = 1; g.add(k.root); g.visible = false; this.scene.add(g); return { k, g }; });
     if (n === 'rain' && !this.cl) { const g = this.cl = new THREE.Group(), b = geo().ball, wm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .8, sheen: 1 }); [[0, 0, .42], [-.42, -.06, .3], [.44, -.05, .32], [-.2, .18, .3], [.22, .2, .32]].forEach(([x, y, r]) => { const m = new THREE.Mesh(b, wm); m.position.set(x, y, 0); m.scale.set(r, r * .85, r * .8); g.add(m); }); this.scene.add(g);
@@ -223,6 +226,7 @@ export class Lumi extends Pet {
   stop() { if (this.fx === 'nap') { this.next = 'idle'; this.feel('happy', .9); } if (this.fx === 'star') this.setLook(this.home); this.fx = null; for (const o of [...(this.tw || []).map(t => t.g), this.cl, ...(this.dr || []), this.rb, ...(this.zs || [])]) if (o) o.visible = false; }
   update(dt, look, amp) {
     super.update(dt, look, amp); const t = this.t; this.press += ((this.hold ? 1 : 0) - this.press) * (1 - Math.exp(-dt * (this.hold ? 10 : 16)));
+    const hw = this.fx === 'star' ? 1 : this.press; this.hg += (hw - this.hg) * (1 - Math.exp(-dt * 5)); this.halo.visible = this.hg > .01; this.halo.material.opacity = this.hg * (.85 + Math.sin(t * 4) * .12); this.halo.scale.setScalar(3.7 + this.hg * .5);
     const q = this.press; this.body.scale.x *= 1 + q * .24; this.body.scale.z *= 1 + q * .16; this.body.scale.y *= 1 - q * .3; this.root.position.y -= q * .3; this.sprout.rotation.z += Math.sin(t * 11) * .16 * q; this.root.rotation.z += Math.sin(t * 6) * .05 * q;
     this.sw += (-this.swing * 90 - this.sw * 7) * dt; this.swing += this.sw * dt; this.root.rotation.z += clamp(this.swing, -.7, .7);
     this.bloom += (this.bloomTo - this.bloom) * (1 - Math.exp(-dt * 3.2)); if (this.fl) { this.fl.scale.setScalar(Math.max(.001, pop(this.bloom) * 1.15)); this.fl.rotation.z = (1 - this.bloom) * 3 + Math.sin(t * 1.4) * .12; }
