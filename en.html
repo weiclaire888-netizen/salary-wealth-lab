@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html#app", "name": "PayCalm", "alternateName": "薪安", "url": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html", "description": "PayCalm is a free pay-splitting and money check site. Tick your monthly income and spending, see where it goes and how to split next month. No sign-up, and your amounts are never uploaded.", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "image": "https://weiclaire888-netizen.github.io/salary-wealth-lab/img/share.png", "featureList": ["Money check", "Pay splitting (50/30/20, 6/3/1, 3/3/3, custom)", "Savings goals and emergency fund", "Debt payoff calculator", "Compound calculator"]}, {"@type": "FAQPage", "@id": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html#faq", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Do I need to sign up?", "acceptedAnswer": {"@type": "Answer", "text": "No. Just open it and start."}}, {"@type": "Question", "name": "Can other people see my salary?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is uploaded. It's kept only in this browser. On a borrowed or shared device, tap “Clear my records” when you finish."}}, {"@type": "Question", "name": "Does this site record my visit?", "acceptedAnswer": {"@type": "Answer", "text": "It only counts how many people came and which step they reached, using an outside counter called Abacus. The amounts and family details you enter are not sent."}}, {"@type": "Question", "name": "What if I don't remember what I spent?", "acceptedAnswer": {"@type": "Answer", "text": "That's fine. Start with rough numbers and change them later, or look at last month in your bank or card app."}}, {"@type": "Question", "name": "Do I have to follow 6 / 3 / 1?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a common starting point, not a rule. If you're far from it, the site gives you an easier split to try first."}}, {"@type": "Question", "name": "Is this investment advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions."}}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html#app", "name": "PayCalm", "alternateName": "薪安", "url": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html", "description": "PayCalm is a free pay-splitting and money check site. Tick your monthly income and spending, see where it goes and how to split next month. No sign-up, and your amounts are never uploaded.", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "image": "https://weiclaire888-netizen.github.io/salary-wealth-lab/img/share.png", "featureList": ["Money check", "Pay splitting (50/30/20, 6/3/1, 3/3/3, custom)", "Savings goals and emergency fund", "Debt payoff calculator", "Compound calculator"]}, {"@type": "FAQPage", "@id": "https://weiclaire888-netizen.github.io/salary-wealth-lab/en.html#faq", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Do I need to sign up?", "acceptedAnswer": {"@type": "Answer", "text": "No. Just open it and start."}}, {"@type": "Question", "name": "Can other people see my salary?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is uploaded. It's kept only in this browser. On a borrowed or shared device, tap “Clear my records” when you finish."}}, {"@type": "Question", "name": "Does this site record my visit?", "acceptedAnswer": {"@type": "Answer", "text": "It only counts how many people came and which step they reached, using an outside counter called Abacus. The amounts and family details you enter are not sent."}}, {"@type": "Question", "name": "What if I don't remember what I spent?", "acceptedAnswer": {"@type": "Answer", "text": "That's fine. Start with rough numbers and change them later, or look at last month in your bank or card app."}}, {"@type": "Question", "name": "Do I have to follow 6 / 3 / 1?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a common starting point, not a rule, so the site uses it as the demo. After step 1 you get a split that suits you better. You can also pick 50 / 30 / 20 or set your own."}}, {"@type": "Question", "name": "Is this investment advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions."}}]}]}</script>
   <link rel="manifest" href="manifest-en.webmanifest" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="apple-touch-icon" href="img/app-180.png" />
@@ -1060,8 +1060,12 @@
     .ba-col li { padding: 0.45rem 0; line-height: 1.5; }
     .ba-col.after li { font-weight: 700; }
     .ba-calc { background: var(--bg-panel); padding: 1.4rem; display: grid; gap: 0.8rem; }
-    .ba-calc .text-input { max-width: 260px; }
-    .ba-calc p b { color: var(--lime); font-family: var(--font-mono); font-size: 1.25rem; white-space: nowrap; }
+    @media (max-width: 350px) { .brand-mark { display: none; } .alloc-row { flex-wrap: wrap; } .alloc-right { margin-left: auto; } }
+    .ba-in { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; } .ba-in .field { flex: 1 1 200px; } .ba-in[hidden], #baRedo[hidden] { display: none; }
+    .ba-row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.8rem; align-items: baseline; color: var(--muted); } .ba-row b { font-family: var(--font-mono); }
+    .ba-row > i { grid-column: 1 / -1; display: block; height: 18px; border-radius: 99px; background: #e6ebe4; overflow: hidden; } .ba-row > i > i { display: block; height: 100%; border-radius: 99px; background: #9aa8a1; }
+    .ba-row.after { color: var(--lime); font-weight: 700; } .ba-row.after > i > i { background: var(--lime); }
+    .ba-diff { font-size: 1.35rem; font-weight: 800; line-height: 1.4; color: var(--lime); } .ba-calc p:empty { display: none; } .ba-real { background: #dcebe5; border-radius: 12px; padding: 0.7rem 0.9rem; }
     .cat-title { margin-top: 3.5rem; }
     .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
     .cats a { border: 1px solid var(--line-strong); background: var(--bg-panel); padding: 1.3rem 1.1rem; min-height: 120px; }
@@ -1351,10 +1355,19 @@
           <ul><li><img class="pic" src="img/basket.webp" alt="" width="256" height="256" loading="lazy" /><span>Split on payday</span></li><li><img class="pic" src="img/target.webp" alt="" width="256" height="256" loading="lazy" /><span>Know how much to save</span></li><li><img class="pic" src="img/calm.webp" alt="" width="256" height="256" loading="lazy" /><span>Spend without worry</span></li><li><img class="pic" src="img/flag.webp" alt="" width="256" height="256" loading="lazy" /><span>Goals in sight</span></li></ul>
         </div>
       </div>
-      <div class="ba-calc">
-        <div class="field"><label for="homeSalary">Try it with your own monthly take-home pay (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="homeSalary" min="0" /></div>
-        <p>Split first, then spend: set aside <b id="homeSave"></b> a month. In a year, that's <b id="homeYear"></b></p>
+      <div class="ba-calc" id="baCalc" aria-live="polite">
+        <h3 id="baTitle"></h3>
+        <div class="ba-in" id="baIn">
+          <div class="field"><label for="homeSalary">Monthly take-home pay (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="homeSalary" min="0" /></div>
+          <div class="field"><label for="homeNow">What you save a month now (NT$)</label><input class="text-input" type="number" inputmode="numeric" id="homeNow" min="0" value="3000" /></div>
+        </div>
+        <div class="ba-row"><span>As it is now</span><b id="baNow"></b><i><i id="baNowBar"></i></i></div>
+        <div class="ba-row after"><span>Split first</span><b id="baAfter"></b><i><i id="baAfterBar"></i></i></div>
+        <p class="ba-diff" id="baDiff"></p>
+        <p id="baGoal"></p>
+        <p class="ba-real" id="baReal"></p>
         <p class="hint" id="homeNote"></p>
+        <a class="btn-ghost" href="#check" id="baRedo">Change numbers in step 1</a>
       </div>
 
       <h2 class="cat-title">Common questions</h2>
@@ -1363,7 +1376,7 @@
         <details class="fold"><summary>Can other people see my salary?</summary><p>Nothing is uploaded. It's kept only in this browser. On a borrowed or shared device, tap “Clear my records” when you finish.</p></details>
         <details class="fold"><summary>Does this site record my visit?</summary><p>It only counts how many people came and which step they reached, using an outside counter called Abacus. The amounts and family details you enter are not sent.</p></details>
         <details class="fold"><summary>What if I don't remember what I spent?</summary><p>That's fine. Start with rough numbers and change them later, or look at last month in your bank or card app.</p></details>
-        <details class="fold"><summary>Do I have to follow 6 / 3 / 1?</summary><p>No. It's a common starting point, not a rule. If you're far from it, the site gives you an easier split to try first.</p></details>
+        <details class="fold"><summary>Do I have to follow 6 / 3 / 1?</summary><p>No. It's a common starting point, not a rule, so the site uses it as the demo. After step 1 you get a split that suits you better. You can also pick 50 / 30 / 20 or set your own.</p></details>
         <details class="fold"><summary>Is this investment advice?</summary><p>No. Results are for learning only. Investments can gain or lose, so talk to a professional before big decisions.</p></details>
       </div>
 
@@ -1482,17 +1495,17 @@
 
           <div class="panel-title" style="margin-top: 1.5rem; margin-bottom: 0.4rem;">
             <span>Choose a split</span>
-            <span id="ruleTag" class="mono" style="color:var(--gold)">50 / 30 / 20</span>
+            <span id="ruleTag" class="mono" style="color:var(--gold)">6 / 3 / 1</span>
           </div>
 
           <div class="rule-grid" id="ruleButtons">
-            <button class="rule-btn active" data-rule="503020">
-              <b>50/30/20</b>
-              <span>Needs 50, wants 30, save 20</span>
-            </button>
-            <button class="rule-btn" data-rule="631">
+            <button class="rule-btn active" data-rule="631">
               <b>6 / 3 / 1</b>
               <span>Living 60, save 30, protect 10</span>
+            </button>
+            <button class="rule-btn" data-rule="503020">
+              <b>50 / 30 / 20</b>
+              <span>Needs 50, wants 30, save 20</span>
             </button>
             <button class="rule-btn" data-rule="333">
               <b>3 / 3 / 3</b>
@@ -1506,7 +1519,7 @@
           </div>
 
           <p id="ruleExplain" style="font-size:0.875rem; color:var(--muted); margin-top:0.5rem;">
-            50% needs (rent, food, transport), 30% wants (fun, eating out, shopping), 20% saving and investing (emergency fund, monthly investing). Good if you're just starting to track money.
+            60% living costs, 30% saving and investing, 10% protection and buffer.
           </p>
 
           <div class="custom-sliders" id="customSliders">
@@ -1942,7 +1955,7 @@
         <details class="engine-card" data-kind="skill">
           <summary><img class="pic" src="img/rocket.webp" alt="" width="256" height="256" loading="lazy" /><span><span class="risk-badge">Invest in yourself · earn more</span><h3>Growing your skills and career income</h3></span></summary>
           <p>
-              With only NT$ 10,000 invested, even a great return is a few hundred a year. Spending part of your pay on skills that raise your income can help most early on.
+              With only NT$ 10,000 invested, even an 8% return is only 800 a year. Spending part of your pay on skills that raise your income can help most early on.
             </p>
           <div class="engine-meta">
               <strong>Key point: </strong>Growth depends on amount × return × time. Raising how much you can put in each month makes everything after it easier.
@@ -1988,7 +2001,7 @@
         <div class="step-card"><img class="pic" src="img/bag.webp" alt="" width="256" height="256" loading="lazy" />
           <span class="tag">First · on payday</span>
           <h3>Save first, then spend (separate accounts)</h3>
-          <p>Set up automatic transfers so savings and fixed bills leave your account the day after payday. Whatever is left is what you can really spend this month.</p>
+          <p>Set up automatic transfers so savings and fixed bills leave your account on payday. Whatever is left is what you can really spend this month.</p>
         </div>
         <div class="step-card"><img class="pic" src="img/ring.webp" alt="" width="256" height="256" loading="lazy" />
           <span class="tag">Second · safety net</span>
@@ -2011,7 +2024,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.30.1140</p></footer>
+      <p class="ver">Version 2026.12.30.2215</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -2026,7 +2039,7 @@
 
   <script>
     (() => {
-      const fmt = (n) => "NT$ " + Math.round(n).toLocaleString("en-US");
+      const fmt = (n) => "NT$\u00a0" + Math.round(n).toLocaleString("en-US");
       const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const fmtShort = (n) => {
         if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
@@ -2052,14 +2065,14 @@
           pct: [50, 30, 20],
           names: ["Needs", "Wants", "Saving and investing"],
           hints: ["Rent, utilities, meals, commute, phone", "Eating out, subscriptions, fun, shopping, travel", "Emergency fund, monthly ETF investing"],
-          explain: "50% needs, 30% wants, 20% saving and investing. A classic that's easy to follow, and good if you're new to splitting your pay."
+          explain: "50% needs, 30% wants, 20% saving and investing. It saves a smaller share, so it's good if you're new to splitting your pay."
         },
         "631": {
           label: "6 / 3 / 1",
           pct: [60, 10, 30],
           names: ["Living costs", "Protection / buffer", "Saving and investing"],
           hints: ["Everyday food, housing, transport and basic fun", "Medical cover and yearly one-off costs", "Lock in 30% of your pay for the long term"],
-          explain: "Popular with salaried workers in Taiwan: 60% living costs, 30% saving and investing, 10% protection and buffer. Savings build up quickly."
+          explain: "60% living costs, 30% saving and investing, 10% protection and buffer. A common starting point. If it feels tight, pick 50 / 30 / 20 or set your own."
         },
         "333": {
           label: "3 / 3 / 3",
@@ -2086,10 +2099,10 @@
 
       const state = {
         salary: 40000,
-        rule: "503020",
-        pct: [50, 30, 20],
+        rule: "631",
+        pct: [60, 10, 30],
         expenses: [],
-        dcaMonthly: 8000,
+        dcaMonthly: 12000,
         dcaInit: 0,
         dcaYears: 15,
         dcaRate: 6,
@@ -2153,6 +2166,7 @@
         ctx.fillText(`Saving ${invPct}%`, cx, cy + 56);
       }
 
+      let ready = false; // true once saved answers are back in place
       function updateAllocation() {
         const s = Math.max(0, Number(salaryInput.value) || 0);
         state.salary = s;
@@ -2209,6 +2223,7 @@
           slider.value = Math.min(Number(slider.max), Math.max(Number(slider.min), state.dcaMonthly));
         }
         updateCompound();
+        if (ready) renderNext();
       }
 
       salaryInput.addEventListener("input", () => {
@@ -2673,7 +2688,7 @@
         const i = rate / 1200, g = Math.pow(1 + i, n);
         return start * g + (i ? pay * ((g - 1) / i) : pay * n);
       };
-      const TOOL_FIELDS = ["goalName", "goalAmt", "goalMonths", "goalSaved", "goalRate", "fundNeed", "fundSaved", "fundPay", "fundMonths", "trackAmt", "lateYears", "lateDelay", "debtAmt", "debtRate", "debtPay"];
+      const TOOL_FIELDS = ["goalName", "goalAmt", "goalMonths", "goalSaved", "goalRate", "fundNeed", "fundSaved", "fundPay", "fundMonths", "trackAmt", "lateYears", "lateDelay", "debtAmt", "debtRate", "debtPay", "homeNow"];
 
       // Fields that follow the salary plan until the person types their own number
       function follow(id, value) { if (!(id in state.tools)) $(id).value = Math.round(value); }
@@ -3019,11 +3034,15 @@
         const ok = a.inc > 0 && !a.gap && a.life > 0;
         document.querySelector('[data-rule="mine"]').hidden = !ok;
         if (!ok) return;
-        const life = Math.round((a.lifeTo / a.inc) * 100), safe = Math.round((a.safeTo / a.inc) * 100);
-        RULES.mine.pct = [(a.lifeTo / a.inc) * 100, (a.safeTo / a.inc) * 100, ((a.inc - a.lifeTo - a.safeTo) / a.inc) * 100];
+        const lifePc = ((a.lifeTo + a.spare) / a.inc) * 100, safePc = (a.safeTo / a.inc) * 100, life = Math.round(lifePc), safe = Math.round(safePc);
+        RULES.mine.pct = [lifePc, safePc, (a.growTo / a.inc) * 100];
+        RULES.mine.explain = a.growTo > a.inc * 0.31 ? "Worked out from the income and spending you entered in step 1. You save more than 6 / 3 / 1, so just keep it up." : life > 61 ? "Worked out from the income and spending you entered in step 1, so it's easier to stick to. After a month, move slowly towards 6 / 3 / 1." : "Worked out from the income and spending you entered in step 1.";
         RULES.mine.label = `${life} / ${100 - life - safe} / ${safe}`;
         if (state.rule === "mine" && !demo) { state.pct = [...RULES.mine.pct]; updateAllocation(); }
       }
+
+      // 6 / 3 / 1 when the advice matches it, otherwise the advice itself
+      const bestRule = (a) => (a.gap || !a.life || RULES.mine.pct.every((p, i) => Math.abs(p - RULES["631"].pct[i]) <= 1) ? "631" : "mine");
 
       function renderCheck() {
         const a = analyse(), out = a.life + a.grow + a.safe, plan = budgetNow();
@@ -3077,6 +3096,9 @@
           : a.gap ? `You've trimmed all you can and you're still ${fmt(a.gap)} short. Look at fixed costs or income.`
           : spent > a.inc ? `Split it like this and you stop overspending, with ${fmt(a.growTo)} left to save.`
           : a.growTo > a.grow + 1 ? `Your monthly savings can go from ${fmt(a.grow)} to ${fmt(a.growTo)}.`
+          : a.left < -1 ? `You're saving more than you have left. Save ${fmt(a.growTo)} a month instead and you break even.`
+          : a.growTo < a.inc * 0.1 ? "Fixed costs take most of your income, so saving is hard right now. Look at fixed costs or income."
+          : a.lifeTo > a.inc * 0.61 ? `Keep saving ${fmt(a.growTo)} a month for now. To save more, look at fixed costs or income.`
           : "Your split already works well. Just keep going.";
         const fam = people(), has = (w) => fam.some((p) => p.w === w);
         $("famNote").hidden = !(fam.length > 1 && a.life > 0);
@@ -3085,6 +3107,8 @@
         if (a.cuts.length) tips.push(`Start with ${a.cuts.slice(0, 3).map(([id]) => NAME[id]).join(" and ")}: ${fmt(a.cuts.reduce((s, c) => s + c[1], 0))} less in total.` + (a.deep ? " Halve these for a few months, then ease up once you break even." : ""));
         if (a.gap && fixed) tips.push(`Then look at your biggest fixed costs: ${fixed}. Could you switch to something cheaper, share, or ask the bank for a lower monthly payment?`);
         if (a.gap) tips.push(`Or earn ${fmt(a.gap)} more a month, for example with overtime or part-time work. Stop overspending first, then start saving.`);
+        if (!a.gap && a.growTo < a.inc * 0.1 && fixed && out) tips.push(`Your biggest fixed costs: ${fixed}. Could you switch to something cheaper, share, or ask the bank for a lower monthly payment?`);
+        if (!a.gap && a.growTo > 1 && a.growTo < a.grow - 1) tips.push(`Bring saving and investing down from ${fmt(a.grow)} to ${fmt(a.growTo)} for now. Raise it again when you earn more or spend less.`);
         if (a.growTo > a.grow + 1) tips.push(`On payday, move ${fmt(a.growTo)} to another account first. Spend only what's left.`);
         if (amt(a.ex, "loan") && !a.gap) tips.push("If you have card or other high-interest debt, put the savings towards it first. Invest once it's cleared.");
         if (a.inc > 0 && uneven > a.inc * 0.2) tips.push(`About ${Math.round((uneven / a.inc) * 100)}% of your income doesn't arrive every month (bonuses, dividends). Try to cover fixed costs with regular income only, and save these when they come in.`);
@@ -3173,20 +3197,27 @@
         salarySlider.value = salaryInput.value;
         state.linked = true;
         const a = analyse();
-        document.querySelector(`[data-rule="${!a.gap && a.lifeTo > a.inc * 0.61 ? "mine" : "631"}"]`).click();
+        document.querySelector(`[data-rule="${bestRule(a)}"]`).click();
         location.hash = "allocator";
       });
       $("habitClear").addEventListener("click", (e) => {
         if (e.target.dataset.sure) {
-          habit = blank(); log = {}; state.tools = {};
+          habit = blank(); log = {};
+          TOOL_FIELDS.forEach((k) => { $(k).value = $(k).defaultValue; });
+          ["salaryInput", "salarySlider", "dcaInit", "dcaYears", "dcaRate", "inflation"].forEach((k) => { $(k).value = $(k).defaultValue; });
+          Object.assign(state, { salary: 40000, pct: [...RULES["631"].pct], expenses: [], dcaInit: 0, dcaYears: 15, dcaRate: 6, sync: true, inflation: 2, tool: "", tools: {}, picked: false, linked: undefined });
+          $("syncToggle").checked = true;
+          document.querySelectorAll("[data-rate]").forEach((c) => c.classList.toggle("active", c.dataset.rate === "6"));
+          document.querySelector('[data-rule="631"]').click();
+          renderTool();
           try { localStorage.removeItem(HABIT_KEY); localStorage.removeItem(LOG_KEY); } catch {}
           delete e.target.dataset.sure;
           e.target.textContent = "Clear my records";
           drawCheck(); setStep(1);
-          return showToast("Your check, habits and savings log are cleared");
+          return showToast("Everything you entered is cleared");
         }
         e.target.dataset.sure = 1;
-        e.target.textContent = "Clear everything? Your check and savings log will be deleted. Tap again to confirm.";
+        e.target.textContent = "Clear everything? Your pay, plan and savings log will be deleted. Tap again to confirm.";
       });
       function drawCheck() { drawList("inc"); drawList("exp"); drawFam(); renderHabitNote(); renderCheck(); }
 
@@ -3199,13 +3230,34 @@
       sortByUse(engines, "learn-", "kind");
       engines.querySelectorAll("details").forEach((d) => d.querySelector("summary").addEventListener("click", () => { if (!d.open) bump("learn-" + d.dataset.kind); }));
 
+      // Months until a goal is reached; 0 when it never is
+      const monthsTo = (pay) => {
+        const goal = num("goalAmt"), saved = num("goalSaved"), rate = num("goalRate", 0, 20);
+        let m = 0;
+        if (pay > 0) while (m < 1200 && fv(saved, pay, rate, m) < goal) m++;
+        return pay > 0 && m < 1200 ? m : 0;
+      };
+      // Before and after: the person's own check when there is one, otherwise the two amounts typed here
       function renderHome() {
-        const s = state.salary, y = share(2), sum = state.pct[0] + state.pct[1] + state.pct[2] || 100;
-        if (document.activeElement !== $("homeSalary")) $("homeSalary").value = s;
-        $("homeSave").textContent = fmt(y);
-        $("homeYear").textContent = fmt(y * 12);
-        $("homeNote").textContent = `Based on a ${RULES[state.rule].label} split that keeps ${Math.round((state.pct[2] / sum) * 100)}%, without interest. What you really save depends on sticking to it.`;
+        const a = analyse(), own = !demo && a.inc > 0 && a.life + a.safe > 0, sum = state.pct[0] + state.pct[1] + state.pct[2] || 100;
+        const rest = a.inc - a.life - a.safe, now = own ? (rest < 0 ? rest : Math.min(a.grow, rest)) : num("homeNow"), after = own ? a.growTo : share(2);
+        const yr = (v) => `${fmt(v * 12)} a year`, top = Math.max(now, after, 1);
+        if (document.activeElement !== $("homeSalary")) $("homeSalary").value = state.salary;
+        $("baIn").hidden = own; $("baRedo").hidden = !own;
+        $("baTitle").textContent = own ? "Your before and after" : "What would change for you?";
+        $("baNow").textContent = now < 0 ? `${fmt(-now)} short a month` : now < 1 ? "Nothing saved" : yr(now);
+        $("baAfter").textContent = own && a.gap ? `${fmt(a.gap)} short a month` : after < 1 ? "Nothing saved" : yr(after);
+        $("baNowBar").style.width = (Math.max(0, now) / top) * 100 + "%";
+        $("baAfterBar").style.width = (after / top) * 100 + "%";
+        $("baDiff").textContent = own && a.gap ? (-now - a.gap >= 1 ? `Monthly shortfall goes from ${fmt(-now)} to ${fmt(a.gap)}` : "Work on fixed costs or income first, so there is something to save") : own && now >= 0 && a.left < -1 ? `You're saving more than you have left. Save ${fmt(a.growTo)} a month instead and you break even.` : now < 0 ? (after < 1 ? "No more overspending. You break even" : `No more overspending, and ${fmt(after)} saved a month`) : after - now >= 1 ? `${fmt((after - now) * 12)} more saved in a year` : after < 1 ? "Work on fixed costs or income first, so there is something to save" : "You already save well. Just keep going";
+        const goal = num("goalAmt"), name = $("goalName").value.trim() || "Your goal", was = monthsTo(now), is = monthsTo(after);
+        $("baGoal").textContent = goal > num("goalSaved") && after - now >= 1 && is ? `${name}, ${fmt(goal)}: ${was ? `${span(was)} as it is now` : "out of reach now"}, ${is ? `${span(is)} after.` : "and still needs changes first."}` : "";
+        // Only a month the person really saved counts as a real change
+        const m = past().pop(), before = m ? total(habit.months[m].exp, ids("grow")) : 0, d = Math.round(a.grow - before), now0 = new Date();
+        $("baReal").textContent = !own ? "" : m ? `Your real change: ${MON[+m.slice(5) - 1]} ${fmt(before)} saved a month, now ${fmt(a.grow)}` + (d > 0 ? `, up ${fmt(d)}.` : d < 0 ? `, down ${fmt(-d)}.` : ", the same.") : habit.months[THIS_MONTH] ? "" : `Save your ${MON[now0.getMonth()]} record in the step 1 result, and next month your real change shows up here.`;
+        $("homeNote").textContent = own ? "Based on your step 1 numbers and the advice in the step 1 result, without interest. What you really save depends on sticking to it." : `Based on a ${RULES[state.rule].label} split that keeps ${Math.round((state.pct[2] / sum) * 100)}%, without interest. After step 1, this changes to a split that suits you.`;
       }
+      $("homeNow").addEventListener("input", renderHome);
       $("homeSalary").addEventListener("input", () => { salaryInput.value = $("homeSalary").value; salarySlider.value = salaryInput.value; updateAllocation(); });
 
       /* ==========================================================
@@ -3243,7 +3295,7 @@
         $("carryBack").hidden = same;
       }
       $("carryBack").addEventListener("click", () => { state.linked = true; linkIncome(); renderCarry(); });
-      $("ruleButtons").addEventListener("click", (e) => { if (e.isTrusted) state.picked = true; });
+      $("ruleButtons").addEventListener("click", (e) => { if (e.isTrusted) { state.picked = true; renderNext(); } });
       const unlink = () => { state.linked = false; renderCarry(); };
       ["salaryInput", "salarySlider", "homeSalary"].forEach((id) => $(id).addEventListener("input", unlink));
       $("salaryPresets").addEventListener("click", unlink);
@@ -3266,16 +3318,19 @@
         return rows;
       }
       // Spending is typed once, in step 1; here it is only compared with the chosen split
+      // 50/30/20, 3/3/3 and custom keep fun and insurance outside the first share, so compare both shares there
+      const wideCap = () => !["631", "mine"].includes(state.rule);
+      const lifeCap = () => share(0) + (wideCap() ? share(1) : 0);
       function renderSpend() {
-        const a = analyse(), box = $("spendView"), have = share(0), left = have - a.life;
+        const a = analyse(), box = $("spendView"), wide = wideCap(), spent = a.life + (wide ? a.safe : 0), have = lifeCap(), left = have - spent;
         if (!a.life) { box.innerHTML = `<h3>What is left at month end?</h3><p>Tick your spending in step 1 and this is worked out for you.</p><a class="btn-ghost" href="#check">Fill in spending</a>`; return; }
-        const rows = ids("life").filter((id) => amt(a.ex, id)).sort((x, y) => amt(a.ex, y) - amt(a.ex, x));
-        box.innerHTML = `<h3>What is left at month end?</h3><p>This uses the spending from step 1. No need to type it again.</p><ul>${rows.map((id) => `<li>${pic(PIC.exp[id])}<span>${NAME[id]}</span><b>${fmt(amt(a.ex, id))}</b></li>`).join("")}</ul><p class="sum${left < 0 ? " bad" : ""}">${left < 0 ? `Living costs ${fmt(a.life)}, which is ${fmt(-left)} over the ${fmt(have)} in this split` : `Living costs ${fmt(a.life)}, within ${fmt(have)}, with ${fmt(left)} left`}</p><a class="btn-ghost" href="#check">Change spending in step 1</a>`;
+        const rows = [...ids("life"), ...(wide ? ids("safe") : [])].filter((id) => amt(a.ex, id)).sort((x, y) => amt(a.ex, y) - amt(a.ex, x));
+        box.innerHTML = `<h3>What is left at month end?</h3><p>This uses the spending from step 1. No need to type it again.</p><ul>${rows.map((id) => `<li>${pic(PIC.exp[id])}<span>${NAME[id]}</span><b>${fmt(amt(a.ex, id))}</b></li>`).join("")}</ul><p class="sum${left < 0 ? " bad" : ""}">${left < 0 ? `${wide ? "Living and protection cost" : "Living costs"} ${fmt(spent)}, which is ${fmt(-left)} over the ${fmt(have)} in this split` : `${wide ? "Living and protection cost" : "Living costs"} ${fmt(spent)}, within ${fmt(have)}, with ${fmt(left)} left`}</p><a class="btn-ghost" href="#check">Change spending in step 1</a>`;
       }
       function renderNext() {
         renderSpend();
         // Remember the chosen split and goal for the next visit
-        if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools }; keep(); }
+        if (!demo) { habit.plan = { rule: state.rule, pct: state.pct, tools: state.tools, own: !!state.picked }; keep(); }
         const short = analyse().gap;
         $("nextSplit").textContent = short ? `This is the target for after you break even. You're ${fmt(short)} short each month right now, so close that gap first.` : `You set aside ${fmt(share(2))} a month first. What is it for?`;
         const g = goalPlan();
@@ -3290,7 +3345,8 @@
         const a = analyse(), adv = [];
         a.cuts.slice(0, 3).forEach(([id, c]) => adv.push(`${NAME[id]}: budget ${fmt(amt(a.ex, id) - c)}, ${fmt(c)} less than now.`));
         if (a.gap) adv.push(`After trimming you're still ${fmt(a.gap)} short each month. Work on fixed costs or income first, and save once you break even.`);
-        else if (a.life > 0 && a.lifeTo > share(0) + 1) adv.push(`To bring living costs down to ${fmt(share(0))}, you'd need to cut another ${fmt(a.lifeTo - share(0))} beyond these. If that's too much, go back to step 2 and pick “From my check”.`);
+        const lifeWant = a.lifeTo + (wideCap() ? a.safe : 0) - lifeCap();
+        if (!a.gap && a.life > 0 && lifeWant > 1) adv.push(`To bring ${wideCap() ? "living and protection" : "living costs"} down to ${fmt(lifeCap())}, you'd need to cut another ${fmt(lifeWant)} beyond these. If that's too much, go back to step 2 and pick “From my check”.`);
         $("planAdvice").hidden = !adv.length;
         $("planAdviceList").innerHTML = adv.map((t) => `<li>${t}</li>`).join("");
         $("planFrom").textContent = analyse().inc > 0 ? "Put together from the numbers you entered." : "You haven't done step 1 yet, so this uses a monthly pay of " + fmt(state.salary) + " as a demo. Do the check and it changes to your numbers.";
@@ -3307,6 +3363,8 @@
         const p = habit.plan;
         if (p.rule === "mine" && document.querySelector('[data-rule="mine"]').hidden) p.rule = "631";
         if (!RULES[p.rule] || !Array.isArray(p.pct) || p.pct.length !== 3) return;
+        if (p.rule === "503020" && !p.own && !habit.n["done-allocator"]) { p.rule = "631"; p.pct = [...RULES["631"].pct]; }
+        state.picked = !!p.own;
         state.tools = { ...(p.tools || {}) };
         TOOL_FIELDS.forEach((k) => { if (k in state.tools) $(k).value = state.tools[k]; });
         state.pct = p.pct.map((x) => Math.max(0, Number(x) || 0));
@@ -3336,7 +3394,7 @@
         if (name === "allocator") {
           // Start from the advice unless the person has already picked a split
           const a = analyse();
-          if (!state.picked && !habit.n["done-allocator"] && a.life > 0 && !a.gap && a.lifeTo > a.inc * 0.61) document.querySelector('[data-rule="mine"]').click();
+          if (!state.picked && !habit.n["done-allocator"] && a.life > 0 && !a.gap) document.querySelector(`[data-rule="${bestRule(a)}"]`).click();
           renderCarry();
         }
         renderNext();
@@ -3359,6 +3417,7 @@
       try {
         const d = JSON.parse(sessionStorage.getItem(KEY));
         if (d && RULES[d.rule] && Array.isArray(d.pct) && Array.isArray(d.expenses)) {
+          if (d.rule === "503020" && !d.picked && !habit.n["done-allocator"]) d.rule = "631";
           Object.assign(state, d);
           salaryInput.value = d.salary;
           salarySlider.value = d.salary;
@@ -3386,6 +3445,7 @@
         }
       } catch {}
       openPage(true);
+      ready = true;
     })();
   </script>
   <script>
@@ -3510,7 +3570,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.1140";
+      const V = "2026.12.30.2215";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
