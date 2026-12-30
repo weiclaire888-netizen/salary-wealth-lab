@@ -2011,7 +2011,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.29.2202</p></footer>
+      <p class="ver">Version 2026.12.30.1130</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3398,7 +3398,7 @@
       const rnd = (a, b) => a + Math.random() * (b - a);
       const make = (any) => {
         const near = Math.random(), coin = Math.random() < 0.4, w = coin ? rnd(7, 13) : 40 + near * 34;
-        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 9 + near * 15, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
+        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 70 + near * 100, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
       };
       const size = () => {
         const d = Math.min(devicePixelRatio || 1, 2);
@@ -3506,7 +3506,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2202";
+      const V = "2026.12.30.1130";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();

@@ -2008,7 +2008,7 @@
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.29.2202</p></footer>
+      <p class="ver">版本 2026.12.30.1130</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3394,7 +3394,7 @@
       const rnd = (a, b) => a + Math.random() * (b - a);
       const make = (any) => {
         const near = Math.random(), coin = Math.random() < 0.4, w = coin ? rnd(7, 13) : 40 + near * 34;
-        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 9 + near * 15, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
+        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 70 + near * 100, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
       };
       const size = () => {
         const d = Math.min(devicePixelRatio || 1, 2);
@@ -3502,7 +3502,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.29.2202";
+      const V = "2026.12.30.1130";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
