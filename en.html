@@ -2011,7 +2011,7 @@
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.30.1130</p></footer>
+      <p class="ver">Version 2026.12.30.1140</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3390,45 +3390,49 @@
   </script>
   <script>
     (() => {
-      // Soft floating notes and coins behind the headline
+      // Notes and coins spraying up from the bottom, big burst first, then a lighter stream
       const cv = document.getElementById("floatCanvas"), btn = document.getElementById("floatBtn"), g = cv.getContext("2d");
       const PAUSE = "Pause animation", PLAY = "Play animation";
-      let on = !matchMedia("(prefers-reduced-motion: reduce)").matches, W = 0, H = 0, raf = 0, last = 0, things = [];
+      let on = !matchMedia("(prefers-reduced-motion: reduce)").matches, W = 0, H = 0, raf = 0, last = 0, things = [], age = 0, due = 0;
       try { const v = localStorage.getItem("paycalm-float"); if (v) on = v === "1"; } catch {}
+      const cash = new Image(); cash.onload = () => { if (!on && W) draw(); }; cash.src = "img/cash.webp";
       const rnd = (a, b) => a + Math.random() * (b - a);
-      const make = (any) => {
-        const near = Math.random(), coin = Math.random() < 0.4, w = coin ? rnd(7, 13) : 40 + near * 34;
-        return { coin, w, x: rnd(0, W), y: any ? rnd(0, H) : H + w, v: 70 + near * 100, a: 0.13 + near * 0.17, r: rnd(-0.35, 0.35), p: rnd(0, 6.28), gold: coin || Math.random() < 0.3 };
+      const make = () => {
+        const G = H * 1.5, coin = Math.random() < 0.55, big = Math.max(0.8, Math.min(1.25, W / 480));
+        return { coin, G, w: (coin ? rnd(9, 15) : rnd(38, 66)) * big, x: W / 2 + rnd(-0.12, 0.12) * Math.min(W, 700), y: H + 40, vx: rnd(-0.5, 0.5) * Math.min(W, 1100) * 0.9, vy: -Math.sqrt(2 * G * H * rnd(0.55, 1.15)), r: rnd(0, 6.28), s: rnd(-4, 4) };
+      };
+      const move = (dt) => {
+        age += dt; due += dt * (age < 4 ? 26 : 10);
+        while (due >= 1) { due--; if (things.length < 90) things.push(make()); }
+        things.forEach((o) => { o.vy += o.G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.r += o.s * dt; });
+        things = things.filter((o) => o.y < H + 80 || o.vy < 0);
       };
       const size = () => {
         const d = Math.min(devicePixelRatio || 1, 2);
         if (!cv.clientWidth || (W === cv.clientWidth && H === cv.clientHeight)) return;
         W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-        things = Array.from({ length: Math.round(Math.max(12, Math.min(30, W / 36))) }, () => make(true));
+        if (!on && !things.length) { for (let i = 0; i < 40; i++) move(0.03); age = 9; }
       };
-      const draw = (t) => {
+      const draw = () => {
         g.clearRect(0, 0, W, H);
         things.forEach((o) => {
-          const c = o.gold ? "168, 118, 40" : "31, 90, 75", sway = Math.sin(t / 1900 + o.p);
-          g.save(); g.translate(o.x + sway * 9, o.y); g.rotate(o.r + sway * 0.1);
-          g.strokeStyle = `rgba(${c}, ${o.a})`; g.fillStyle = `rgba(${c}, ${o.a * 0.35})`; g.lineWidth = 1.4;
-          g.beginPath();
-          if (o.coin) { g.arc(0, 0, o.w, 0, 6.3); g.fill(); g.stroke(); }
-          else {
-            const h = o.w * 0.5; g.roundRect(-o.w / 2, -h / 2, o.w, h, 4); g.fill(); g.stroke();
-            g.beginPath(); g.arc(0, 0, h * 0.27, 0, 6.3); g.stroke();
-          }
-          g.fillStyle = `rgba(${c}, ${Math.min(0.5, o.a * 1.5)})`; g.font = `700 ${o.coin ? o.w * 1.1 : o.w * 0.2}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 0, 1);
+          // Bright everywhere for the opening burst, then faint behind the words
+          const side = Math.min(1, Math.max(0, (Math.abs(o.x - W / 2) - 300) / 120)), low = Math.min(1, Math.max(0, (o.y - H * 0.66) / (H * 0.16))), open = Math.min(1, Math.max(0, (5 - age) / 1.5));
+          g.save(); g.globalAlpha = 0.26 + 0.69 * Math.max(side, low, open); g.translate(o.x, o.y); g.rotate(o.r * (o.coin ? 0.2 : 1));
+          if (o.coin) {
+            g.scale(Math.max(0.25, Math.abs(Math.cos(o.r * 1.6))), 1); g.beginPath(); g.arc(0, 0, o.w, 0, 6.3);
+            g.fillStyle = "#e0ac3f"; g.fill(); g.lineWidth = o.w * 0.17; g.strokeStyle = "#a87628"; g.stroke();
+            g.fillStyle = "#7d5516"; g.font = `900 ${o.w * 1.15}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 0, 1);
+          } else if (cash.complete && cash.naturalWidth) g.drawImage(cash, -o.w / 2, -o.w / 2, o.w, o.w);
           g.restore();
         });
       };
       const step = (t) => {
         raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-        things.forEach((o, i) => { o.y -= o.v * dt; if (o.y < -o.w) things[i] = make(false); });
-        draw(t); run();
+        move(dt); draw(); run();
       };
       const run = () => { if (!raf && on && !document.hidden && cv.offsetParent && scrollY < H) raf = requestAnimationFrame(step); };
-      const show = () => { size(); btn.textContent = on ? "❚❚" : "▶"; btn.setAttribute("aria-label", on ? PAUSE : PLAY); btn.title = on ? PAUSE : PLAY; if (W) draw(last); run(); };
+      const show = () => { size(); btn.textContent = on ? "❚❚" : "▶"; btn.setAttribute("aria-label", on ? PAUSE : PLAY); btn.title = on ? PAUSE : PLAY; if (W) draw(); run(); };
       btn.addEventListener("click", () => { on = !on; try { localStorage.setItem("paycalm-float", on ? "1" : "0"); } catch {} show(); });
       ["resize", "hashchange", "scroll"].forEach((n) => addEventListener(n, () => { size(); run(); }, { passive: true })); document.addEventListener("visibilitychange", run);
       show();
@@ -3506,7 +3510,7 @@
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.1130";
+      const V = "2026.12.30.1140";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
