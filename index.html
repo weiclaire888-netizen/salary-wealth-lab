@@ -1290,7 +1290,7 @@
   </style>
 <script>
 // 露米（試用中）：網址加 ?lumi=1 才會出現，?lumi=0 關閉
-try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=9').catch(()=>{}),1800))}catch(e){}
+try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=10').catch(()=>{}),1800))}catch(e){}
 </script>
 </head>
 <body>
@@ -2026,7 +2026,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.30.2230</p></footer>
+      <p class="ver">版本 2026.12.31.0015</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -3571,7 +3571,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.2230";
+      const V = "2026.12.31.0015";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();

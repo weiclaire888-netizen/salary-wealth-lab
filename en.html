@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="google" content="notranslate" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PayCalm — sort your pay, settle your mind</title>
@@ -1293,7 +1294,7 @@
   </style>
 <script>
 // 露米（試用中）：網址加 ?lumi=1 才會出現，?lumi=0 關閉
-try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=9').catch(()=>{}),1800))}catch(e){}
+try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.setItem('lumi',q);if(localStorage.getItem('lumi')>0)addEventListener('load',()=>setTimeout(()=>import('./lumi.js?v=10').catch(()=>{}),1800))}catch(e){}
 </script>
 </head>
 <body>
@@ -2029,7 +2030,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
       <footer>
         <div>PayCalm — a general money-learning and calculator site (runs entirely in your browser, and what you enter is never uploaded)</div>
         <div>Disclaimer: content and results are for learning only. They are not investment advice or a promise of returns.</div>
-      <p class="ver">Version 2026.12.30.2230</p></footer>
+      <p class="ver">Version 2026.12.31.0015</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="Page sections">
@@ -3575,7 +3576,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.30.2230";
+      const V = "2026.12.31.0015";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
