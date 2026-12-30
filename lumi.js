@@ -1,7 +1,9 @@
 // 露米 Lumi：點牠，牠用一兩句話說明目前的畫面。內容依畫面上的資料產生，不會傳出任何東西。
 // 開關：網址加 ?lumi=1 打開、?lumi=2 試玩（驚喜輪流出現）、?lumi=0 關閉（只影響這支手機）。
 // 點一下：說明畫面。長按：摸摸，摸到光圈轉滿有驚喜。按住拖動：抱著走。
-import { Stage, Lumi } from './lumi-pet.js?v=6';
+// 等頁面閒下來才開始，而且一小段一小段做，不讓頁面卡住
+const pause = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 30));
+await pause(); const { Stage, Lumi, prepare } = await import('./lumi-pet.js?v=11'); await pause();
 const mind = window.RH ? await import('./lumi-mind.js?v=1') : null; // 復健海島才有題目記憶
 const $ = s => document.querySelector(s), tx = s => ($(s)?.innerText || '').trim(), num = s => { const m = tx(s).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; }, nt = n => 'NT$\u00a0' + Math.round(n).toLocaleString();
 const island = !!$('#sheet') && !!$('#tags'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -53,9 +55,10 @@ const css = document.createElement('style'); css.textContent = `
 #lumiSay{position:fixed;z-index:${island ? 7 : 91};width:max-content;max-width:min(300px,calc(100vw - 28px));padding:13px 17px;border-radius:20px;background:#17332d;color:#fff;font:500 16px/1.6 "Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 8px 26px #0b2f3640;white-space:pre-line;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transition:.22s;max-height:42vh;overflow:auto}
 #lumiSay.on{opacity:1;visibility:visible;transform:none}#lumiSay b{display:block;font-size:18px;font-weight:700}#lumiSay .bk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:11px 0 1px;text-align:center;font-size:13px;line-height:1.3}#lumiSay .bk i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 3px;border-radius:14px;background:#ffffff1c;font-style:normal;font-size:18px;font-weight:700;color:#ffffff80}#lumiSay .bk .lmg i{background:#ffd9c9;color:#8a3350}#lumiSay .bk .lmg.nw i{animation:lmp .6s cubic-bezier(.2,1.8,.4,1)}@keyframes lmp{0%{transform:scale(.2)}}#lumiSay .bk svg{width:26px;height:26px}#lumiSay button{display:block;min-height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;color:#ffcdb8;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#lumiSay button.lmgo{width:100%;margin:10px 0 2px;padding:0 14px;border-radius:13px;background:#ffd98a;color:#17332d;text-decoration:none}
 @media(prefers-reduced-motion:reduce){#lumiSay .bk i{animation:none!important}}@media print{#lumi,#lumiSay{display:none}}`; document.head.append(css);
-const b = document.createElement('button'), cv = document.createElement('canvas'), say = document.createElement('div'), Z = site.size; b.id = 'lumi'; b.type = 'button'; b.setAttribute('aria-label', '露米，點一下說明這個畫面'); say.id = 'lumiSay'; say.setAttribute('role', 'status'); b.style.width = b.style.height = Z + 'px'; const ring = document.createElement('span'); b.append(ring, cv); document.body.append(b, say);
+const b = document.createElement('button'), cv = document.createElement('canvas'), say = document.createElement('div'), Z = site.size; b.id = 'lumi'; b.type = 'button'; b.setAttribute('aria-label', '露米，點一下說明這個畫面'); say.id = 'lumiSay'; say.setAttribute('role', 'status'); b.style.width = b.style.height = Z + 'px'; const ring = document.createElement('span'); b.append(ring, cv); cv.style.display = 'none'; document.body.append(b, say);
 const now = () => performance.now() / 1000; let wake = now() + 3, pos = null, tuck = 0, scrolled = -9, under = false, ptr = null, open = false, sy = 0;
 let stage; try { stage = new Stage(cv, Z); } catch (e) { b.remove(); say.remove(); throw e; } // 裝置不支援 3D 就完全不出現
+await pause(); stage.light(); await pause(); await prepare(pause);
 const pet = stage.add(new Lumi()); pet.shadow.visible = !island || innerWidth >= 900;
 const fit = k => { stage.zoom(k); cv.style.width = cv.style.height = Z * k + 'px'; }; fit(1);
 function hide() { if (!open) return; open = false; say.classList.remove('on'); pet.next = 'idle'; pet.feel('idle'); }
@@ -104,8 +107,8 @@ function look() { const p = site.spot(); if (!p || p.side === 'none') return und
 setInterval(() => { if (!document.hidden && now() - scrolled > .25) look(); }, 500);
 
 /* ---------- 只在需要時畫：平常每秒 20 格，有動作才 60 格 ---------- */
-let last = 0, slow = 0, n = 0, gap = calm ? 200 : island ? 66 : 50; window.__lumi = { frames: 0, ms: 0, pet, surprise };
-function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; const T = now(), p = site.spot(); b.classList.toggle('on', !!p); if (!p) { if (open) hide(); if (pet.fx) pet.stop(); pos = null; return; }
+let sp = null, spT = 0, last = 0, slow = 0, n = 0, gap = calm ? 200 : island ? 66 : 50; window.__lumi = { frames: 0, ms: 0, pet, surprise };
+function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; const T = now(); if (!sp || T - spT > (g || island ? 0 : .2)) { sp = site.spot(); spT = T; } const p = sp; b.classList.toggle('on', !!p); if (!p) { if (open) hide(); if (pet.fx) pet.stop(); pos = null; return; }
   const busy = T < wake || g || pet.fx && pet.fx !== 'nap' || open && pet.mood === 'talk' || pet.u.uFront.value < 1 || T - scrolled < .5, dt0 = t - last; if (dt0 < (busy ? (island ? 30 : 15) : gap)) return; const dt = Math.min(.06, dt0 / 1000); last = t; const c0 = performance.now();
   tuck += (((T - scrolled < .3 || under) && !open && !g && !pet.fx ? 1 : 0) - tuck) * (1 - Math.exp(-dt * 9)); const tx = p.x + tuck * (p.side === 'r' ? 46 : p.side === 'l' ? -46 : 0) + (pet.fx && pet.fx !== 'star' && pet.fx !== 'flower' ? (p.side === 'r' || p.x > innerWidth - 90 ? -34 : p.x < 90 ? 34 : 0) : 0), ty = p.y; if (!pos) pos = { x: tx, y: ty + 26 }; const f = 1 - Math.exp(-dt * (p.down ? 14 : 11)); if (g && g.drag && g.cx != null) { pos.x = g.cx; pos.y = Math.max(60, g.cy); } else { pos.x += (tx - pos.x) * f; pos.y += (ty - pos.y) * f; }
   b.style.transform = `translate3d(${(pos.x - Z / 2).toFixed(1)}px,${(pos.y - Z / 2).toFixed(1)}px,0) scale(${(1 + pet.press * .28).toFixed(3)})`; const pg = g && g.pet && !g.won ? Math.min(1, (T - g.p) / 1.5) : 0; ring.style.opacity = pg ? 1 : 0; if (pg) ring.style.setProperty('--p', (pg * 100).toFixed(1));
@@ -113,4 +116,5 @@ function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; con
   pet.update(dt, l, .8); if (!pet.fx && stage.k > 1) fit(1); const D = stage.size; stage.begin(); stage.draw(pet, D / 2, D / 2, D); __lumi.frames++; const c = performance.now() - c0; __lumi.ms += c;
   if (busy) { slow += dt0; if (++n === 60) { if (slow / 60 > 34 && stage.dpr > 1) { stage.dpr = Math.max(1, stage.dpr - .5); stage.resize(); gap = 80; } n = slow = 0; } } }
 setTimeout(() => { if (!have() && !open && !g && pos && !get('lumi-hint', 0)) { put('lumi-hint', 1); under = false; show('我是露米。長按摸摸我，會有驚喜喔。', null, 'happy'); setTimeout(hide, 5000); } }, 3500);
+await pause(); await stage.warm(pet, pause); cv.style.display = ''; await pause();
 site.watch(); look(); requestAnimationFrame(loop);
