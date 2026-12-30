@@ -2026,7 +2026,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
       <footer>
         <div>薪安 PayCalm — 通用理財教育與互動試算工具（純前端單檔版本，填的內容只留在你的瀏覽器，不會上傳）</div>
         <div>免責聲明：本網站內容與試算結果僅供學習參考，不構成任何投資建議或收益保證。</div>
-      <p class="ver">版本 2026.12.31.0015</p></footer>
+      <p class="ver">版本 2026.12.31.0100</p></footer>
   </div>
 
   <nav class="bottom-nav" aria-label="區塊導覽">
@@ -2113,6 +2113,8 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
         tools: {}
       };
 
+      // Extra zeros typed by mistake used to break the layout: stop at 999,999,999
+      document.addEventListener("input", (e) => { if (e.target.type === "number" && Number(e.target.value) > 999999999) e.target.value = 999999999; }, true);
       const salaryInput = document.getElementById("salaryInput");
       const salarySlider = document.getElementById("salarySlider");
       const customSliders = document.getElementById("customSliders");
@@ -2918,7 +2920,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
       const keep = () => { if (demo) return; try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch {} };
       const used = (key) => Number(habit.n[key]) || 0;
       const bump = (key) => { habit.n[key] = used(key) + 1; keep(); };
-      const amt = (o, id) => Math.max(0, Number(o?.[id]) || 0);
+      const amt = (o, id) => Math.min(999999999, Math.max(0, Number(o?.[id]) || 0));
       const total = (o, ids) => ids.reduce((s, id) => s + amt(o, id), 0);
       // Yearly income counts as one twelfth per month
       const perKey = (kind, id) => (kind === "inc" ? id : "e_" + id);
@@ -3571,7 +3573,7 @@ try{const q=new URLSearchParams(location.search).get('lumi');if(q)localStorage.s
   <script>
     // A tab left open, or restored by the phone, can still show an old copy: check and reload once.
     (() => {
-      const V = "2026.12.31.0015";
+      const V = "2026.12.31.0100";
       const check = async () => {
         try {
           const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
