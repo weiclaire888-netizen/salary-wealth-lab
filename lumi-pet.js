@@ -166,13 +166,13 @@ export class Pet {
     const f = this.u.uFront; if (f.value < 1) f.value = Math.min(1, f.value + dt / 1.25);
     this.sv += (-this.sq * 170 - this.sv * 9) * dt; this.sq += this.sv * dt; this.hv -= 13 * dt; this.hop += this.hv * dt; if (this.hop < 0) { if (this.hv < -2) this.sv = this.hv * .9; this.hop = 0; this.hv = 0; }
     if (this.spin > .001) this.spin *= Math.exp(-dt * 4.2); const e = 1 - Math.exp(-dt * 7); this.lx += (look.x - this.lx) * e; this.ly += (look.y - this.ly) * e;
-    const M = this.mood, think = M === 'think', sleep = M === 'sleep', talk = M === 'talk', sad = M === 'sad', jelly = this.kind === 'jelly';
+    const M = this.mood, think = M === 'think', sleep = M === 'sleep', talk = M === 'talk', purr = M === 'purr', sad = M === 'sad', jelly = this.kind === 'jelly';
     this.pit += ((think ? -.26 : sleep ? .22 : sad ? .24 : -this.ly * .3) - this.pit) * e; this.yaw += ((think ? Math.sin(t * 1.6) * .5 : this.lx * .55) - this.yaw) * e;
     const pulse = jelly ? Math.sin(t * 2.4) * .045 * A : 0, br = Math.sin(t * (sleep ? 1.1 : 2)) * .014 * A, s = clamp(this.sq * .9, -.4, .4) + br + pulse;
     this.root.position.y = (this.kind === 'drop' ? -.24 : 0) + this.hop * .4 + Math.sin(t * 1.35) * .07 * A; this.root.rotation.set(this.pit, this.yaw + this.spin, Math.sin(t * .95) * .045 * A + (talk ? Math.sin(t * 5) * .03 : 0) + (jelly ? .1 : 0)); this.body.scale.set(1 - s * .6, 1 + s, 1 - s * .6);
     this.face.position.set(this.lx * .05, this.ly * .035 + (think ? .04 : 0), 0);
     this.blink -= dt; if (this.blink < -.13) this.blink = 1.8 + Math.random() * 3.2; const cl = this.blink < 0 ? Math.max(.08, Math.abs(this.blink + .065) / .065) : 1, happy = M === 'happy';
-    this.eyes.forEach((o, i) => { o.visible = !happy && !sleep; o.scale.y = cl * (sad ? .72 : 1); this.hap[i].visible = happy || sleep; this.hap[i].rotation.z = sleep ? Math.PI : 0; });
+    this.eyes.forEach((o, i) => { o.visible = !happy && !sleep && !purr; o.scale.y = cl * (sad ? .72 : 1); this.hap[i].visible = happy || sleep || purr; this.hap[i].rotation.z = sleep ? Math.PI : 0; });
     this.open.visible = talk || happy; this.smile.visible = !this.open.visible; this.smile.rotation.z = sad ? 0 : Math.PI; this.smile.position.y = sad ? -.09 : 0; const mt = talk ? .25 + .75 * Math.abs(Math.sin(t * 9) * Math.sin(t * 5.3)) : 1; this.open.scale.set(.075, .07 * mt, .03);
     if (this.arms) this.arms.forEach((a, i) => { const k = i ? 1 : -1; a.rotation.z = k * (.45 + (happy ? 1.5 : 0) + Math.sin(t * (talk || happy ? 7 : 1.8) + i) * (talk || happy ? .3 : .09)); });
     if (this.sprout) { this.sprout.rotation.z = -.12 + Math.sin(t * 1.9) * .1 * A - this.sq * .7; this.lv.forEach((l, i) => l.rotation.x = .35 + Math.sin(t * 2.3 + i) * .13 * A + (sad ? .5 : 0)); this.orb.forEach((o, i) => { const a = t * .7 + i * .62; o.position.set(Math.cos(a) * 1.38, .12 + Math.sin(a * 1.3) * .2, Math.sin(a) * 1.05); }); }
@@ -187,7 +187,7 @@ export class Pet {
 
 /* ---------- 攝影棚：柔光箱環境，給出高級玩具的反光 ---------- */
 export class Stage {
-  constructor(canvas, size) { this.size = size;
+  constructor(canvas, size) { this.size = size; this.k = 1;
     const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.autoClear = false;
     this.max = Math.min(devicePixelRatio || 1, 2); this.dpr = this.max; this.cam = new THREE.PerspectiveCamera(27, 1, .1, 30); this.cam.position.set(0, .3, 7.6); this.cam.lookAt(0, .02, 0);
     const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 c=mix(vec3(.42,.34,.46),vec3(.72,.76,.92),smoothstep(-.7,.7,p.y));gl_FragColor=vec4(c,1.);}' })));
@@ -197,9 +197,41 @@ export class Stage {
   }
   add(p) { p.scene.environment = this.env; p.scene.environmentIntensity = p.kind === 'cloud' ? .8 : .92; const k = new THREE.DirectionalLight(0xfff1e0, 1.7); k.position.set(-3, 5, 5); const b = new THREE.DirectionalLight(0xc6b8ff, 1.3); b.position.set(4, 1, -4); p.scene.add(k, b); return p; }
   resize() { this.w = this.h = this.size || 120; this.r.setPixelRatio(this.dpr); this.r.setSize(this.w, this.h, false); }
+  // 驚喜出現時把畫布放大，露米本身維持一樣大
+  zoom(k) { if (k === (this.k || 1)) return; this.k = k; this.size0 ||= this.size; this.size = this.size0 * k; this.cam.fov = 2 * Math.atan(Math.tan(13.5 * Math.PI / 180) * k) * 180 / Math.PI; this.cam.updateProjectionMatrix(); this.resize(); }
   begin() { this.r.setScissorTest(false); this.r.clear(); this.r.setScissorTest(true); }
   draw(p, x, y, s) { // 以畫面座標畫一隻：中心 x,y，邊長 s
     if (s < 4 || x + s / 2 < 0 || x - s / 2 > this.w || y + s / 2 < 0 || y - s / 2 > this.h) return;
-    p.pm.uniforms.px.value = s * this.dpr * .055; const L = x - s / 2, B = this.h - y - s / 2; this.r.setViewport(L, B, s, s); this.r.setScissor(Math.max(0, L), Math.max(0, B), s, s); this.r.clearDepth(); this.r.render(p.scene, this.cam);
+    p.pm.uniforms.px.value = s * this.dpr * .055 / (this.k || 1); const L = x - s / 2, B = this.h - y - s / 2; this.r.setViewport(L, B, s, s); this.r.setScissor(Math.max(0, L), Math.max(0, B), s, s); this.r.clearDepth(); this.r.render(p.scene, this.cam);
+  }
+}
+
+/* ---------- 露米：摸摸、抱著走、五種驚喜 ---------- */
+const basic = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o }), pop = t => t < 0 ? 0 : t > 1 ? 1 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+export class Lumi extends Pet {
+  constructor() { super('drop'); this.press = 0; this.hold = false; this.swing = 0; this.sw = 0; this.fx = null; this.ft = 0; this.bloom = 0; this.bloomTo = 0; }
+  flower(now) { if (!this.fl) { const f = this.fl = new THREE.Group(), pm = new THREE.MeshPhysicalMaterial({ color: 0xfff3f8, roughness: .35, sheen: .6, sheenColor: new THREE.Color(1, .6, .8) }), cm = new THREE.MeshPhysicalMaterial({ color: 0xffc53a, roughness: .4 }), b = geo().ball;
+      for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(b, pm), a = i / 6 * 6.283; m.scale.set(.15, .105, .05); m.position.set(Math.cos(a) * .17, Math.sin(a) * .17, 0); m.rotation.z = a; f.add(m); } const c = new THREE.Mesh(b, cm); c.scale.set(.105, .105, .08); c.position.z = .03; f.add(c); f.position.set(0, .34, .16); f.rotation.x = -.12; this.sprout.add(f); f.scale.setScalar(.001); } this.bloomTo = 1; if (now) this.bloom = 1; }
+  start(n, at) { this.fx = n; this.ft = 0;
+    if (n === 'star') { this.home = this.look; this.setLook(this.lastStar = this.lastStar === 1 ? 3 : 1, at); this.burst(26); }
+    if (n === 'flower') { this.flower(); }
+    if (n === 'twins' && !this.tw) this.tw = [0, 1, 2].map(i => { const k = new Pet('drop', i + 1), g = new THREE.Group(); k.setLook(i === 1 ? 0 : i === 2 ? 3 : 2); k.u.uFront.value = 1; g.add(k.root); g.visible = false; this.scene.add(g); return { k, g }; });
+    if (n === 'rain' && !this.cl) { const g = this.cl = new THREE.Group(), b = geo().ball, wm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .8, sheen: 1 }); [[0, 0, .42], [-.42, -.06, .3], [.44, -.05, .32], [-.2, .18, .3], [.22, .2, .32]].forEach(([x, y, r]) => { const m = new THREE.Mesh(b, wm); m.position.set(x, y, 0); m.scale.set(r, r * .85, r * .8); g.add(m); }); this.scene.add(g);
+      this.dr = Array.from({ length: 12 }, () => { const m = new THREE.Mesh(b, basic(0x4aa8ff)); m.scale.set(.03, .075, .03); this.scene.add(m); return m; });
+      this.rb = new THREE.Group(); [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0xb197fc].forEach((c, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(1.95 - i * .1, .052, 8, 60, Math.PI), basic(c, .95)); this.rb.add(m); }); this.rb.position.set(0, -1.1, -1.4); this.scene.add(this.rb); }
+    if (n === 'nap') { this.next = 'sleep'; this.feel('sleep'); if (!this.zs) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '900 54px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 9; x.strokeStyle = '#fff'; x.strokeText('z', 32, 28); x.fillStyle = '#6b5bd6'; x.fillText('z', 32, 28); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; this.zs = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); this.scene.add(s); return s; }); } } }
+  stop() { if (this.fx === 'nap') { this.next = 'idle'; this.feel('happy', .9); } if (this.fx === 'star') this.setLook(this.home); this.fx = null; for (const o of [...(this.tw || []).map(t => t.g), this.cl, ...(this.dr || []), this.rb, ...(this.zs || [])]) if (o) o.visible = false; }
+  update(dt, look, amp) {
+    super.update(dt, look, amp); const t = this.t; this.press += ((this.hold ? 1 : 0) - this.press) * (1 - Math.exp(-dt * (this.hold ? 10 : 16)));
+    const q = this.press; this.body.scale.x *= 1 + q * .13; this.body.scale.z *= 1 + q * .1; this.body.scale.y *= 1 - q * .2; this.root.position.y -= q * .2; this.sprout.rotation.z += Math.sin(t * 11) * .16 * q; this.root.rotation.z += Math.sin(t * 6) * .05 * q;
+    this.sw += (-this.swing * 90 - this.sw * 7) * dt; this.swing += this.sw * dt; this.root.rotation.z += clamp(this.swing, -.7, .7);
+    this.bloom += (this.bloomTo - this.bloom) * (1 - Math.exp(-dt * 3.2)); if (this.fl) { this.fl.scale.setScalar(Math.max(.001, pop(this.bloom) * 1.15)); this.fl.rotation.z = (1 - this.bloom) * 3 + Math.sin(t * 1.4) * .12; }
+    if (!this.fx) return; const T = this.ft += dt, n = this.fx;
+    if (n === 'star' && T > 7) return this.stop();
+    if (n === 'flower' && T > 4) return this.stop();
+    if (n === 'nap') this.zs.forEach((s, i) => { const u = (T * .42 + i / 3) % 1; s.visible = T > .3; s.position.set(.75 + u * .75 + Math.sin(u * 7) * .1, .5 + u * 1.5, .6); s.scale.setScalar(.22 + u * .3); s.material.opacity = Math.sin(u * Math.PI); }), T > 25 && this.stop();
+    if (n === 'twins') { const E = 6.4, o = pop(T / .6) * (1 - sstep(E - .7, E, T)); this.tw.forEach(({ k, g }, i) => { g.visible = o > .02; k.mood = 'happy'; k.until = 1e9; k.update(dt, { x: Math.cos(t + i), y: 0 }, 1); const a = T * 1.7 + i * 2.094, h = Math.abs(Math.sin(T * 6 + i)) * .28; g.position.set(Math.cos(a) * 1.62 * o, -1 + h + (1 - o) * .5, Math.sin(a) * 1.25 * o + .1); g.scale.setScalar(.36 * Math.max(.01, o)); g.rotation.y = -a * .15; }); if (T > E) { this.stop(); this.tap(); } }
+    if (n === 'rain') { const E = 8.5, c = pop(T / .7) * (1 - sstep(4.6, 5.4, T)), r = sstep(4.4, 5.8, T) * (1 - sstep(E - .8, E, T)); this.cl.visible = c > .01; this.cl.scale.setScalar(Math.max(.01, c)); this.cl.position.set(Math.sin(T * .9) * .15, 2.3, .1);
+      this.dr.forEach((d, i) => { const u = (T * 1.5 + i * .137) % 1; d.visible = c > .6 && T > .7; d.position.set((i % 6 - 2.5) * .2 + (i > 5 ? .1 : 0), 2 - u * 1.9, .75 + (i % 3) * .1); }); this.rb.visible = r > .01; this.rb.scale.setScalar(.6 + r * .4); this.rb.children.forEach(m => { m.material.transparent = true; m.material.opacity = r * .92; }); if (T > E) this.stop(); }
   }
 }

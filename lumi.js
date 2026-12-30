@@ -1,13 +1,17 @@
 // 露米 Lumi：點牠，牠用一兩句話說明目前的畫面。內容依畫面上的資料產生，不會傳出任何東西。
-// 開關：網址加 ?lumi=1 打開、?lumi=0 關閉（只影響這支手機）。
-import { Stage, Pet } from './lumi-pet.js';
+// 開關：網址加 ?lumi=1 打開、?lumi=2 試玩（驚喜輪流出現）、?lumi=0 關閉（只影響這支手機）。
+// 點一下：說明畫面。長按：摸摸，摸滿 2.5 秒有驚喜。按住拖動：抱著走。
+import { Stage, Lumi } from './lumi-pet.js?v=4';
 const $ = s => document.querySelector(s), tx = s => ($(s)?.innerText || '').trim(), num = s => { const m = tx(s).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; }, nt = n => 'NT$\u00a0' + Math.round(n).toLocaleString();
 const island = !!$('#sheet') && !!$('#tags'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const PK = island ? 'lumi-at-island' : 'lumi-at-pay'; let at = get(PK, {});
 
 /* ---------- 每個網站：站在哪裡、說什麼 ---------- */
 const paycalm = {
   size: 104,
-  spot() { const nav = $('.bottom-nav'), r = nav && nav.getBoundingClientRect(), b = r && r.height && r.top < innerHeight && r.top > innerHeight / 2 ? r.top : innerHeight; return { x: innerWidth - 50, y: b - 50, side: 'r' }; },
+  spot() { const nav = $('.bottom-nav'), r = nav && nav.getBoundingClientRect(), b = r && r.height && r.top < innerHeight && r.top > innerHeight / 2 ? r.top : innerHeight; const L = at.s === 'l', y = at.y ? Math.max(130, Math.min(b - 50, at.y * innerHeight)) : b - 50; return { x: L ? 50 : innerWidth - 50, y, side: L ? 'l' : 'r' }; },
   say() {
     const v = $('main > section.on')?.dataset.view || 'home';
     if (v === 'check') {
@@ -24,7 +28,7 @@ const paycalm = {
 };
 const quiz = {
   size: 104,
-  spot() { const sh = $('#sheet'), on = document.body.classList.contains('open') && !document.body.classList.contains('intro'); if (!on) return null; const wide = innerWidth >= 900, h = sh.offsetHeight; return wide ? { x: innerWidth - 16 - 430 - 58, y: innerHeight - 74, side: 'none' } : { x: 58, y: innerHeight - h - 36, side: 'none', down: 1 }; },
+  spot() { const sh = $('#sheet'), on = document.body.classList.contains('open') && !document.body.classList.contains('intro'); if (!on) return null; const wide = innerWidth >= 900, h = sh.offsetHeight; return wide ? { x: innerWidth - 16 - 430 - 58, y: innerHeight - 74, side: 'none' } : { x: Math.max(52, Math.min(innerHeight - h - 80 < 64 ? innerWidth - 214 : innerWidth - 52, (at.x || 0) * innerWidth || 58)), y: innerHeight - h - 36, side: 'none', down: 1 }; },
   say() {
     const q = tx('#body .q'), done = $('#body .v.y, #body .v.n'), e = tx('#body .e');
     if (done) { const c = x => x?.innerText.split(/\n/).slice(1).join('').replace(/（[^）]*）/g, '').trim() || '', no = c($('#body .a.no')), ok = c($('#body .a.ok')), more = e ? '先記住這兩個差在哪，再看下面的解析。' : '這題還沒有整理好的解析，先記住這兩個差在哪。';
@@ -39,36 +43,68 @@ const site = island ? quiz : paycalm;
 
 /* ---------- 外觀 ---------- */
 const css = document.createElement('style'); css.textContent = `
-#lumi{position:fixed;left:0;top:0;z-index:${island ? 6 : 90};padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;touch-action:manipulation;pointer-events:none;-webkit-tap-highlight-color:transparent}
-#lumi.on{opacity:1}#lumi canvas{display:block;pointer-events:none}#lumi::after{content:"";position:absolute;inset:16% 16% 8%;border-radius:50%;pointer-events:none}#lumi.on::after{pointer-events:auto}#lumi:focus-visible{outline:0}#lumi:focus-visible::after{outline:3px solid #e4622f}
+#lumi{position:fixed;left:0;top:0;z-index:${island ? 6 : 90};padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s;touch-action:none;pointer-events:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#lumi.on{opacity:1}#lumi canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;max-width:none;pointer-events:none}#lumi.hold::after{cursor:grabbing}#lumi::after{content:"";position:absolute;inset:16% 16% 8%;border-radius:50%;pointer-events:none}#lumi.on::after{pointer-events:auto}#lumi:focus-visible{outline:0}#lumi:focus-visible::after{outline:3px solid #e4622f}
 #lumiSay{position:fixed;z-index:${island ? 7 : 91};width:max-content;max-width:min(300px,calc(100vw - 28px));padding:13px 17px;border-radius:20px;background:#17332d;color:#fff;font:500 16px/1.6 "Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 8px 26px #0b2f3640;white-space:pre-line;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transition:.22s;max-height:42vh;overflow:auto}
-#lumiSay.on{opacity:1;visibility:visible;transform:none}@media print{#lumi,#lumiSay{display:none}}`; document.head.append(css);
-const b = document.createElement('button'), cv = document.createElement('canvas'), say = document.createElement('div'), Z = site.size; b.id = 'lumi'; b.type = 'button'; b.setAttribute('aria-label', '露米，點一下說明這個畫面'); say.id = 'lumiSay'; say.setAttribute('role', 'status'); cv.style.width = cv.style.height = Z + 'px'; b.append(cv); document.body.append(b, say);
+#lumiSay.on{opacity:1;visibility:visible;transform:none}#lumiSay b{display:block;font-size:18px;font-weight:700}#lumiSay .bk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:11px 0 1px;text-align:center;font-size:13px;line-height:1.3}#lumiSay .bk i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 3px;border-radius:14px;background:#ffffff1c;font-style:normal;font-size:18px;font-weight:700;color:#ffffff80}#lumiSay .bk .lmg i{background:#ffd9c9;color:#8a3350}#lumiSay .bk .lmg.nw i{animation:lmp .6s cubic-bezier(.2,1.8,.4,1)}@keyframes lmp{0%{transform:scale(.2)}}#lumiSay .bk svg{width:26px;height:26px}#lumiSay button{display:block;min-height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;color:#ffcdb8;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#lumiSay .bk i{animation:none!important}}@media print{#lumi,#lumiSay{display:none}}`; document.head.append(css);
+const b = document.createElement('button'), cv = document.createElement('canvas'), say = document.createElement('div'), Z = site.size; b.id = 'lumi'; b.type = 'button'; b.setAttribute('aria-label', '露米，點一下說明這個畫面'); say.id = 'lumiSay'; say.setAttribute('role', 'status'); b.style.width = b.style.height = Z + 'px'; b.append(cv); document.body.append(b, say);
 const now = () => performance.now() / 1000; let wake = now() + 3, pos = null, tuck = 0, scrolled = -9, under = false, ptr = null, open = false, sy = 0;
 let stage; try { stage = new Stage(cv, Z); } catch (e) { b.remove(); say.remove(); throw e; } // 裝置不支援 3D 就完全不出現
-const pet = stage.add(new Pet('drop')); pet.shadow.visible = !island || innerWidth >= 900;
+const pet = stage.add(new Lumi()); pet.shadow.visible = !island || innerWidth >= 900;
+const fit = k => { stage.zoom(k); cv.style.width = cv.style.height = Z * k + 'px'; }; fit(1);
 function hide() { if (!open) return; open = false; say.classList.remove('on'); pet.next = 'idle'; pet.feel('idle'); }
-function talk() { const t = site.say(); say.textContent = t; open = true; const r = pos, H = innerHeight, below = r.y < H * .32; say.style.left = say.style.right = say.style.top = say.style.bottom = 'auto'; if (r.x > innerWidth / 2) say.style.right = Math.max(14, innerWidth - r.x - 40) + 'px'; else say.style.left = '14px';
-  if (below) { if (r.x < innerWidth / 2) say.style.left = r.x + 44 + 'px'; say.style.maxWidth = `min(300px,${innerWidth - r.x - 58}px)`; say.style[island ? 'bottom' : 'top'] = (island ? H - r.y - 28 : Math.max(10, r.y - 52)) + 'px'; } else say.style.bottom = H - r.y + Z * .42 + 'px'; say.classList.add('on'); pet.next = 'idle'; pet.feel('talk', Math.min(6, 1 + t.length / 14)); sy = scrollY; }
-b.onclick = () => { wake = now() + 8; pet.sv = -7; pet.hv = 3.2; pet.burst(12); if (open) hide(); else talk(); };
+function show(t, el, face = 'talk') { say.textContent = ''; if (el) say.append(el); else say.textContent = t; open = true; const r = pos, H = innerHeight, below = r.y < H * .32, right = r.x > innerWidth / 2; for (const k of ['left', 'right', 'top', 'bottom', 'maxWidth']) say.style[k] = '';
+  if (island && r.y < 215) { say.style[right ? 'right' : 'left'] = '14px'; say.style.top = r.y + 44 + 'px'; } // 題目很長、上面放不下：說話框改到下面
+  else if (below) { say.style[right ? 'right' : 'left'] = (right ? innerWidth - r.x : r.x) + 44 + 'px'; say.style.maxWidth = `min(300px,${(right ? r.x : innerWidth - r.x) - 58}px)`; say.style[island ? 'bottom' : 'top'] = (island ? H - r.y - 28 : Math.max(10, r.y - 52)) + 'px'; }
+  else { say.style[right ? 'right' : 'left'] = Math.max(14, (right ? innerWidth - r.x : r.x) - 40) + 'px'; say.style.bottom = H - r.y + Z * (pet.fx === 'rain' ? .95 : .42) + 'px'; }
+  say.classList.add('on'); if (face) { pet.next = 'idle'; pet.feel(face, Math.min(6, 1 + t.length / 14)); } sy = scrollY; }
+
+/* ---------- 驚喜圖鑑 ---------- */
+const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, FX = {
+  star: ['變身', '你摸到我發光了，等一下就會變回來。', sv('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>')],
+  flower: ['開花', '今天戴著這朵花陪你，明天再長新的。', sv('<circle cx="12" cy="12" r="2.6"/><path d="M12 9.4c-3-4 3-7 0 0c3-4 6 1 2.6 2M14.6 12c5-1 4 5 .4 3M12 14.6c3 4-3 7 0 0c-3 4-6-1-2.6-2M9.4 12c-5 1-4-5-.4-3"/>')],
+  rain: ['下小雨', '下雨也沒關係，你看，後面有彩虹。', sv('<path d="M7 14a4 4 0 0 1 .6-7.9A5 5 0 0 1 17 7.5a3.3 3.3 0 0 1 0 6.5zM8 17l-1 3M12.5 17l-1 3M17 17l-1 3"/>')],
+  nap: ['睡著', '呼……好舒服。點我一下就會醒。', sv('<path d="M5 5h7l-7 8h7M14 12h5l-5 6h5"/>')],
+  twins: ['分身', '你遇到最少見的三胞胎了！', sv('<path d="M12 3c3 4 4.5 6 4.5 8.500a4.500 4.500 0 0 1-9 0C7.500 9 9 7 12 3zM5.500 14c1.500 2 2.300 3 2.300 4.300a2.300 2.300 0 0 1-4.600 0C3.200 17 4 16 5.500 14zM18.500 14c1.500 2 2.300 3 2.300 4.300a2.300 2.300 0 0 1-4.600 0c0-1.300.8-2.300 2.300-4.300z"/>')] };
+const KS = Object.keys(FX), today = () => new Date().toLocaleDateString('en-CA'), have = () => KS.filter(k => get('lumi-book', {})[k]).length;
+function book(nw) { const d = document.createElement('div'), h = get('lumi-book', {}); d.className = 'bk'; d.innerHTML = KS.map(k => h[k] ? `<div class="lmg${k === nw ? ' nw' : ''}"><i>${FX[k][2]}</i>${FX[k][0]}</div>` : '<div><i>?</i>還沒</div>').join(''); return d; }
+function talk() { const t = site.say(), d = document.createElement('div'); d.append(t); if (have()) { const x = document.createElement('button'); x.type = 'button'; x.textContent = `驚喜圖鑑 ${have()}／5`; x.onclick = e => { e.stopPropagation(); x.replaceWith(book()); }; d.append(x); } show(t, d); }
+function pick() { const tried = get('lumi-n', 0) + 1, last = get('lumi-last', ''), h = get('lumi-book', {}); put('lumi-n', tried); let trial = 0; try { trial = localStorage.getItem('lumi') === '2'; } catch (e) {}
+  let k; if (trial) k = KS[(KS.indexOf(last) + 1) % 5]; else if (!have()) k = 'star'; else { const since = tried - get('lumi-tw', 0); if (Math.random() < .05 || since >= 20) k = 'twins'; else if (get('lumi-fl', '') !== today() && Math.random() < .3) k = 'flower'; else { const o = ['star', 'rain', 'nap'].filter(x => x !== last && !(x === 'rain' && pos && pos.y < 130)), n = o.filter(x => !h[x]); k = (n.length ? n : o)[Math.floor(Math.random() * (n.length || o.length))]; } }
+  if (k === 'twins') put('lumi-tw', tried); if (k === 'flower') put('lumi-fl', today()); put('lumi-last', k); return k; }
+function surprise(k, p) { const h = get('lumi-book', {}), nw = !h[k]; h[k] = 1; put('lumi-book', h); hide(); if (pet.fx) pet.stop(); pet.next = 'idle'; if (k !== 'nap') pet.feel('happy', 1.2); fit(k === 'star' || k === 'flower' ? 1.4 : 2); pet.start(k, p); wake = now() + 9; try { navigator.vibrate?.(14); } catch (e) {}
+  setTimeout(() => { if (!pos || pet.fx !== k) return; const d = document.createElement('div'), t = document.createElement('b'); t.textContent = nw ? `新發現：${FX[k][0]}` : FX[k][0]; d.append(t, FX[k][1]); if (nw) d.append(book(k)); show(FX[k][1], d, null); }, k === 'twins' ? 1500 : 900); }
+if (get('lumi-fl', '') === today()) pet.flower(true);
+
+/* ---------- 點、摸、抱 ---------- */
+let g = null, eat = false;
+b.oncontextmenu = e => e.preventDefault();
+b.onpointerdown = e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch (x) {} g = { x: e.clientX, y: e.clientY, lx: e.clientX, t: now(), dx: pos.x - e.clientX, dy: pos.y - e.clientY }; wake = now() + 4; g.h = setTimeout(() => { if (!g || g.drag) return; g.pet = true; hide(); if (pet.fx === 'nap') { fit(1); pet.stop(); } pet.hold = true; pet.next = 'purr'; pet.feel('purr'); g.b = setInterval(() => { pet.burst(2); wake = now() + 2; }, 260); g.s = setTimeout(() => { if (!g || g.drag) return; g.won = true; clearInterval(g.b); pet.hold = false; surprise(pick()); }, 2500); }, 330); };
+b.onpointermove = e => { if (!g) return; if (!g.drag && Math.hypot(e.clientX - g.x, e.clientY - g.y) > (g.pet ? 26 : 12)) { g.drag = true; clearTimeout(g.h); clearTimeout(g.s); clearInterval(g.b); pet.hold = false; pet.next = 'idle'; pet.feel('happy', .7); hide(); } if (g.drag) { g.cx = e.clientX + g.dx; g.cy = e.clientY + g.dy; pet.sw -= (e.clientX - g.lx) * .045; g.lx = e.clientX; wake = now() + 2; } };
+function end(e) { if (!g) return; const a = g; g = null; clearTimeout(a.h); clearTimeout(a.s); clearInterval(a.b); pet.hold = false; eat = !!(a.pet || a.drag); setTimeout(() => eat = false, 80);
+  if (a.drag && a.cx != null) { at = island ? { x: Math.max(.12, Math.min(.88, a.cx / innerWidth)) } : { s: a.cx < innerWidth / 2 ? 'l' : 'r', y: Math.max(.1, Math.min(.95, a.cy / innerHeight)) }; put(PK, at); setTimeout(look, 500); }
+  else if (a.pet && !a.won) { pet.next = 'idle'; pet.hv = 3.4; pet.burst(14); pet.feel('happy', .9); } }
+b.onpointerup = end; b.onpointercancel = end;
+b.onclick = () => { if (eat) return; wake = now() + 8; if (pet.fx === 'nap') { pet.stop(); hide(); return show('嗯……我醒了，繼續陪你。'); } pet.sv = -7; pet.hv = 3.2; pet.burst(12); if (open) hide(); else talk(); };
 addEventListener('pointerdown', e => { ptr = { x: e.clientX, y: e.clientY, t: now() }; wake = Math.max(wake, now() + 2); if (open && !b.contains(e.target) && !say.contains(e.target)) hide(); }, { passive: true });
 addEventListener('scroll', () => { scrolled = now(); if (open && Math.abs(scrollY - sy) > 60) hide(); }, { passive: true });
 
 /* 停下來時看看腳下：有按鈕、輸入框或文字就讓到邊邊，只探出半個頭 */
 const rg = document.createRange(), mine = e => b.contains(e) || say.contains(e);
-function look() { const p = site.spot(); if (!p || p.side !== 'r') return under = false; const L = p.x - 34, R = p.x + 34, T = p.y - 40, B = p.y + 40, seen = new Set();
-  for (const y of [T, p.y - 14, p.y + 12, B]) for (const x of [L, p.x, R]) for (const e of document.elementsFromPoint(Math.min(x, innerWidth - 2), y)) { if (mine(e) || seen.has(e)) continue; seen.add(e); if (e.closest('.bottom-nav')) continue; if (e.closest('button,a,input,select,textarea,label,summary')) return under = true; }
+function look() { const p = site.spot(); if (!p || p.side === 'none') return under = false; const L = p.x - 34, R = p.x + 34, T = p.y - 40, B = p.y + 40, seen = new Set();
+  for (const y of [T, p.y - 14, p.y + 12, B]) for (const x of [L, p.x, R]) for (const e of document.elementsFromPoint(Math.max(2, Math.min(x, innerWidth - 2)), y)) { if (mine(e) || seen.has(e)) continue; seen.add(e); if (e.closest('.bottom-nav')) continue; if (e.closest('button,a,input,select,textarea,label,summary')) return under = true; }
   for (const e of seen) for (const c of e.childNodes) if (c.nodeType === 3 && c.data.trim()) { rg.selectNodeContents(c); for (const r of rg.getClientRects()) if (r.right > L && r.left < R && r.bottom > T && r.top < B) return under = true; }
   under = false; }
 setInterval(() => { if (!document.hidden && now() - scrolled > .25) look(); }, 500);
 
 /* ---------- 只在需要時畫：平常每秒 20 格，有動作才 60 格 ---------- */
-let last = 0, slow = 0, n = 0, gap = calm ? 200 : island ? 66 : 50; window.__lumi = { frames: 0, ms: 0, pet };
-function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; const T = now(), p = site.spot(); b.classList.toggle('on', !!p); if (!p) { if (open) hide(); pos = null; return; }
-  const busy = T < wake || open && pet.mood === 'talk' || pet.u.uFront.value < 1 || T - scrolled < .5, dt0 = t - last; if (dt0 < (busy ? (island ? 30 : 15) : gap)) return; const dt = Math.min(.06, dt0 / 1000); last = t; const c0 = performance.now();
-  tuck += (((T - scrolled < .3 || under) && !open ? 1 : 0) - tuck) * (1 - Math.exp(-dt * 9)); const tx = p.x + tuck * (p.side === 'r' ? 58 : 0), ty = p.y; if (!pos) pos = { x: tx, y: ty + 26 }; const f = 1 - Math.exp(-dt * (p.down ? 14 : 11)); pos.x += (tx - pos.x) * f; pos.y += (ty - pos.y) * f;
+let last = 0, slow = 0, n = 0, gap = calm ? 200 : island ? 66 : 50; window.__lumi = { frames: 0, ms: 0, pet, surprise };
+function loop(t) { requestAnimationFrame(loop); if (document.hidden) return; const T = now(), p = site.spot(); b.classList.toggle('on', !!p); if (!p) { if (open) hide(); if (pet.fx) pet.stop(); pos = null; return; }
+  const busy = T < wake || g || pet.fx && pet.fx !== 'nap' || open && pet.mood === 'talk' || pet.u.uFront.value < 1 || T - scrolled < .5, dt0 = t - last; if (dt0 < (busy ? (island ? 30 : 15) : gap)) return; const dt = Math.min(.06, dt0 / 1000); last = t; const c0 = performance.now();
+  tuck += (((T - scrolled < .3 || under) && !open && !g && !pet.fx ? 1 : 0) - tuck) * (1 - Math.exp(-dt * 9)); const tx = p.x + tuck * (p.side === 'r' ? 58 : p.side === 'l' ? -58 : 0) + (pet.fx && pet.fx !== 'star' && pet.fx !== 'flower' ? (p.side === 'r' || p.x > innerWidth - 90 ? -34 : p.x < 90 ? 34 : 0) : 0), ty = p.y; if (!pos) pos = { x: tx, y: ty + 26 }; const f = 1 - Math.exp(-dt * (p.down ? 14 : 11)); if (g && g.drag && g.cx != null) { pos.x = g.cx; pos.y = Math.max(60, g.cy); } else { pos.x += (tx - pos.x) * f; pos.y += (ty - pos.y) * f; }
   b.style.transform = `translate3d(${(pos.x - Z / 2).toFixed(1)}px,${(pos.y - Z / 2).toFixed(1)}px,0)`;
-  const l = ptr && T - ptr.t < 3 ? { x: Math.max(-1, Math.min(1, (ptr.x - pos.x) / 160)), y: Math.max(-1, Math.min(1, (pos.y - ptr.y) / 200)) } : { x: pos.x > innerWidth / 2 ? -.45 : .45, y: island ? -.3 : .1 };
-  pet.update(dt, l, .8); stage.begin(); stage.draw(pet, Z / 2, Z / 2, Z); __lumi.frames++; const c = performance.now() - c0; __lumi.ms += c;
+  const l = g && g.pet ? { x: 0, y: 0 } : ptr && T - ptr.t < 3 ? { x: Math.max(-1, Math.min(1, (ptr.x - pos.x) / 160)), y: Math.max(-1, Math.min(1, (pos.y - ptr.y) / 200)) } : { x: pos.x > innerWidth / 2 ? -.45 : .45, y: island ? -.3 : .1 };
+  pet.update(dt, l, .8); if (!pet.fx && stage.k > 1) fit(1); const D = stage.size; stage.begin(); stage.draw(pet, D / 2, D / 2, D); __lumi.frames++; const c = performance.now() - c0; __lumi.ms += c;
   if (busy) { slow += dt0; if (++n === 60) { if (slow / 60 > 34 && stage.dpr > 1) { stage.dpr = Math.max(1, stage.dpr - .5); stage.resize(); gap = 80; } n = slow = 0; } } }
 site.watch(); look(); requestAnimationFrame(loop);
