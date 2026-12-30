@@ -223,7 +223,7 @@ export class Lumi extends Pet {
   stop() { if (this.fx === 'nap') { this.next = 'idle'; this.feel('happy', .9); } if (this.fx === 'star') this.setLook(this.home); this.fx = null; for (const o of [...(this.tw || []).map(t => t.g), this.cl, ...(this.dr || []), this.rb, ...(this.zs || [])]) if (o) o.visible = false; }
   update(dt, look, amp) {
     super.update(dt, look, amp); const t = this.t; this.press += ((this.hold ? 1 : 0) - this.press) * (1 - Math.exp(-dt * (this.hold ? 10 : 16)));
-    const q = this.press; this.body.scale.x *= 1 + q * .13; this.body.scale.z *= 1 + q * .1; this.body.scale.y *= 1 - q * .2; this.root.position.y -= q * .2; this.sprout.rotation.z += Math.sin(t * 11) * .16 * q; this.root.rotation.z += Math.sin(t * 6) * .05 * q;
+    const q = this.press; this.body.scale.x *= 1 + q * .24; this.body.scale.z *= 1 + q * .16; this.body.scale.y *= 1 - q * .3; this.root.position.y -= q * .3; this.sprout.rotation.z += Math.sin(t * 11) * .16 * q; this.root.rotation.z += Math.sin(t * 6) * .05 * q;
     this.sw += (-this.swing * 90 - this.sw * 7) * dt; this.swing += this.sw * dt; this.root.rotation.z += clamp(this.swing, -.7, .7);
     this.bloom += (this.bloomTo - this.bloom) * (1 - Math.exp(-dt * 3.2)); if (this.fl) { this.fl.scale.setScalar(Math.max(.001, pop(this.bloom) * 1.15)); this.fl.rotation.z = (1 - this.bloom) * 3 + Math.sin(t * 1.4) * .12; }
     if (!this.fx) return; const T = this.ft += dt, n = this.fx;
